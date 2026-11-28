@@ -70,7 +70,7 @@ public class DesktopWindowController : MonoBehaviour
     /// 两者同比例变化，滚轮时 UI 与场景才会同步放大/缩小。
     /// 注意 texH 是窗口 RT 高度（窗口尺寸固定，不随滚轮变），所以 windowScale 是唯一的联动因子。
     ///
-    /// 珊瑚需求文本的字号放大改在 珊瑚放置.cs 的「需求文本字号放大」里单独处理，不动全局系数。
+    /// 珊瑚需求文本不做额外字号放大，保持场景原始字号，也不动全局系数。
     /// </summary>
     const float UiBaseScaleRatio = 0.94f;
 
@@ -83,6 +83,9 @@ public class DesktopWindowController : MonoBehaviour
     /// 固定像素偏移会让 UI 在缩小时离珊瑚越来越远、放大时贴得太近。
     /// </summary>
     public static float CurrentWindowScale { get; private set; } = 1f;
+
+    /// <summary>场景里唯一的窗口控制器（设置开关/挂坠交互通过它驱动窗口）。</summary>
+    public static DesktopWindowController 实例 { get; private set; }
 
     [Header("窗口按钮")]
     public Button minimizeButton;
@@ -116,6 +119,7 @@ public class DesktopWindowController : MonoBehaviour
     [Range(0.15f, 1.2f)] public float 缩小窗目标宽度占比 = 0.35f;
     RectTransform 缩小窗Rect;   // 缩小窗本体（背景板），鱼的尺寸/游动范围以它为准
     RectTransform 缩小窗组;     // 缩小窗组根（当前场景是「框」）：显示/隐藏、最小档放大都作用在这一层
+    Transform 缩小窗框;         // 缩小窗自己那个「框」（挂坠里还有一个同名框，不能拿错）
     缩小窗游动 缩小窗鱼;
     // 缩小态要收起的正常内容（只关显示，不销毁）
     // 世界侧不用固定名字：鱼/珊瑚生成后都 SetParent(null) 变成独立根，必须按"根 + 有没有渲染器"来收
@@ -135,6 +139,84 @@ public class DesktopWindowController : MonoBehaviour
     Vector2 缩小窗基准位置;        // 组根的原始 anchoredPosition
     Vector3 缩小窗组基准缩放 = Vector3.one;
 #endif
+
+    // ==================== 挂坠模式（路线 B：窗口尺寸不变，挂坠画在光标处） ====================
+    // 「缩到后台」第一下：设置里「缩小窗挂件开关」打开时进入挂坠形态，否则维持原缩小窗。
+    [Header("挂坠模式（设置里「缩小窗挂件开关」打开后，最小档变成挂坠）")]
+    [Tooltip("挂坠在屏幕上的宽度（像素，圆形徽章直径）")]
+    public float 挂坠屏幕宽度 = 120f;
+    [Tooltip("链条顶端在窗口内的最小边距（像素，从窗口左上角算）")]
+    public Vector2 挂坠窗口内偏移 = new Vector2(12f, 12f);
+    [Tooltip("挂点相对光标的偏移（屏幕像素，x 右 / y 下）；挂坠挂在鼠标下方一点")]
+    public Vector2 挂坠挂点偏移 = new Vector2(0f, 22f);
+    [Tooltip("拖尾滞后系数（秒）：按光标速度做少量落后，0 表示完全不拖尾（默认 0，不做任何滞后）")]
+    [Range(0f, 0.06f)] public float 挂坠拖尾系数 = 0f;
+    [Tooltip("拖尾最大偏移（像素），避免快速移动时挂坠甩太远；默认 0")]
+    public float 挂坠拖尾上限 = 0f;
+    [Tooltip("开始/结束跟随调试日志：连续打印 光标/挂点/窗口/帧号，用来区分“挂点没跟上”还是“窗口没跟上”")]
+    public bool 挂坠跟随调试;
+    [Tooltip("跟随的最大速度（像素/秒）；>=3000 视为不限制")]
+    public float 挂坠最大跟随速度 = 4000f;
+    [Tooltip("跟随平滑系数（越大越贴身；<=0 表示直接贴住光标）")]
+    public float 挂坠跟随平滑 = 0f;
+    // 摆动参数（重力/切向力/阻尼/角速度上限/节间耦合）都在 挂坠交互 组件上，Inspector 可调。
+
+    const string 挂坠画布名 = "[挂坠画布]";
+    Canvas 挂坠画布;
+    bool 挂坠模式;
+    float 挂坠进入时刻;
+    bool 挂坠可点击;
+    Vector2 挂坠挂点;              // 链条顶端屏幕坐标
+    Vector2 挂坠实际内偏移 = new Vector2(12f, 12f);   // 链条顶端在窗口内的像素位置（含徽章半径与摆动余量）
+    Vector2 挂坠上次光标;
+    Vector2 挂坠光标速度;          // 平滑后的光标速度（px/s）
+    Vector2 挂坠拖尾偏移;          // 速度拖尾：移动时落后一点，停下归零
+    float 挂坠物理日志截止;        // 进入挂坠后前 3 秒逐帧打点（证明物理/Transform 写入）
+    float 挂坠物理日志下次;
+    bool 挂坠采样已告警;           // 只告警一次，避免每帧刷屏
+    bool 挂坠渲染已打点;
+#pragma warning disable 0414
+    int 穿透待定 = -1;             // 穿透去抖：待生效的期望状态（1=穿透 0=可点），仅构建路径使用
+    float 穿透待定起始;
+#pragma warning restore 0414
+    Rect 挂坠徽章屏幕;
+    Rect 挂坠范围屏幕;
+    // 下面这些字段的读写都在构建版（#if !UNITY_EDITOR）的窗口/区域路径里；
+    // 编辑器编译时那部分被条件编译掉，Unity 会报 CS0414“赋值未使用”，这里显式关闭。
+#pragma warning disable 0414
+    int 挂坠上次窗口X = int.MinValue, 挂坠上次窗口Y = int.MinValue;
+
+    // 点击穿透：不裁剪窗口。默认整窗 WS_EX_TRANSPARENT（鼠标穿透），光标进入徽章矩形时临时取消穿透。
+    int 挂坠穿透样式 = -1;             // -1 未知 / 1 整窗穿透 / 0 可点
+    bool 挂坠上次左键, 挂坠上次右键;
+    // （区域坐标字段已移除：不再做窗口裁剪）
+#pragma warning restore 0414
+
+    // 进入前的显隐快照：进入失败时回滚，保证「缩小窗」不会跟着挂坠一起消失
+    bool 挂坠快照有效;
+    bool 快照缩小窗显, 快照挂坠显;
+    bool 挂坠本轮已记失败;
+    const string 挂坠失败计键 = "PendantFailCountV1";
+    const int 挂坠自动关阈值 = 3;
+
+    // 看门狗：进入后 2.5s 内必须确认“挂坠真的被画到了窗口 RT 上”，否则强制退出挂坠
+    const float 挂坠看门狗秒 = 2.5f;
+    Canvas 挂坠宿主画布;          // 实际挂载的 Canvas（优先界面ui 根画布）
+    bool 挂坠确认可见;
+    bool 挂坠退出中;
+    bool 挂坠采样有效;
+    int 挂坠采样X, 挂坠采样Y;
+    // 徽章是“圆环+鱼”，正中心常常是镂空；单点采样会误判成没画出来，所以采多点（任一命中即算可见）
+    int 挂坠采样点数;
+    readonly int[] 挂坠采样点X = new int[9];
+    readonly int[] 挂坠采样点Y = new int[9];
+    int 挂坠采样命中帧数, 挂坠采样透明帧数;
+    int 挂坠最后采样Alpha = -1;
+#pragma warning disable 0414
+    bool 挂坠上次SetWindowPos成功 = true;   // 只在构建版诊断里读取
+#pragma warning restore 0414
+    int 挂坠ULW连续失败;
+
 
     [Header("画面居中")]
     public Transform centerTarget;
@@ -221,9 +303,10 @@ public class DesktopWindowController : MonoBehaviour
     Transform uiAnchorTarget;
     bool uiAnchorResolved;
     bool uiAnchorCalibrated;
-    Vector2 uiAnchorScenePos;        // 标定时的场景 anchoredPosition（基准）
-    Vector2 uiAnchorInitialProjected; // 标定时的锚点投影（画布坐标）
+    bool uiAnchorLogged;
+    float uiAnchorLastLogTime;
     Vector3 uiAnchorLastWorld;
+    Vector2 uiAnchorLastExpected;
     float uiAnchorLastScale = -1f;
     int uiAnchorLastTexW, uiAnchorLastTexH;
 
@@ -248,7 +331,13 @@ public class DesktopWindowController : MonoBehaviour
     [DllImport("user32.dll")] static extern IntPtr SetProcessDpiAwarenessContext(IntPtr value);
     [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint uiAction, uint uiParam, ref RECT pvParam, uint fWinIni);
     [DllImport("user32.dll")] static extern IntPtr MonitorFromRect(ref RECT lprc, uint dwFlags);
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(POINT pt, uint dwFlags);
     [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT lpPoint);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hWnd);
+    const int SW_SHOWNOACTIVATE = 4;
+    // 点击穿透：整窗 WS_EX_TRANSPARENT 动态切换 + 光标轮询（不裁剪窗口、不子类化窗口过程）
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vKey);
     const uint SPI_GETWORKAREA = 0x0030;
     const uint MONITOR_DEFAULTTONEAREST = 0x00000002;
     static readonly IntPtr DPI_AWARE_PER_MONITOR_V2 = new IntPtr(-4);
@@ -276,7 +365,7 @@ public class DesktopWindowController : MonoBehaviour
     const int  GWL_STYLE = -16, GWL_EXSTYLE = -20;
     const uint WS_CAPTION = 0x00C00000, WS_THICKFRAME = 0x00040000;
     const uint WS_MINIMIZEBOX = 0x00020000, WS_MAXIMIZEBOX = 0x00010000, WS_SYSMENU = 0x00080000;
-    const uint WS_EX_LAYERED = 0x00080000, WS_EX_TOPMOST = 0x00000008;
+    const uint WS_EX_LAYERED = 0x00080000, WS_EX_TOPMOST = 0x00000008, WS_EX_TRANSPARENT = 0x00000020;
     const uint SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002, SWP_NOZORDER = 0x0004, SWP_FRAMECHANGED = 0x0020, SWP_NOACTIVATE = 0x0010;
     const int  SW_MINIMIZE = 6;
     const uint WM_NCLBUTTONDOWN = 0xA1;
@@ -307,7 +396,9 @@ public class DesktopWindowController : MonoBehaviour
     float presentAccumMs;
     //复用同一个 Stopwatch，避免每帧 StartNew 产生一个小对象（上屏链路每帧都会走）
     static readonly System.Diagnostics.Stopwatch s_presentWatch = new System.Diagnostics.Stopwatch();
-    float lastRepairTime;
+#pragma warning disable 0414
+    float lastRepairTime;   // 只在构建版窗口自愈/任务栏恢复路径使用
+#pragma warning restore 0414
 
     // 公开的 RT 尺寸（供其他脚本做 Screen→RT 坐标转换）
     public static int RTWidth { get; private set; }
@@ -380,6 +471,15 @@ public class DesktopWindowController : MonoBehaviour
     }
 
     // ==================== Start ====================
+    void Awake()
+    {
+        实例 = this;
+        // 窗口侧手感参数允许被 StreamingAssets/挂坠参数.txt 覆盖（构建版同样生效）；
+        // 文件缺失/解析失败时保持 Inspector 或代码默认。
+        挂坠参数文件.取浮点("挂坠屏幕宽度", ref 挂坠屏幕宽度);
+        挂坠参数文件.取向量2("挂坠挂点偏移", ref 挂坠挂点偏移);
+    }
+
     void Start()
     {
         // 从存档读取偏好（Inspector 里设了默认值，PlayerPrefs 有值时覆盖）
@@ -487,25 +587,52 @@ public class DesktopWindowController : MonoBehaviour
             一键缩放顶层原层级 = 一键缩放顶层.GetSiblingIndex();
         }
 
-        // 主面板根：缩小窗组根和「一键缩放」的共同父级（当前场景是内层「显示面板」）
-        Transform 面板根 = 一键缩放顶层 != null ? 一键缩放顶层.parent : panel.parent;
+        // 主面板根 = 「缩小窗」的父级；「缩小窗组」就是「缩小窗」本身（当前层级：缩小窗 → 挂坠/框）。
+        // 不能用「一键缩放」反推面板根：按钮可能挂在别的分支，会把组根算到上层，
+        // 结果 SetNormalSceneVisible(false) 连缩小窗一起收掉（编辑器里表现为“点缩小后什么都没有”）。
+        Transform 面板根 = panel.parent;
+        if (面板根 == null && 一键缩放顶层 != null) 面板根 = 一键缩放顶层.parent;
+        if (面板根 == null)
+        {
+            Debug.LogWarning("[桌面窗口] 找不到「缩小窗」的父级，缩小态不会显示");
+            return;
+        }
 
-        // 缩小窗可能被包在自己的组节点里（当前场景：缩小窗 → 框 → 显示面板）。
         // 往上爬到「面板根」的直接子级：组根被 SetActive(false) 时，缩小窗自己再 active 也渲染不出来。
         Transform group = panel;
         while (group.parent != null && group.parent != 面板根) group = group.parent;
-        if (group.parent != 面板根) group = panel.parent;
+        if (group.parent != 面板根) group = panel;
 
-        缩小窗Rect = panel as RectTransform;
         缩小窗组 = group as RectTransform;
-        if (缩小窗Rect == null || 缩小窗组 == null)
+        if (缩小窗组 == null)
         {
             Debug.LogWarning("[桌面窗口] 「缩小窗」缺少 RectTransform，缩小态的鱼窗不会显示");
             return;
         }
 
-        Transform fish1 = FindDeep(group, "鱼1");
-        Transform fish2 = FindDeep(group, "鱼2");
+        // 场景层级：缩小窗 → {挂坠, 框(496×514)}，真正的圆形窗体是「框」里的嵌套「缩小窗」(350×341)。
+        // 外层「缩小窗」只是 100×100 的定位节点，不能当窗体和鱼的坐标系。
+        缩小窗框 = FindDeepExcept挂坠(group, "框");
+        RectTransform 窗体 = 缩小窗框 != null ? FindDeep(缩小窗框, "缩小窗") as RectTransform : null;
+        缩小窗Rect = 窗体 != null ? 窗体 : panel as RectTransform;
+        if (缩小窗Rect == null)
+        {
+            Debug.LogWarning("[桌面窗口] 「缩小窗」缺少 RectTransform，缩小态的鱼窗不会显示");
+            return;
+        }
+
+        // 挂坠现在也挂在「缩小窗」下，里面同样有「框 / 鱼1 / 鱼2」；这里必须跳过挂坠子树，
+        // 否则会拿到隐藏的挂坠框和挂坠鱼，缩小窗自己的窗体反而一直不显示。
+        Transform fish1 = FindDeepExcept挂坠(group, "鱼1");
+        Transform fish2 = FindDeepExcept挂坠(group, "鱼2");
+
+        // 鱼的坐标和绘制顺序都以圆形窗体为准：挂到窗体下（子节点绘制在父图之上），
+        // 否则鱼会被水面圆盘盖住，anchoredPosition 也会按外层的 100×100 坐标系跑到窗外。
+        if (缩小窗Rect != null && 缩小窗Rect != (panel as RectTransform))
+        {
+            if (fish1 != null && fish1.parent != 缩小窗Rect) fish1.SetParent(缩小窗Rect, false);
+            if (fish2 != null && fish2.parent != 缩小窗Rect) fish2.SetParent(缩小窗Rect, false);
+        }
 
         // 运行时关掉整组的射线：装饰/鱼/背景板都可能盖在「一键缩放」上面
         foreach (Graphic g in group.GetComponentsInChildren<Graphic>(true))
@@ -564,6 +691,10 @@ public class DesktopWindowController : MonoBehaviour
         缩小窗组.gameObject.SetActive(false);
         UpdateShrinkWindowCompensation();
         Debug.Log($"[桌面窗口] 缩小窗已接管：组根={group.name}，本体={panel.name}，可随机鱼图 {图库.Length} 种，启动时隐藏");
+        Debug.Log($"[缩小] 解析：面板根={面板根.name} 组根={group.name}(父={group.parent.name}) 本体={panel.name} " +
+                  $"一键缩放={(一键缩放顶层 != null ? 一键缩放顶层.name : "null")}" +
+                  $"(父={(一键缩放顶层 != null && 一键缩放顶层.parent != null ? 一键缩放顶层.parent.name : "null")}) " +
+                  $"正常面板子级={正常面板子级.Length}");
     }
 
     // ==================== 缩小窗里的操作按钮（按名字运行时绑定） ====================
@@ -748,8 +879,21 @@ public class DesktopWindowController : MonoBehaviour
         return null;
     }
 
-    /// <summary>
-    /// 解析「ui锚定点」与「显示面板」。锚定点在「场景」根下，可能未激活，
+    /// <summary>深度找名字，但跳过「挂坠」子树：挂坠挂在「缩小窗」下，里面也有同名鱼节点。</summary>
+    static Transform FindDeepExcept挂坠(Transform root, string name)
+    {
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (t == root || t.name != name) continue;
+            bool 在挂坠下 = false;
+            for (Transform p = t; p != null && p != root; p = p.parent)
+                if (p.name == "挂坠") { 在挂坠下 = true; break; }
+            if (!在挂坠下) return t;
+        }
+        return null;
+    }
+
+    /// <summary>锚定点在「场景」根下，可能未激活，
     /// 所以用 Resources.FindObjectsOfTypeAll 全量找一次（排除预制体资产）。
     /// 找不到只打一条日志并退回场景初始位置，不每帧刷屏。
     /// </summary>
@@ -833,16 +977,19 @@ public class DesktopWindowController : MonoBehaviour
         float sf = rootCanvas != null ? rootCanvas.scaleFactor : 1f;
 
         Vector3 wp = uiAnchorTarget.position;
+        // 除“锚点/尺寸/缩放”变化外，若面板被别处改过，也要重新算一次纠正回来
         if (uiAnchorCalibrated &&
             wp == uiAnchorLastWorld &&
             Mathf.Approximately(sf, uiAnchorLastScale) &&
-            uiAnchorLastTexW == RTWidth && uiAnchorLastTexH == RTHeight)
+            uiAnchorLastTexW == RTWidth && uiAnchorLastTexH == RTHeight &&
+            uiAnchorPanel.anchoredPosition == uiAnchorLastExpected)
             return;
 
         bool overlay = rootCanvas != null && rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay;
         Camera projCam = (!overlay && rootCanvas != null && rootCanvas.worldCamera != null)
             ? rootCanvas.worldCamera : Camera.main;
         if (projCam == null) return;
+        if (!uiAnchorCalibrated && RTWidth > 0 && Screen.width != RTWidth) return;   // 等窗口尺寸稳定再首标
 
         Vector3 sp = projCam.WorldToScreenPoint(wp);
         if (sp.z < 0f) return; // 锚点在相机背面，保持上一帧位置
@@ -853,28 +1000,33 @@ public class DesktopWindowController : MonoBehaviour
             return;
 
         Vector2 anchored = UIFollower.LocalPointToAnchoredPosition(parent, uiAnchorPanel, local);
-        if (!uiAnchorCalibrated)
+        Vector2 实际 = uiAnchorPanel.anchoredPosition;
+        // 绝对定位：期望值只由 锚定点世界坐标 + RT 尺寸 + scaleFactor 决定，不做任何“当前位置作基线”的相对修正。
+        // 首次 / 锚定点移动 / 尺寸缩放变化时才计算并写入，其余帧不动，避免抖动与互相覆盖。
+        if (!uiAnchorCalibrated || 实际 != anchored)
         {
-            // 窗口在 Start 里还会被 SetWindowPos 改尺寸；尺寸未稳定时标定会把尺寸变化
-            // 误算成锚点位移，表现为一启动 UI 就整体跑掉。这里等 Screen 与 RT 一致再标定。
-            if (RTWidth > 0 && Screen.width != RTWidth) return;
-            uiAnchorScenePos = uiAnchorPanel.anchoredPosition;
-            uiAnchorInitialProjected = anchored;
-            uiAnchorCalibrated = true;
-            Debug.Log($"[桌面窗口] UI 锚定已就绪: 锚点世界坐标={wp}, 场景 anchored={uiAnchorScenePos}, 初始投影={uiAnchorInitialProjected}");
-            return;
+            uiAnchorPanel.anchoredPosition = anchored;
+            if (!uiAnchorLogged || 实际 != anchored || Time.unscaledTime - uiAnchorLastLogTime > 1f)
+            {
+                Debug.Log($"[桌面窗口][锚定] 锚定点世界={wp} tex={RTWidth}x{RTHeight} sf={sf:F3} " +
+                          $"期望anchored={anchored} 实际anchored={实际} → 已写入");
+                uiAnchorLogged = true;
+                uiAnchorLastLogTime = Time.unscaledTime;
+            }
+        }
+        else if (!uiAnchorLogged)
+        {
+            Debug.Log($"[桌面窗口][锚定] 锚定点世界={wp} tex={RTWidth}x{RTHeight} sf={sf:F3} " +
+                      $"期望anchored={anchored} 实际anchored={实际}（一致）");
+            uiAnchorLogged = true;
         }
 
-        // 以「场景基准 + 锚点投影位移」计算：窗口尺寸/缩放变化不会把 UI 推走，
-        // 只有真正移动「ui锚定点」才整体平移这一组。
-        Vector2 target = uiAnchorScenePos + (anchored - uiAnchorInitialProjected);
-        if (uiAnchorPanel.anchoredPosition != target)
-            uiAnchorPanel.anchoredPosition = target;
-
+        uiAnchorCalibrated = true;
         uiAnchorLastWorld = wp;
         uiAnchorLastScale = sf;
         uiAnchorLastTexW = RTWidth;
         uiAnchorLastTexH = RTHeight;
+        uiAnchorLastExpected = anchored;
     }
 
     void LateUpdate()
@@ -887,6 +1039,9 @@ public class DesktopWindowController : MonoBehaviour
     /// 避开页面背景、边框、按钮图标等非鱼图片）。
     /// 这些 sprite 已经序列化进场景，构建版一定能加载到，不依赖 Resources。
     /// </summary>
+    /// <summary>供挂坠等其它模块复用同一份鱼图库（鱼图鉴页面里的独立 sprite）。</summary>
+    public static Sprite[] 收集鱼图库(Transform uiRoot) => CollectFishSprites(uiRoot);
+
     static Sprite[] CollectFishSprites(Transform uiRoot)
     {
         Transform atlas = FindDeep(uiRoot, "鱼图鉴");
@@ -920,6 +1075,8 @@ public class DesktopWindowController : MonoBehaviour
 
         if (visible)
         {
+            // 「缩小窗」自己的框在场景里默认 inactive，必须先激活整条视觉链，否则窗体和鱼都是空的。
+            激活缩小窗视觉链();
             SetNormalSceneVisible(false);
             // 缩小态里已经有操作按钮（缩至任务栏 / 回到游戏场景 / 声音关闭 / 关闭游戏），
             // 「一键缩放」整层（打包版含补偿容器）直接隐藏，不再需要置顶保证第二下能点到。
@@ -965,6 +1122,38 @@ public class DesktopWindowController : MonoBehaviour
     /// 珊瑚页面根、主界面面板底图，以及主面板里除「缩小窗组」「一键缩放」之外的所有子级。
     /// 只做 SetActive / enabled 开关，不销毁对象，存档、鱼对象池、计时逻辑都不受影响。
     /// </summary>
+    /// <summary>打印当前正常面板直接子级的激活状态，用于核对退出后“多开了谁”。</summary>
+    void 记录面板状态(string 阶段)
+    {
+        string 详情 = "";
+        if (uiAnchorPanel != null)
+        {
+            Transform 设置 = FindDeep(uiAnchorPanel, "设置");
+            string 设置信息 = "(未找到)";
+            if (设置 != null)
+            {
+                var srt = 设置 as RectTransform;
+                设置信息 = $"设置.anchored={(srt != null ? srt.anchoredPosition.ToString() : "null")} " +
+                           $"设置.localScale={设置.localScale}";
+            }
+            Canvas 根画布 = uiAnchorPanel.GetComponentInParent<Canvas>();
+            详情 = $"显示面板.anchored={uiAnchorPanel.anchoredPosition} localScale={uiAnchorPanel.localScale} " +
+                   $"parent={(uiAnchorPanel.parent != null ? uiAnchorPanel.parent.name : "null")} " +
+                   $"sf={(根画布 != null ? 根画布.scaleFactor : -1f):F3} " +
+                   $"锚定点世界={(uiAnchorTarget != null ? uiAnchorTarget.position.ToString() : "null")} {设置信息}";
+        }
+        if (正常面板子级 == null) { Debug.Log($"[挂坠][面板] {阶段}：无面板快照 {详情}"); return; }
+        string s = "";
+        for (int i = 0; i < 正常面板子级.Length; i++)
+        {
+            Transform t = 正常面板子级[i];
+            if (t == null) continue;
+            s += $"{t.name}={(t.gameObject.activeInHierarchy ? "开" : "关")} ";
+        }
+        Debug.Log($"[挂坠][面板] {阶段}：{s}| {详情}");
+    }
+
+    /// <summary>隐藏/恢复正常内容（只按进入前的快照还原，不额外打开任何面板）。</summary>
     void SetNormalSceneVisible(bool visible)
     {
         if (visible)
@@ -1043,6 +1232,57 @@ public class DesktopWindowController : MonoBehaviour
     /// （窗口固定时后者就是 0.9/当前档：0.2 档 ≈ 0.35×4.5 = 1.58 倍，0.1 档 ≈ 0.35×9 = 3.15 倍），
     /// 再把整组夹进窗口（根 Canvas）可视范围；其它档位恢复组根原始缩放和位置。
     /// </summary>
+    /// <summary>
+    /// 显示缩小窗前，把「缩小窗」自己那个「框」和它的祖先链一起激活。
+    /// 场景里这个框默认是 inactive 的（挂坠里还有一个同名框），
+    /// 只激活组根时窗体和鱼都不会渲染，表现为“点了缩小小窗是空的”。
+    /// </summary>
+    void 激活缩小窗视觉链()
+    {
+        if (缩小窗组 == null) return;
+        if (缩小窗框 == null) 缩小窗框 = FindDeepExcept挂坠(缩小窗组, "框");
+        if (缩小窗框 != null)
+        {
+            if (!缩小窗框.gameObject.activeSelf) 缩小窗框.gameObject.SetActive(true);
+            for (Transform t = 缩小窗框.parent; t != null; t = t.parent)
+                if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+        }
+        if (缩小窗Rect != null && !缩小窗Rect.gameObject.activeSelf)
+            缩小窗Rect.gameObject.SetActive(true);
+    }
+
+    /// <summary>
+    /// 编辑器 Play 专用：编辑器没有 ULW，收起正常场景只会让 Game 视图全空；
+    /// 这里只保证「缩小窗」这一条链逐层激活，并把每层真实显隐打出来方便定位。
+    /// 不做 reparent、不碰挂坠、不隐藏场景。
+    /// </summary>
+    void 编辑器显示缩小窗()
+    {
+        if (缩小窗组 != null) 缩小窗组.gameObject.SetActive(true);
+        激活缩小窗视觉链();
+
+        Transform 框 = 缩小窗框 != null ? 缩小窗框 : (缩小窗组 != null ? FindDeepExcept挂坠(缩小窗组, "框") : null);
+        Transform 鱼1 = 缩小窗组 != null ? FindDeepExcept挂坠(缩小窗组, "鱼1") : null;
+        Transform 鱼2 = 缩小窗组 != null ? FindDeepExcept挂坠(缩小窗组, "鱼2") : null;
+        if (框 != null)
+        {
+            框.gameObject.SetActive(true);
+            for (Transform t = 框.parent; t != null; t = t.parent)
+                if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+        }
+        if (鱼1 != null) 鱼1.gameObject.SetActive(true);
+        if (鱼2 != null) 鱼2.gameObject.SetActive(true);
+        if (缩小窗鱼 != null) 缩小窗鱼.刷新();
+
+        Debug.Log($"[缩小] 编辑器分支：档位={windowScale:F2} " +
+                  $"缩小窗组={(缩小窗组 != null ? 缩小窗组.name : "null")}(active={缩小窗组 != null && 缩小窗组.gameObject.activeSelf}) " +
+                  $"缩小窗={(缩小窗Rect != null ? 缩小窗Rect.name : "null")}(active={缩小窗Rect != null && 缩小窗Rect.gameObject.activeSelf}) " +
+                  $"框={(框 != null ? $"{框.gameObject.activeSelf}/{框.gameObject.activeInHierarchy}" : "null")} " +
+                  $"鱼1={(鱼1 != null ? $"{鱼1.gameObject.activeSelf}/{鱼1.gameObject.activeInHierarchy}" : "null")} " +
+                  $"鱼2={(鱼2 != null ? $"{鱼2.gameObject.activeSelf}/{鱼2.gameObject.activeInHierarchy}" : "null")} " +
+                  "正常场景保留显示（编辑器不隐藏）");
+    }
+
     void UpdateShrinkWindowCompensation()
     {
 #if !UNITY_EDITOR
@@ -1615,6 +1855,8 @@ public class DesktopWindowController : MonoBehaviour
         foreach (Canvas c in cachedCanvases)
         {
             if (c == null || !c.isRootCanvas) continue;
+            // 挂坠画布必须保持 scaleFactor=1（1 画布单位=1 屏幕像素），不能被这里改成 UI 系数
+            if (c.gameObject.name == 挂坠画布名) continue;
 
             // ScreenSpaceCamera：不变形，GraphicRaycaster 正常工作
             // 全部带“值变了才写”的判定：这个函数每 5 秒被调用一次，
@@ -1660,6 +1902,7 @@ public class DesktopWindowController : MonoBehaviour
         foreach (Canvas c in cachedCanvases)
         {
             if (c == null) continue;
+            if (c.gameObject.name == 挂坠画布名) continue;   // 挂坠画布不需要 UI 射线
             if (c.GetComponent<CustomGraphicRaycaster>() != null) continue;
             var orig = c.GetComponent<GraphicRaycaster>();
             if (orig != null) Destroy(orig);
@@ -1841,6 +2084,7 @@ public class DesktopWindowController : MonoBehaviour
     void OnDestroy()
     {
         Debug.Log("[桌面窗口] OnDestroy 开始");
+        还原挂坠点击穿透();      // 兜底：销毁时绝不能把 WS_EX_TRANSPARENT 留在窗口上
 #if !UNITY_EDITOR
         transparentReady = false;
 #endif
@@ -1858,6 +2102,15 @@ public class DesktopWindowController : MonoBehaviour
     // ==================== Update ====================
     void Update()
     {
+        // 挂坠模式：跟随光标、弹簧摆动、命中矩形、点击结果都在这里处理
+        挂坠Update();
+
+#if !UNITY_EDITOR
+        // 独立于挂坠逻辑的兜底：不在挂坠模式却还残留“整窗穿透” → 无条件还原，避免任务栏点回来时窗口点不中。
+        // 注意：不再用“若干秒没确认可见就整体回退”，那种兜底会把只是采样没打中的情况也拽回缩小窗。
+        if (!挂坠模式 && 挂坠穿透样式 == 1) 还原挂坠点击穿透();
+#endif
+
 #if !UNITY_EDITOR
         // 固定窗口尺寸 → RT 永不变，永远只 PresentFrame
         if (transparentReady)
@@ -1999,6 +2252,9 @@ public class DesktopWindowController : MonoBehaviour
 
         Marshal.Copy(bgra, 0, dibBits, bgra.Length);
 
+        // 看门狗：采样徽章中心这一像素的 alpha，确认挂坠真的进了 RT
+        挂坠采样一帧();
+
 #if UNITY_EDITOR
         DiagnosePixels();
 #endif
@@ -2014,8 +2270,15 @@ public class DesktopWindowController : MonoBehaviour
         bool ok = UpdateLayeredWindow(hwnd, screenDC, ref pptDst, ref psize, memDC, ref pprSrc, 0, ref blend, ULW_ALPHA);
         ReleaseDC(IntPtr.Zero, screenDC);
 
-        if (!ok && Time.frameCount % 300 == 0)
-            Debug.LogWarning("[桌面窗口] UpdateLayeredWindow 失败");
+        if (!ok)
+        {
+            if (挂坠模式) 挂坠ULW连续失败++;
+            if (Time.frameCount % 300 == 0) Debug.LogWarning("[桌面窗口] UpdateLayeredWindow 失败");
+        }
+        else
+        {
+            挂坠ULW连续失败 = 0;
+        }
 
         // 上屏耗时自测：每 300 帧一条，用户回传日志即可判断卡顿是否来自这条管线
         s_presentWatch.Stop();
@@ -2105,6 +2368,29 @@ public class DesktopWindowController : MonoBehaviour
         if (minimizeStage == 0)
         {
 #if UNITY_EDITOR
+            // 编辑器没有 ULW 分层透明窗口：挂坠一定画不出来，这里直接跳过挂坠分支，只走原缩小窗
+            if (挂坠交互.挂坠开启)
+                Debug.Log("[挂坠] 编辑器不支持挂坠（需要 ULW 分层窗口），本次使用普通缩小窗");
+#else
+            // 设置里「缩小窗挂件开关」打开时，第一下进入挂坠形态；失败按降级链回最小档缩小窗
+            if (挂坠交互.挂坠开启)
+            {
+                if (进入挂坠()) return;
+                if (minimizeStage == 1) return;   // 降级链已经显示出最小档缩小窗，不再重复走原逻辑
+            }
+#endif
+#if UNITY_EDITOR
+            // 编辑器调试入口：挂坠开关打开时，Play 里点「缩小」也进入挂坠形态。
+            // 编辑器没有 ULW 分层窗口，只用于验证 UI 层级/物理摆动，不改构建版行为。
+            if (挂坠交互.挂坠开启)
+            {
+                if (进入挂坠())
+                {
+                    Debug.Log("[挂坠] 编辑器调试入口：已进入挂坠（Game 视图，无 ULW）");
+                    return;
+                }
+                if (minimizeStage == 1) return;   // 失败时降级链已显示最小档缩小窗
+            }
             Debug.Log($"[桌面窗口] 缩到后台(1/2)：编辑器内没有真实窗口，跳过缩到最小档（{EffectiveMinWindowScale:F2}）");
             minimizeStage = 1;
 #else
@@ -2114,7 +2400,11 @@ public class DesktopWindowController : MonoBehaviour
             Debug.Log($"[桌面窗口] 缩到后台(1/2)：已缩到最小档 {EffectiveMinWindowScale:F2}");
 #endif
             // 缩小态的表现：显示「缩小窗」并重新抽两条鱼
+#if UNITY_EDITOR
+            编辑器显示缩小窗();
+#else
             SetShrinkWindowVisible(true);
+#endif
             return;
         }
 
@@ -2148,6 +2438,10 @@ public class DesktopWindowController : MonoBehaviour
     {
 #if !UNITY_EDITOR
         if (minimizeStage != 2) return;
+        // 极端情况下挂坠状态卡在 stage 2：先退出挂坠，保证这条恢复路径一定能走完
+        if (挂坠模式) 退出挂坠();
+        // 任务栏恢复前必须清掉窗口裁剪区域：区域为空/越界时窗口看起来“什么都不显示”
+        还原挂坠点击穿透();
         if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return;
 
         bool iconic = IsIconic(hwnd);
@@ -2170,11 +2464,1098 @@ public class DesktopWindowController : MonoBehaviour
 #endif
     }
 
+    // ==================== 挂坠模式（路线 B） ====================
+    /// <summary>当前是否处于挂坠形态（供外部查询）。</summary>
+    public bool 挂坠激活中 => 挂坠模式;
+
+    /// <summary>设置开关变化时由 挂坠交互 调用：开=正在最小档则切到挂坠；关=退出挂坠。</summary>
+    public void 挂坠开关变化(bool 开)
+    {
+        if (开)
+        {
+#if UNITY_EDITOR
+            // 编辑器不支持挂坠（无 ULW）：开关只持久化状态，不改变缩小行为
+            Debug.Log("[挂坠] 编辑器不支持挂坠（需要 ULW 分层窗口），开关只保存状态，仍使用普通缩小窗");
+#else
+            if (!挂坠模式 && minimizeStage == 1) 进入挂坠();
+#endif
+        }
+        else if (挂坠模式)
+        {
+            退出挂坠();
+        }
+    }
+
+    /// <summary>
+    /// 进入挂坠形态。任何一步异常都必须回到“正常 0.9 档”，所以这里统一 try/catch，
+    /// 失败时调用方会继续走普通缩小窗路径（至少窗口一定可见）。
+    /// </summary>
+    bool 进入挂坠()
+    {
+        if (挂坠模式) return true;
+        挂坠本轮已记失败 = false;
+        bool ok;
+        try
+        {
+            ok = 进入挂坠内部();
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[挂坠] 进入挂坠异常：" + e);
+            if (挂坠模式) 退出挂坠();
+            ok = false;
+        }
+        if (!ok)
+        {
+            if (!挂坠本轮已记失败) 记录挂坠失败("进入挂坠未成功");
+            // 降级链第一级：回到原来的最小档缩小窗（内部失败时可能已经降级过，避免重复）
+            if (!挂坠模式 && minimizeStage != 1) 回退到缩小窗("进入挂坠失败");
+        }
+        return ok;
+    }
+
+    bool 进入挂坠内部()
+    {
+        var 交互 = 挂坠交互.实例;
+        if (交互 == null)
+        {
+            Debug.LogWarning("[挂坠] 场景节点不完整（挂坠/框/鱼1/鱼2），回退普通缩小窗");
+            return false;
+        }
+        交互.确保装配();   // 先装配再判断可用，避免 Start 晚一帧导致这里误判“节点不完整”
+        if (!交互.可用)
+
+#if !UNITY_EDITOR
+        if (!enableTransparent)
+        {
+            Debug.LogWarning("[挂坠] 透明窗口未启用，回退普通缩小窗");
+            return false;
+        }
+        if (hwnd == IntPtr.Zero) hwnd = GetActiveWindow();
+        if (hwnd == IntPtr.Zero || !IsWindow(hwnd))
+        {
+            Debug.LogWarning("[挂坠] 拿不到窗口句柄，回退普通缩小窗");
+            return false;
+        }
+        if (!有缩小前窗口位置) 记录缩小前窗口位置();
+#endif
+
+        // 进入前先快照「缩小窗/挂坠」显隐，任何一步失败都能原样回滚
+        保存挂坠显隐快照();
+
+        挂坠模式 = true;
+        minimizeStage = 1;
+        挂坠确认可见 = false;
+        挂坠退出中 = false;
+        挂坠采样有效 = false;
+        挂坠采样命中帧数 = 挂坠采样透明帧数 = 0;
+        挂坠最后采样Alpha = -1;
+        挂坠上次SetWindowPos成功 = true;
+
+#if !UNITY_EDITOR
+        ApplyWindowScale(EffectiveMinWindowScale);
+#endif
+
+        // 先把挂坠挂到“已在渲染”的画布并显示出来，再收起正常内容：
+        // 顺序反了的话，一旦挂载失败就会留下一帧全透明的窗口（之前窗口消失的根因之一）。
+        计算挂坠窗口内布局();
+        交互.强制复位到原始态();   // 保证挂坠从确定原始状态开始，不受上一次残留影响
+        交互.确保装配();   // 必须在 设置显示(true) 之前完成装配，不能让 Start 晚一帧把节点关掉
+        if (!Ensure挂坠画布())
+        {
+            挂坠模式 = false;
+            回退到缩小窗("挂坠画布挂载失败");
+            return false;
+        }
+
+        交互.设置显示(true);
+        交互.刷新鱼();
+        交互.应用摆角(0f);
+        交互.重置链条姿态();
+
+        // reparent 必须真的生效：挂坠还在「缩小窗」容器下的话，后面对容器的 SetActive(false) 会把它一起关掉
+        if (交互.挂坠Rect == null || 挂坠宿主画布 == null || 交互.挂坠Rect.parent != 挂坠宿主画布.transform)
+        {
+            挂坠模式 = false;
+            回退到缩小窗("挂坠未挂到宿主画布（reparent 失败）");
+            return false;
+        }
+
+        if (!取光标屏幕坐标(out Vector2 光标))
+            光标 = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+
+        挂坠挂点 = 夹取挂坠目标(光标 + 挂坠挂点偏移);
+        挂坠上次光标 = 光标;
+        挂坠光标速度 = Vector2.zero;
+        挂坠拖尾偏移 = Vector2.zero;
+        挂坠上次窗口X = int.MinValue;
+        挂坠上次窗口Y = int.MinValue;
+        挂坠物理日志截止 = Time.unscaledTime + 3f;   // 前 3 秒逐帧打点：证明物理积分与 Transform 写入
+        挂坠物理日志下次 = 0f;
+        挂坠采样已告警 = false;
+        挂坠渲染已打点 = false;
+        Debug.Log($"[挂坠][层级] 组件检查 挂坠=[{组件清单(交互.挂坠Rect)}] 框=[{组件清单(交互.框Rect)}] 首节=[{组件清单(交互.调试首节)}]");
+        if (!应用挂坠位置(true))
+        {
+            挂坠失败("首次 SetWindowPos 失败");
+            return false;
+        }
+        更新挂坠命中矩形();
+
+        // 挂坠已经在目标位置显示后，再收起正常场景/缩小窗
+        记录面板状态("进入挂坠前");
+        SetNormalSceneVisible(false);
+        设置一键缩放可见(false);
+        if (!收起缩小窗容器())
+        {
+            挂坠失败("挂坠仍挂在缩小窗容器下，拒绝停用容器");
+            return false;
+        }
+        // 收起正常内容时可能连带把同级节点关掉（取决于面板根层级），这里再兜一次
+        交互.设置显示(true);
+
+        挂坠进入时刻 = Time.unscaledTime;
+        挂坠可点击 = false;
+        挂坠上次左键 = 挂坠上次右键 = false;
+
+        if (!安装挂坠点击穿透())
+        {
+            挂坠失败("点击穿透安装失败");
+            return false;
+        }
+
+        Debug.Log($"[挂坠] 进入挂坠：挂点=({挂坠挂点.x:F0},{挂坠挂点.y:F0})，屏幕宽={挂坠屏幕宽度:F0}px，" +
+                  $"链节={交互.链节数量}，徽章屏幕矩形={挂坠徽章屏幕}，宿主画布={挂坠宿主画布?.gameObject.name}，" +
+                  $"采样点=({挂坠采样X},{挂坠采样Y})（600ms 内忽略点击，2.5s 看门狗）");
+        Debug.Log($"[挂坠][状态] 进入后 {交互.状态摘要()}");
+        return true;
+    }
+
+    /// <summary>退出挂坠：还原点击区域/节点父级/显隐，按现有恢复路径回最大档（0.9）并还原窗口位置。</summary>
+    public void 退出挂坠()
+    {
+        if (!挂坠模式 || 挂坠退出中) return;
+        if (挂坠确认可见) 清零挂坠失败计数();
+        挂坠退出中 = true;
+        try
+        {
+            挂坠模式 = false;
+            挂坠确认可见 = false;
+            挂坠快照有效 = false;
+
+            还原挂坠点击穿透();
+
+            var 交互 = 挂坠交互.实例;
+            if (交互 != null)
+            {
+                交互.应用摆角(0f);
+                交互.挂回原处();
+                Debug.Log($"[挂坠][状态] 退出后 {交互.状态摘要()}");
+            }
+            // 只关我们自己建的兜底画布；游戏根画布绝不能关
+            if (挂坠画布 != null && 挂坠画布 != 挂坠宿主画布)
+                挂坠画布.gameObject.SetActive(false);
+            挂坠宿主画布 = null;
+
+            minimizeStage = 0;
+            // 走现有恢复路径：相机/UI 回 0.9，收起缩小窗，恢复正常场景与进入前窗口位置
+            ApplyWindowScale(EffectiveMaxWindowScale);
+            SetShrinkWindowVisible(false);
+            // 双保险：缩小窗组缺失时 SetShrinkWindowVisible 会直接 return，这里保证正常界面一定回来
+            SetNormalSceneVisible(true);
+            设置一键缩放可见(true);
+            if (交互 != null) 交互.设置显示(false);   // 正常界面恢复后最后再藏一次，避免被“恢复显隐”带出来
+            还原缩小前窗口位置();
+            lastRepairTime = 0f;
+            记录面板状态("退出挂坠后");
+            Debug.Log("[挂坠] 已退出挂坠：窗口回 0.9 档，位置/显隐已复位");
+        }
+        finally
+        {
+            挂坠退出中 = false;
+        }
+    }
+
+    /// <summary>挂坠每帧：跟随、摆动、命中矩形，并处理窗口过程排队的点击结果。</summary>
+    void 挂坠Update()
+    {
+        if (!挂坠模式) return;
+        try
+        {
+            挂坠Update内部();
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[挂坠] 每帧逻辑异常：" + e);
+            挂坠失败("挂坠每帧逻辑异常");
+        }
+        finally
+        {
+            // 放 finally：内部任何 return 都不能绕过看门狗
+            挂坠看门狗();
+        }
+    }
+
+    void 挂坠Update内部()
+    {
+        var 交互 = 挂坠交互.实例;
+        if (交互 == null || !交互.可用)
+        {
+            挂坠失败("运行中节点丢失");
+            return;
+        }
+
+        // 画布 scaleFactor 可能在挂载后变化（窗口缩放/CanvasScaler 延迟一帧），每帧校准，防止挂坠被缩小/移出采样区
+        交互.每帧校准画布缩放();
+
+#if !UNITY_EDITOR
+        if (hwnd == IntPtr.Zero) hwnd = GetActiveWindow();
+        if (hwnd == IntPtr.Zero || !IsWindow(hwnd))
+        {
+            挂坠失败("窗口句柄失效");
+            return;
+        }
+        if (IsIconic(hwnd))
+        {
+            // 挂坠期间被最小化：退出挂坠并把状态交给任务栏恢复路径，保证任务栏点回来一定能恢复 0.9
+            Debug.LogWarning("[挂坠] 挂坠中窗口被最小化：退出挂坠并转入任务栏恢复路径");
+            退出挂坠();
+            minimizeStage = 2;
+            minimizeWasIconic = true;
+            return;
+        }
+        if (!IsWindowVisible(hwnd))
+        {
+            ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+            if (!IsWindowVisible(hwnd))
+            {
+                挂坠失败("窗口不可见（IsWindowVisible=false）");
+                return;
+            }
+        }
+#endif
+        if (挂坠ULW连续失败 >= 3)
+        {
+            挂坠失败("UpdateLayeredWindow 连续失败");
+            return;
+        }
+
+        if (!挂坠可点击 && Time.unscaledTime - 挂坠进入时刻 >= 0.6f) 挂坠可点击 = true;
+
+        if (!取光标屏幕坐标(out Vector2 光标)) return;
+
+        // 点击判定：不再子类化窗口过程，改用全局按键轮询（编辑期用 Input），只认徽章矩形内的按下沿
+        bool 左按下, 右按下;
+#if UNITY_EDITOR
+        左按下 = Input.GetMouseButtonDown(0);
+        右按下 = Input.GetMouseButtonDown(1);
+#else
+        左按下 = (GetAsyncKeyState(0x01) & 0x8000) != 0;
+        右按下 = (GetAsyncKeyState(0x02) & 0x8000) != 0;
+#endif
+        bool 在徽章 = 挂坠徽章屏幕.Contains(光标);
+        if (挂坠可点击 && 在徽章 && 左按下 && !挂坠上次左键)
+        {
+            Debug.Log("[挂坠] 左键：恢复最大档");
+            退出挂坠();
+            return;
+        }
+        if (挂坠可点击 && 在徽章 && 右按下 && !挂坠上次右键)
+        {
+            退出挂坠();
+            进任务栏();
+            return;
+        }
+        挂坠上次左键 = 左按下;
+        挂坠上次右键 = 右按下;
+
+        // 兜底：玩家任何时候（窗口获得焦点后）都能用 Esc 退出挂坠，再点任务栏图标即可找回窗口
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            Debug.Log("[挂坠] Esc：退出挂坠");
+            退出挂坠();
+            return;
+        }
+
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+        if (dt <= 0.0001f) dt = 1f / 60f;
+
+        // 先算光标速度：用于摆动，也用于“拖尾”（移动时整体落后一点，停下回到光标下方）
+        Vector2 即时速度向量 = (光标 - 挂坠上次光标) / dt;
+        挂坠上次光标 = 光标;
+        挂坠光标速度 = Vector2.Lerp(挂坠光标速度, 即时速度向量, 1f - Mathf.Exp(-16f * dt));
+
+        Vector2 拖尾目标 = Vector2.ClampMagnitude(-挂坠光标速度 * 挂坠拖尾系数, Mathf.Max(0f, 挂坠拖尾上限));
+        挂坠拖尾偏移 = Vector2.Lerp(挂坠拖尾偏移, 拖尾目标, 1f - Mathf.Exp(-12f * dt));
+
+        // 跟随无条件持续：每帧都把挂点更新到「光标 + 向下偏移 + 少量拖尾」。
+        // 夹取只把最终挂点限制在屏幕工作区内（窗口不上屏外），不参与速度计算。
+        // 不再有「光标进徽章暂停跟随」——那会把挂点钉住、角速度输入消失，正是转不动/跳位的来源。
+        Vector2 目标挂点 = 夹取挂坠目标(光标 + 挂坠挂点偏移 + 挂坠拖尾偏移);
+        if (挂坠跟随平滑 > 0.01f)
+        {
+            float a = 1f - Mathf.Exp(-挂坠跟随平滑 * dt);
+            挂坠挂点 = Vector2.Lerp(挂坠挂点, 目标挂点, a);
+            if (挂坠最大跟随速度 < 3000f)
+            {
+                Vector2 d = 目标挂点 - 挂坠挂点;
+                float 最大步 = Mathf.Max(1f, 挂坠最大跟随速度) * dt;
+                if (d.sqrMagnitude > 最大步 * 最大步) 挂坠挂点 = 目标挂点 - d.normalized * 最大步;
+            }
+        }
+        else
+        {
+            挂坠挂点 = 目标挂点;   // 默认：不做慢速插值，直接贴住光标（+向下偏移+少量拖尾）
+        }
+
+        // 摆动：始终用「光标真实速度」驱动角加速度，和夹取/窗口位置完全无关
+        交互.更新链条(即时速度向量.x, dt);
+
+        // 逐帧打点（前 3 秒，每 0.1s 一条）：区分「没积分 / 没写 Transform / 被覆盖」三种情况
+        if (Time.unscaledTime < 挂坠物理日志截止 && Time.unscaledTime - 挂坠进入时刻 >= 0.5f && !挂坠渲染已打点)
+        {
+            挂坠渲染已打点 = true;
+            var 框RT = 交互.框Rect;
+            var cr = 框RT != null ? 框RT.GetComponent<CanvasRenderer>() : null;
+            var img = 框RT != null ? 框RT.GetComponent<UnityEngine.UI.Image>() : null;
+            string 链 = "";
+            Transform p = 框RT;
+            while (p != null) { 链 = p.name + (p.gameObject.activeSelf ? "" : "(off)") + " < " + 链; p = p.parent; }
+            Debug.Log($"[挂坠][渲染] 框activeInHierarchy={(框RT != null && 框RT.gameObject.activeInHierarchy)} " +
+                      $"img={(img != null && img.enabled)} colorA={(img != null ? img.color.a : -1f):F2} " +
+                      $"cull={(cr != null && cr.cull)} crAlpha={(cr != null ? cr.GetAlpha() : -1f):F2} " +
+                      $"canvas={交互.画布缩放系数:F3} 路径={链}");
+
+            // 几何测量：首节顶端的世界角点换算到屏幕（左上原点），用来核对“链节顶端是否落在挂点”
+            var 首节 = 交互.调试首节 as RectTransform;
+            string 角点 = "null";
+            if (首节 != null)
+            {
+                var ws = new Vector3[4];
+                首节.GetWorldCorners(ws);
+                Canvas 画布 = 交互.挂坠画布Canvas;
+                Camera cam = 画布 != null ? 画布.worldCamera : null;
+                Vector2[] 屏幕角 = new Vector2[4];
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 sp = RectTransformUtility.WorldToScreenPoint(cam, ws[i]);
+                    屏幕角[i] = new Vector2(sp.x, Screen.height - sp.y);   // 转成左上原点，方便和挂点比较
+                }
+                角点 = $"左上({屏幕角[0].x:F0},{屏幕角[0].y:F0}) 右上({屏幕角[1].x:F0},{屏幕角[1].y:F0}) " +
+                       $"右下({屏幕角[2].x:F0},{屏幕角[2].y:F0}) 左下({屏幕角[3].x:F0},{屏幕角[3].y:F0})";
+            }
+            Debug.Log($"[挂坠][几何] 光标=({光标.x:F0},{光标.y:F0}) 挂点=({挂坠挂点.x:F0},{挂坠挂点.y:F0}) " +
+                      $"首节角(左上原点)={角点} " +
+                      $"首节pivot={(首节 != null ? 首节.pivot.ToString() : "null")} " +
+                      $"首节rotZ={(首节 != null ? 首节.localRotation.eulerAngles.z : 0f):F1}° " +
+                      $"挂坠pivot={(交互.挂坠Rect != null ? 交互.挂坠Rect.pivot.ToString() : "null")} " +
+                      $"挂坠rect={(交互.挂坠Rect != null ? 交互.挂坠Rect.rect.ToString() : "null")} " +
+                      $"挂坠anchored={(交互.挂坠Rect != null ? 交互.挂坠Rect.anchoredPosition.ToString() : "null")} " +
+                      $"挂坠scale={(交互.挂坠Rect != null ? 交互.挂坠Rect.localScale.ToString() : "null")} " +
+                      $"内偏移=({挂坠实际内偏移.x:F1},{挂坠实际内偏移.y:F1})");
+        }
+        if (Time.unscaledTime < 挂坠物理日志截止 && Time.unscaledTime >= 挂坠物理日志下次)
+        {
+            挂坠物理日志下次 = Time.unscaledTime + 0.1f;
+            Debug.Log($"[挂坠][物理] t={Time.unscaledTime - 挂坠进入时刻:F2}s 光标=({光标.x:F0},{光标.y:F0}) " +
+                      $"速度X={即时速度向量.x:F0}px/s 角0={交互.调试首节角:F3}rad ω0={交互.调试首节角速度:F2}rad/s " +
+                      $"节0.rotZ={交互.调试首节旋转Z:F1}° 框.rotZ={交互.调试框旋转Z:F1}° 节数={交互.调试链节数} " +
+                      $"节L={交互.调试局部角列表()} 节W={交互.调试绝对角列表()} " +
+                      $"挂点=({挂坠挂点.x:F0},{挂坠挂点.y:F0}) sf={交互.画布缩放系数:F3} 挂坠scale={交互.挂坠Rect.localScale.x:F3} " +
+                      $"锚点像素=({挂坠实际内偏移.x:F1},{挂坠实际内偏移.y:F1}) 徽章矩形={挂坠徽章屏幕} " +
+                      $"命中/透明={挂坠采样命中帧数}/{挂坠采样透明帧数} alpha={挂坠最后采样Alpha}");
+        }
+
+        if (!应用挂坠位置(false)) return;
+        if (挂坠跟随调试)
+            Debug.Log($"[挂坠][跟随] 光标=({光标.x:F0},{光标.y:F0}) 挂点=({挂坠挂点.x:F0},{挂坠挂点.y:F0}) " +
+                      $"窗口=({挂坠上次窗口X},{挂坠上次窗口Y}) 帧号={Time.frameCount}");
+        更新挂坠命中矩形();
+        更新挂坠点击穿透(光标);
+    }
+
+    /// <summary>
+    /// 把 挂坠 挂到“已经在渲染”的 Canvas 上：优先界面ui 根画布（其余 UI 都靠它渲染进 RT），
+    /// 绝不新造 ScreenSpaceOverlay；仅当找不到任何可用画布时才建 ScreenSpaceCamera 兜底画布。
+    /// </summary>
+    bool Ensure挂坠画布()
+    {
+        var 交互 = 挂坠交互.实例;
+        if (交互 == null || 交互.挂坠Rect == null || 交互.框Rect == null) return false;
+
+        Canvas 宿主 = 找已渲染画布();
+        if (宿主 == null) 宿主 = 建兜底画布();
+        if (宿主 == null)
+        {
+            Debug.LogError("[挂坠] 找不到可渲染的 Canvas，无法显示挂坠");
+            return false;
+        }
+        if (宿主.renderMode == RenderMode.ScreenSpaceOverlay)
+        {
+#if UNITY_EDITOR
+            // 编辑器调试入口：没有 ULW，Overlay 画布在 Game 视图里也能看到，放行以便验证 UI/物理
+            Debug.LogWarning("[挂坠] 编辑器调试：宿主画布是 ScreenSpaceOverlay（构建版会拒绝），本次放行");
+#else
+            // Overlay 不经过相机 RT（本项目是 相机→RT→ULW），挂着等于看不见
+            Debug.LogError("[挂坠] 宿主画布是 ScreenSpaceOverlay，挂坠不会出现在窗口里");
+            return false;
+#endif
+        }
+        if (!宿主.isActiveAndEnabled)
+        {
+            Debug.LogError("[挂坠] 宿主画布未激活：" + 宿主.gameObject.name);
+            return false;
+        }
+
+        挂坠宿主画布 = 宿主;
+        bool ok = 交互.挂到画布(宿主, 挂坠屏幕宽度);
+        Debug.Log($"[挂坠] 挂坠挂到画布：{宿主.gameObject.name}（{宿主.renderMode}，scaleFactor={宿主.scaleFactor:F3}，" +
+                  $"sortingOrder={宿主.sortingOrder}，layer={宿主.gameObject.layer}），ok={ok}");
+        return ok;
+    }
+
+    Canvas 找已渲染画布()
+    {
+        GameObject ui = GameObject.Find("界面ui");
+        if (ui != null)
+        {
+            Canvas c = ui.GetComponent<Canvas>();
+            if (c == null) c = ui.GetComponentInChildren<Canvas>(true);
+            if (c != null) return c.rootCanvas;
+        }
+
+        var 所有 = FindObjectsOfType<Canvas>();
+        for (int i = 0; i < 所有.Length; i++)
+        {
+            Canvas c = 所有[i];
+            if (c != null && c.isActiveAndEnabled && c.isRootCanvas && c.renderMode != RenderMode.ScreenSpaceOverlay)
+                return c;
+        }
+
+        var 原画布 = 挂坠交互.实例 != null && 挂坠交互.实例.挂坠Rect != null
+            ? 挂坠交互.实例.挂坠Rect.GetComponentInParent<Canvas>(true)
+            : null;
+        if (原画布 != null) return 原画布.rootCanvas;
+        return null;
+    }
+
+    /// <summary>兜底画布：必须显式带 RectTransform，否则 UI 不会被布局/渲染。</summary>
+    Canvas 建兜底画布()
+    {
+        if (挂坠画布 != null) { 挂坠画布.gameObject.SetActive(true); return 挂坠画布; }
+
+        Camera cam = zoomCamera != null ? zoomCamera : Camera.main;
+        GameObject ui = GameObject.Find("界面ui");
+        int layer = ui != null ? ui.layer : 5;
+
+        GameObject go = new GameObject(挂坠画布名, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        go.layer = layer;
+
+        挂坠画布 = go.GetComponent<Canvas>();
+        挂坠画布.renderMode = RenderMode.ScreenSpaceCamera;
+        挂坠画布.worldCamera = cam;
+        挂坠画布.planeDistance = cam != null ? Mathf.Max(1f, cam.farClipPlane * 0.9f) : 100f;
+        挂坠画布.sortingOrder = 32760;
+        var layers = SortingLayer.layers;
+        if (layers != null && layers.Length > 0) 挂坠画布.sortingLayerID = layers[layers.Length - 1].id;
+
+        var scaler = go.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+        scaler.scaleFactor = 1f;
+        scaler.referencePixelsPerUnit = 100f;
+
+        if (cam != null) cam.cullingMask |= (1 << layer);
+        Debug.LogWarning("[挂坠] 没有找到现成画布，已创建 ScreenSpaceCamera 兜底画布");
+        return 挂坠画布;
+    }
+
+    /// <summary>
+    /// 按徽章半径、链条摆动幅度和窗口尺寸，算出链条顶端在窗口内的实际像素位置（含边距），
+    /// 保证「整段链条 + 徽章」无论怎么摆都不会被窗口边缘裁掉；窗口放不下时按比例缩小挂坠。
+    /// </summary>
+    void 计算挂坠窗口内布局()
+    {
+        var 交互 = 挂坠交互.实例;
+        if (交互 == null || 交互.挂坠Rect == null) return;
+
+        float 设计宽 = Mathf.Max(1f, 交互.挂坠Rect.rect.width);
+        float 屏缩 = 挂坠屏幕宽度 / 设计宽;
+
+        // 现在链条可以整圈旋转：徽章圆心离挂点的最远距离 = 链节总长 + 徽章半径，
+        // 窗口内必须四个方向都留出这个半径，否则转到上方/左右会被窗口裁掉。
+        float 摆动半径 = (交互.链节间距 * Mathf.Max(0, 交互.链节数量) + 交互.徽章半径设计) * 屏缩;
+
+        if (fitW > 0 && fitH > 0)
+        {
+            float 允许半宽 = Mathf.Max(1f, fitW * 0.5f - 挂坠窗口内偏移.x);
+            float 允许半高 = Mathf.Max(1f, fitH * 0.5f - 挂坠窗口内偏移.y);
+            float 需要半径 = Mathf.Max(1f, 摆动半径);
+            float 缩比 = Mathf.Min(1f, Mathf.Min(允许半宽 / 需要半径, 允许半高 / 需要半径));
+            if (缩比 < 0.999f)
+            {
+                挂坠屏幕宽度 = Mathf.Max(50f, 挂坠屏幕宽度 * 缩比);
+                屏缩 = 挂坠屏幕宽度 / 设计宽;
+                摆动半径 = (交互.链节间距 * Mathf.Max(0, 交互.链节数量) + 交互.徽章半径设计) * 屏缩;
+            }
+        }
+
+        挂坠实际内偏移 = new Vector2(挂坠窗口内偏移.x + 摆动半径, 挂坠窗口内偏移.y + 摆动半径);
+        Debug.Log($"[挂坠] 窗口内布局：屏宽={挂坠屏幕宽度:F0}px 屏缩={屏缩:F3} 摆动半径={摆动半径:F1} " +
+                  $"锚点像素=({挂坠实际内偏移.x:F1},{挂坠实际内偏移.y:F1}) 窗口={fitW}x{fitH}（支持整圈旋转）");
+    }
+
+    /// <summary>把平滑后的挂点应用到真实窗口（尺寸不变，只改位置），并同步画布里的锚点像素。</summary>
+    bool 应用挂坠位置(bool 立即)
+    {
+        var 交互 = 挂坠交互.实例;
+        if (交互 == null) return false;
+
+        Vector2 窗口目标 = 挂坠挂点 - 挂坠实际内偏移;
+        int wx = Mathf.RoundToInt(窗口目标.x);
+        int wy = Mathf.RoundToInt(窗口目标.y);
+
+#if !UNITY_EDITOR
+        bool 被工作区夹取 = false;
+        RECT 工作区 = default(RECT);
+        if (hwnd == IntPtr.Zero) hwnd = GetActiveWindow();
+        if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return false;
+
+        // 窗口放得下时，把整个窗口夹进当前显示器的工作区（任务栏也排除），
+        // 贴边时窗口随之上移/左移而不是被钉死；挂坠内容仍在窗口内，不会裁切。
+        if (fitW > 0 && fitH > 0)
+        {
+            POINT wp = new POINT { X = wx + fitW / 2, Y = wy + fitH / 2 };
+            RECT wa;
+            if (取工作区(wp, out wa) && wa.Right - wa.Left >= fitW && wa.Bottom - wa.Top >= fitH)
+            {
+                工作区 = wa;
+                int 夹后X = Mathf.Clamp(wx, wa.Left, wa.Right - fitW);
+                int 夹后Y = Mathf.Clamp(wy, wa.Top, wa.Bottom - fitH);
+                被工作区夹取 = 夹后X != wx || 夹后Y != wy;
+                wx = 夹后X;
+                wy = 夹后Y;
+            }
+        }
+
+        // 刚性跟手：每帧都调用 SetWindowPos（不再用“位置变化才调用”的节流），
+        // 保证窗口位置和挂点同一帧更新；坐标未变时系统调用本身很便宜。
+        {
+            bool ok = SetWindowPos(hwnd, IntPtr.Zero, wx, wy, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            挂坠上次SetWindowPos成功 = ok;
+            if (!ok)
+            {
+                Debug.LogError($"[挂坠] SetWindowPos({wx},{wy}) 失败，GetLastError={Marshal.GetLastWin32Error()}");
+                return false;
+            }
+            bool 位置变了 = wx != 挂坠上次窗口X || wy != 挂坠上次窗口Y;
+            挂坠上次窗口X = wx;
+            挂坠上次窗口Y = wy;
+            if (位置变了 && 挂坠跟随调试)
+                Debug.Log($"[挂坠][位置] 窗口目标=({wx},{wy}) 帧号={Time.frameCount}");
+        }
+        RECT r;
+        if (GetWindowRect(hwnd, out r))
+        {
+            交互.设置锚点像素(new Vector2(挂坠挂点.x - r.Left, 挂坠挂点.y - r.Top));
+            // 只记“首次”或“实测与期望不一致”，避免每帧刷屏；用来坐实 4640 这类位置来源
+            if (立即 || Mathf.Abs(r.Left - wx) > 1 || Mathf.Abs(r.Top - wy) > 1)
+                Debug.Log($"[挂坠][位置] 挂点=({挂坠挂点.x:F0},{挂坠挂点.y:F0}) 内偏移=({挂坠实际内偏移.x:F1},{挂坠实际内偏移.y:F1}) " +
+                          $"期望窗口=({wx},{wy}) 实测窗口=({r.Left},{r.Top}) 工作区夹取={被工作区夹取} " +
+                          $"工作区=({工作区.Left},{工作区.Top},{工作区.Right},{工作区.Bottom})");
+        }
+        return true;
+#else
+        交互.设置锚点像素(挂坠实际内偏移);
+        return true;
+#endif
+    }
+
+    /// <summary>每帧重算徽章（屏幕矩形）与整个挂坠的范围，供点击判定与“抓取冻结”使用。</summary>
+    void 更新挂坠命中矩形()
+    {
+        var 交互 = 挂坠交互.实例;
+        if (交互 == null || 交互.挂坠Rect == null || 交互.框Rect == null) return;
+
+        float 缩放 = 挂坠屏幕宽度 / Mathf.Max(1f, 交互.挂坠Rect.rect.width);
+        float 半径 = 交互.徽章半径设计 * 缩放;
+        Vector2 钩点 = 实际挂点();
+
+        // 徽章中心用「挂坠交互」按逐节摆动算出的本地坐标换算：
+        // 本地以矩形中心为原点、y 向上；链条顶端在中心上方「链节顶部Y」，换算到屏幕时 y 取反。
+        Vector2 本地 = 交互.徽章中心本地;
+        Vector2 中心 = 钩点 + new Vector2(本地.x, 交互.链节顶部Y - 本地.y) * 缩放;
+        挂坠徽章屏幕 = new Rect(中心.x - 半径, 中心.y - 半径, 半径 * 2f, 半径 * 2f);
+        挂坠范围屏幕 = Rect.MinMaxRect(
+            Mathf.Min(钩点.x, 中心.x - 半径), 钩点.y,
+            Mathf.Max(钩点.x, 中心.x + 半径), 中心.y + 半径);
+
+        // 回读采样点：徽章中心 + 半径 0/0.85 的 8 个方向（RT 原点左下）；看门狗用它确认“真的画出来了”
+#if !UNITY_EDITOR
+        挂坠采样有效 = false;
+        挂坠采样点数 = 0;
+        if (hwnd != IntPtr.Zero && IsWindow(hwnd) && texW > 0 && texH > 0)
+        {
+            // 采样坐标也用绘制基准（挂点 − 内偏移），不再用 GetWindowRect；
+            // 之前两者不一致会把采样点算到徽章外，导致 alpha 永远 0。
+            Vector2 窗口左上 = 挂坠挂点 - 挂坠实际内偏移;
+            float 采样半径 = Mathf.Max(4f, 半径 * 0.85f);
+            for (int i = 0; i < 9; i++)
+            {
+                float ang = i == 0 ? 0f : (i - 1) * 45f * Mathf.Deg2Rad;
+                float rr = i == 0 ? 0f : 采样半径;
+                Vector2 p = 中心 + new Vector2(Mathf.Cos(ang) * rr, Mathf.Sin(ang) * rr);
+                int sx = Mathf.RoundToInt(p.x - 窗口左上.x);
+                int sy = texH - 1 - Mathf.RoundToInt(p.y - 窗口左上.y);
+                if (sx < 0 || sx >= texW || sy < 0 || sy >= texH) continue;
+                挂坠采样点X[挂坠采样点数] = sx;
+                挂坠采样点Y[挂坠采样点数] = sy;
+                挂坠采样点数++;
+            }
+            if (挂坠采样点数 > 0)
+            {
+                挂坠采样X = 挂坠采样点X[0];
+                挂坠采样Y = 挂坠采样点Y[0];
+                挂坠采样有效 = true;
+            }
+        }
+#endif
+    }
+
+    /// <summary>把上一次 ULW 帧的 alpha 采样结果接入看门狗（PresentFrame 每帧调用）。</summary>
+    void 挂坠采样一帧()
+    {
+        if (!挂坠模式 || !挂坠采样有效 || 挂坠采样点数 <= 0) return;
+        int 最大 = 0;
+        for (int i = 0; i < 挂坠采样点数; i++)
+        {
+            int x = 挂坠采样点X[i], y = 挂坠采样点Y[i];
+            if (x < 0 || y < 0 || x >= texW || y >= texH) continue;
+            int o = (y * texW + x) * 4;
+            if (o + 3 >= bgra.Length) continue;
+            int a = bgra[o + 3];
+            if (a > 最大) 最大 = a;
+        }
+        挂坠最后采样Alpha = 最大;
+        if (最大 > 8) 挂坠采样命中帧数++;
+        else 挂坠采样透明帧数++;
+    }
+
+    void 挂坠看门狗()
+    {
+        if (!挂坠模式 || 挂坠确认可见) return;
+        float 存活 = Time.unscaledTime - 挂坠进入时刻;
+        if (存活 < 挂坠看门狗秒) return;
+
+        bool 可见;
+#if UNITY_EDITOR
+        可见 = 挂坠层级自检();
+#else
+        // 判据：挂坠区域（多点采样）任意点不透明 + 徽章屏幕矩形与窗口有交集 + 窗口本身可见
+        bool 已画 = 挂坠采样命中帧数 >= 2;
+        bool 相交 = 徽章与窗口相交();
+        可见 = 已画 && 相交 && 窗口可见();
+#endif
+        if (可见)
+        {
+            挂坠确认可见 = true;
+            清零挂坠失败计数();
+            Debug.Log($"[挂坠][看门狗] {存活:F1}s 已确认挂坠可见：命中帧={挂坠采样命中帧数} 透明帧={挂坠采样透明帧数} 最后alpha={挂坠最后采样Alpha}");
+            return;
+        }
+
+        // 只是“采样没看到”不再整体回退：真正不可恢复的情况（句柄失效/窗口不可见/ULW 连续失败/节点丢失）
+        // 已在每帧逻辑里单独回退。这里只把诊断打清楚，并继续保留挂坠模式。
+        if (!挂坠采样已告警)
+        {
+            挂坠采样已告警 = true;
+            Debug.LogWarning($"[挂坠][看门狗] {存活:F1}s 还没采到不透明像素，保持挂坠模式继续采样（不回退）。" +
+                             $"诊断：命中={挂坠采样命中帧数} 透明={挂坠采样透明帧数} alpha={挂坠最后采样Alpha} " +
+                             $"相交={徽章与窗口相交()} 徽章矩形={挂坠徽章屏幕} 画布sf={挂坠交互.实例?.画布缩放系数:F3} " +
+                             $"挂坠scale={挂坠交互.实例?.挂坠Rect.localScale.x:F3} 锚点像素={挂坠实际内偏移}");
+        }
+    }
+
+    string 组件清单(Transform t)
+    {
+        if (t == null) return "null";
+        var cs = t.GetComponents<Component>();
+        var sb = new System.Text.StringBuilder();
+        foreach (var c in cs)
+        {
+            if (c == null) continue;
+            if (sb.Length > 0) sb.Append(',');
+            sb.Append(c.GetType().Name);
+        }
+        return sb.ToString();
+    }
+
+    bool 挂坠层级自检()
+    {
+        var 交互 = 挂坠交互.实例;
+        if (交互 == null || 交互.挂坠Rect == null) return false;
+        Canvas c = 交互.挂坠Rect.GetComponentInParent<Canvas>();
+        return 交互.挂坠Rect.gameObject.activeInHierarchy
+               && 交互.挂坠Rect.parent is RectTransform
+               && c != null && c.isActiveAndEnabled && c.renderMode != RenderMode.ScreenSpaceOverlay;
+    }
+
+    /// <summary>徽章屏幕矩形是否与窗口屏幕矩形有交集（用于看门狗与诊断）。</summary>
+    bool 徽章与窗口相交()
+    {
+#if UNITY_EDITOR
+        return true;
+#else
+        if (挂坠徽章屏幕.width <= 0f || 挂坠徽章屏幕.height <= 0f) return false;
+        if (hwnd == IntPtr.Zero && (hwnd = GetActiveWindow()) == IntPtr.Zero) return false;
+        RECT wr;
+        if (!GetWindowRect(hwnd, out wr)) return false;
+        return new Rect(wr.Left, wr.Top, wr.Right - wr.Left, wr.Bottom - wr.Top).Overlaps(挂坠徽章屏幕);
+#endif
+    }
+
+    bool 窗口可见()
+    {
+#if !UNITY_EDITOR
+        if (hwnd == IntPtr.Zero) hwnd = GetActiveWindow();
+        return hwnd != IntPtr.Zero && IsWindow(hwnd) && IsWindowVisible(hwnd) && !IsIconic(hwnd);
+#else
+        return true;
+#endif
+    }
+
+    /// <summary>看门狗失败时输出的一行 Win32 + UI 状态，方便实机定位。</summary>
+    string 挂坠诊断()
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append("挂坠模式=").Append(挂坠模式);
+        sb.Append(" 挂坠=").Append(挂坠交互.实例 != null && 挂坠交互.实例.挂坠Rect != null);
+        sb.Append(" 宿主画布=").Append(挂坠宿主画布 != null ? 挂坠宿主画布.gameObject.name : "null");
+        if (挂坠宿主画布 != null)
+            sb.Append("（").Append(挂坠宿主画布.renderMode).Append("，sf=").Append(挂坠宿主画布.scaleFactor.ToString("F3"))
+              .Append("，active=").Append(挂坠宿主画布.isActiveAndEnabled).Append("）");
+        sb.Append(" 采样有效=").Append(挂坠采样有效).Append($"({挂坠采样X},{挂坠采样Y})");
+        sb.Append(" 命中/透明=").Append(挂坠采样命中帧数).Append("/").Append(挂坠采样透明帧数);
+        sb.Append(" alpha=").Append(挂坠最后采样Alpha);
+        sb.Append(" 穿透=").Append(挂坠穿透样式 == 1 ? "整窗穿透" : (挂坠穿透样式 == 0 ? "徽章可点" : "未知"));
+        sb.Append(" 徽章与窗口相交=").Append(徽章与窗口相交());
+        sb.Append(" windowScale=").Append(windowScale.ToString("F2"));
+#if !UNITY_EDITOR
+        if (hwnd == IntPtr.Zero) hwnd = GetActiveWindow();
+        sb.Append(" hwnd=0x").Append(hwnd.ToInt64().ToString("X"));
+        sb.Append(" IsWindow=").Append(IsWindow(hwnd));
+        sb.Append(" Visible=").Append(IsWindowVisible(hwnd));
+        sb.Append(" Iconic=").Append(IsIconic(hwnd));
+        RECT r;
+        if (GetWindowRect(hwnd, out r))
+            sb.Append(" Rect=").Append(r.Left).Append(",").Append(r.Top).Append(",").Append(r.Right).Append(",").Append(r.Bottom);
+        sb.Append(" style=0x").Append(((long)GetWindowLong(hwnd, GWL_STYLE)).ToString("X"));
+        sb.Append(" exstyle=0x").Append(((long)GetWindowLong(hwnd, GWL_EXSTYLE)).ToString("X"));
+        sb.Append(" 最后SetWindowPos=").Append(挂坠上次SetWindowPos成功);
+#endif
+        return sb.ToString();
+    }
+
+    void 挂坠失败(string 原因)
+    {
+        if (!挂坠模式 || 挂坠退出中) return;
+        Debug.LogError("[挂坠][看门狗] " + 原因 + "，按降级链退出挂坠。诊断：" + 挂坠诊断());
+        记录挂坠失败(原因);
+        回退到缩小窗("看门狗：" + 原因);
+    }
+
+    Vector2 实际挂点()
+    {
+        // 以 ULW 的绘制基准为准：画面位置由 pptDst（挂点 − 窗口内偏移）决定，
+        // GetWindowRect 在分层窗口上可能与实际绘制位置不一致，不能再拿它反推。
+        return 挂坠挂点;
+    }
+
+    /// <summary>把链条顶端夹在光标所在显示器的工作区内（整圈旋转时徽章也整体可见）。</summary>
+    Vector2 夹取挂坠目标(Vector2 链条顶端)
+    {
+        var 交互 = 挂坠交互.实例;
+        if (交互 == null || 交互.挂坠Rect == null || 交互.框Rect == null) return 链条顶端;
+
+        POINT pt = new POINT { X = Mathf.RoundToInt(链条顶端.x), Y = Mathf.RoundToInt(链条顶端.y) };
+        RECT wa;
+        if (!取工作区(pt, out wa)) return 链条顶端;
+
+        float 缩放 = 挂坠屏幕宽度 / Mathf.Max(1f, 交互.挂坠Rect.rect.width);
+        // 整圈旋转时徽章圆心离挂点最远为「链节总长 + 徽章半径」，四个方向都要留出来
+        float 摆动半径 = (交互.链节间距 * Mathf.Max(0, 交互.链节数量) + 交互.徽章半径设计) * 缩放 + 6f;
+
+        float minX = wa.Left + 摆动半径;
+        float maxX = wa.Right - 摆动半径;
+        if (maxX < minX) maxX = minX;
+        float minY = wa.Top + 摆动半径;
+        float maxY = wa.Bottom - 摆动半径;
+        if (maxY < minY) maxY = minY;
+
+        链条顶端.x = Mathf.Clamp(链条顶端.x, minX, maxX);
+        链条顶端.y = Mathf.Clamp(链条顶端.y, minY, maxY);
+        return 链条顶端;
+    }
+
+    /// <summary>取光标所在显示器的工作区（多显示器按光标取，不退回主屏）。</summary>
+    bool 取工作区(POINT pt, out RECT wa)
+    {
+        wa = default;
+        IntPtr mon = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+        if (mon != IntPtr.Zero)
+        {
+            MONITORINFO mi = new MONITORINFO();
+            mi.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
+            if (GetMonitorInfo(mon, ref mi))
+            {
+                wa = mi.rcWork;
+                return true;
+            }
+        }
+        return SystemParametersInfo(SPI_GETWORKAREA, 0, ref wa, 0);
+    }
+
+    bool 取光标屏幕坐标(out Vector2 p)
+    {
+#if UNITY_EDITOR
+        Vector3 m = Input.mousePosition;
+        p = new Vector2(m.x, Screen.height - m.y);   // 编辑器：Game 视图左下 → 左上
+        return true;
+#else
+        POINT pt;
+        if (GetCursorPos(out pt))
+        {
+            p = new Vector2(pt.X, pt.Y);
+            return true;
+        }
+        p = Vector2.zero;
+        return false;
+#endif
+    }
+
+    void 进任务栏()
+    {
+#if !UNITY_EDITOR
+        if (hwnd == IntPtr.Zero) hwnd = GetActiveWindow();
+        if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return;
+        MinimizeWindow();
+        minimizeWasIconic = true;
+        minimizeStage = 2;
+        Debug.Log("[挂坠] 右键：已缩到任务栏（BGM 暂停由任务栏状态同步）");
+#endif
+    }
+
+    // ---------- 点击穿透：WS_EX_TRANSPARENT 动态切换（不裁剪窗口、不子类化窗口过程） ----------
+
+    /// <summary>进入挂坠时先打开整窗穿透（默认不可点）；徽章内的点击由 GetAsyncKeyState 轮询处理。</summary>
+    bool 安装挂坠点击穿透()
+    {
+#if !UNITY_EDITOR
+        if (hwnd == IntPtr.Zero) hwnd = GetActiveWindow();
+        if (hwnd == IntPtr.Zero || !IsWindow(hwnd))
+        {
+            Debug.LogError("[挂坠] 拿不到窗口句柄，穿透样式安装失败");
+            return false;
+        }
+        挂坠穿透样式 = -1;
+        穿透待定 = -1;
+        设置挂坠穿透(true);
+        Debug.Log("[挂坠] 默认整窗穿透已开启（光标进入徽章矩形时自动取消，离开立刻恢复）");
+#endif
+        return true;
+    }
+
+    /// <summary>每帧根据光标是否在徽章屏幕矩形内切换穿透；状态变化持续 80ms 才生效，避免窗口/矩形抖动时每帧翻转。</summary>
+    void 更新挂坠点击穿透(Vector2 光标屏幕)
+    {
+#if !UNITY_EDITOR
+        bool 在徽章 = 挂坠徽章屏幕.width > 0f && 挂坠徽章屏幕.height > 0f
+                   && 挂坠徽章屏幕.Contains(光标屏幕);
+        int 期望 = 在徽章 ? 0 : 1;
+        if (挂坠穿透样式 == 期望) { 穿透待定 = -1; return; }
+        if (穿透待定 != 期望)
+        {
+            穿透待定 = 期望;
+            穿透待定起始 = Time.unscaledTime;
+        }
+        if (Time.unscaledTime - 穿透待定起始 >= 0.08f)
+        {
+            设置挂坠穿透(期望 == 1);
+            穿透待定 = -1;
+        }
+#endif
+    }
+
+    /// <summary>
+    /// 穿透状态机：1=整窗穿透（默认，鼠标落到桌面），0=可点（光标在徽章上）。
+    /// 只在 0/1 变化时改 WS_EX_TRANSPARENT，避免每帧刷窗口样式。
+    /// </summary>
+    void 设置挂坠穿透(bool 穿透)
+    {
+#if !UNITY_EDITOR
+        int 期望 = 穿透 ? 1 : 0;
+        if (挂坠穿透样式 == 期望) return;
+        if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return;
+        int ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+        int 新 = 穿透 ? (ex | (int)WS_EX_TRANSPARENT) : (ex & ~(int)WS_EX_TRANSPARENT);
+        if (新 != ex) SetWindowLong(hwnd, GWL_EXSTYLE, 新);
+        挂坠穿透样式 = 期望;
+        Debug.Log(穿透 ? "[挂坠] 穿透：开（整窗鼠标穿透）" : "[挂坠] 穿透：关（徽章可点）");
+#endif
+    }
+
+    /// <summary>退出/降级/任务栏/OnDestroy/退出程序都必须调用：清除 WS_EX_TRANSPARENT，整窗恢复可点。</summary>
+    void 还原挂坠点击穿透()
+    {
+#if !UNITY_EDITOR
+        try
+        {
+            if (hwnd != IntPtr.Zero && IsWindow(hwnd))
+            {
+                int ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+                if ((ex & (int)WS_EX_TRANSPARENT) != 0)
+                    SetWindowLong(hwnd, GWL_EXSTYLE, ex & ~(int)WS_EX_TRANSPARENT);
+            }
+            Debug.Log("[挂坠] 穿透样式已还原（整窗恢复可点）");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[挂坠] 还原穿透样式异常：" + e.Message);
+        }
+#endif
+        挂坠穿透样式 = 0;   // 0 = 可点，后续非挂坠帧不会再误清样式
+    }
+
+    // ---------- 降级链 / 显隐快照 / 失败计数 ----------
+
+    /// <summary>
+    /// 进入挂坠时收起缩小窗容器。若挂坠仍在容器下（reparent 未生效）就拒绝停用：
+    /// 否则「缩小窗」整体失活会带着挂坠一起消失，这正是“点缩小后什么都没有”的直接原因。
+    /// </summary>
+    bool 收起缩小窗容器()
+    {
+        if (缩小窗组 == null) return true;
+        var 交互 = 挂坠交互.实例;
+        if (交互 != null && 交互.挂坠Rect != null && 交互.挂坠Rect.IsChildOf(缩小窗组))
+        {
+            Debug.LogError("[挂坠] 挂坠仍是「缩小窗」容器的子物体（reparent 未生效），拒绝停用容器");
+            return false;
+        }
+        缩小窗组.gameObject.SetActive(false);
+        return true;
+    }
+
+    void 保存挂坠显隐快照()
+    {
+        var 交互 = 挂坠交互.实例;
+        快照缩小窗显 = 缩小窗组 != null && 缩小窗组.gameObject.activeSelf;
+        快照挂坠显 = 交互 != null && 交互.挂坠Rect != null && 交互.挂坠Rect.gameObject.activeSelf;
+        挂坠快照有效 = true;
+        Debug.Log($"[挂坠] 显隐快照：缩小窗={快照缩小窗显} 挂坠={快照挂坠显}");
+    }
+
+    void 还原挂坠显隐快照()
+    {
+        if (!挂坠快照有效) return;
+        挂坠快照有效 = false;
+        if (缩小窗组 != null) 缩小窗组.gameObject.SetActive(快照缩小窗显);
+        var 交互 = 挂坠交互.实例;
+        if (交互 != null && 交互.挂坠Rect != null) 交互.挂坠Rect.gameObject.SetActive(快照挂坠显);
+        Debug.Log($"[挂坠] 已按进入前快照还原显隐：缩小窗={快照缩小窗显} 挂坠={快照挂坠显}");
+    }
+
+    /// <summary>
+    /// 降级链：挂坠失败 → 原来的最小档缩小窗；缩小窗组也缺失 → 回 0.9 档。
+    /// 每一级都打日志，保证玩家至少还能看到一个小窗。
+    /// </summary>
+    void 回退到缩小窗(string 原因)
+    {
+        Debug.LogWarning($"[挂坠][降级] {原因}：开始完整回退（区域 → 显隐/世界根 → 最小档）");
+
+        // ① 先还原窗口裁剪区域与穿透样式：区域还在时，后面恢复什么内容都可能被裁掉
+        if (!挂坠模式) 还原挂坠点击穿透();
+        if (挂坠模式) 退出挂坠();          // 退出挂坠内部第一步同样是还原区域
+        else 还原挂坠显隐快照();
+        Debug.Log($"[挂坠][回退] ① 穿透样式已还原={挂坠穿透样式 == 0}");
+
+        var 交互 = 挂坠交互.实例;
+        if (交互 != null)
+        {
+            交互.应用摆角(0f);
+            交互.挂回原处();
+            交互.设置显示(false);
+        }
+
+        // ② 恢复正常场景根/面板
+        SetNormalSceneVisible(true);
+        设置一键缩放可见(true);
+        Debug.Log($"[挂坠][回退] ② 正常场景/面板已恢复={!正常内容已隐藏} 缩小窗容器={缩小窗组 != null}");
+
+        if (缩小窗组 == null)
+        {
+            Debug.LogError("[挂坠][降级] 缩小窗组缺失，无法显示最小档缩小窗，回到 0.9 档");
+            minimizeStage = 0;
+            ApplyWindowScale(EffectiveMaxWindowScale);
+            SetShrinkWindowVisible(false);
+            Debug.Log($"[挂坠][回退] ③ 已回 0.9 档 windowScale={windowScale:F2} 窗口可见={窗口可见()}");
+            return;
+        }
+
+        // ③ 最后应用最小档并显示缩小窗（框）
+#if UNITY_EDITOR
+        minimizeStage = 1;
+#else
+        ApplyWindowScale(EffectiveMinWindowScale);
+        minimizeStage = 1;
+#endif
+        SetShrinkWindowVisible(true);
+        if (交互 != null) 交互.设置显示(false);   // 容器恢复后把挂坠节点再藏一次
+        Debug.Log($"[挂坠][回退] ③ 已应用最小档 windowScale={windowScale:F2} 缩小窗组显示={缩小窗组.gameObject.activeSelf} " +
+                  $"窗口可见={窗口可见()} → 玩家至少能看到缩小窗");
+    }
+
+    /// <summary>连续失败计数：满 3 次自动把开关回填为关并同步 Toggle，避免下次一进来又失败。</summary>
+    void 记录挂坠失败(string 原因)
+    {
+        挂坠本轮已记失败 = true;
+        int n = PlayerPrefs.GetInt(挂坠失败计键, 0) + 1;
+        PlayerPrefs.SetInt(挂坠失败计键, n);
+        PlayerPrefs.Save();
+        Debug.LogWarning($"[挂坠] 失败已记录（连续第 {n} 次）：{原因}");
+        if (n < 挂坠自动关阈值) return;
+        if (!挂坠交互.挂坠开启)
+        {
+            PlayerPrefs.SetInt(挂坠失败计键, 0);
+            PlayerPrefs.Save();
+            return;
+        }
+        var 交互 = 挂坠交互.实例;
+        if (交互 != null) 交互.强制关闭开关($"连续 {n} 次失败");
+        else
+        {
+            PlayerPrefs.SetInt(挂坠交互.开关键, 0);
+            PlayerPrefs.Save();
+        }
+        PlayerPrefs.SetInt(挂坠失败计键, 0);
+        PlayerPrefs.Save();
+        Debug.LogWarning($"[挂坠] 已自动关闭「挂坠开关」（连续 {n} 次失败），下次点缩小仍是最小档缩小窗");
+    }
+
+    void 清零挂坠失败计数()
+    {
+        if (PlayerPrefs.GetInt(挂坠失败计键, 0) == 0) return;
+        PlayerPrefs.SetInt(挂坠失败计键, 0);
+        PlayerPrefs.Save();
+        Debug.Log("[挂坠] 挂坠已确认可见，连续失败计数清零");
+    }
+
     /// <summary>
     /// 按真实窗口状态（IsIconic）同步 BGM：
     /// 进任务栏 → 暂停；回到桌面 → 继续。
     /// 只认操作系统的最小化状态，0.1 最小档（窗口仍可见）不算，因此不会误停。
     /// </summary>
+    /// <summary>当前是否最小化到了任务栏（供 BGM 延迟启动判断）。</summary>
+    public static bool 任务栏最小化中 { get; private set; }
+
     void 同步任务栏音乐()
     {
 #if !UNITY_EDITOR
@@ -2182,6 +3563,7 @@ public class DesktopWindowController : MonoBehaviour
         if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return;
 
         bool iconic = IsIconic(hwnd);
+        任务栏最小化中 = iconic;
         if (iconic == 上次任务栏最小化) return;
         上次任务栏最小化 = iconic;
 
@@ -2270,6 +3652,7 @@ public class DesktopWindowController : MonoBehaviour
     // ==================== 拖动窗口 ====================
     void HandleWindowDrag()
     {
+        if (挂坠模式) return;       // 挂坠模式的窗口位置由跟随代码驱动，且只让徽章接收点击
         if (!dragWindowAnywhere) return;
         if (!Input.GetMouseButtonDown(0)) return;
         if (IsPointerOverUI()) return;
@@ -2312,8 +3695,8 @@ public class DesktopWindowController : MonoBehaviour
     // ==================== 滚轮缩放 ====================
     void HandleWheelZoom()
     {
-        // 贴底缩小模式下禁用滚轮缩放，防止 savedWindowScale 与实际状态脱节
-        if (isMiniBottomMode) return;
+        // 贴底缩小 / 挂坠模式下禁用滚轮缩放
+        if (isMiniBottomMode || 挂坠模式) return;
 
         float scroll = Input.GetAxis("Mouse ScrollWheel");
         if (Mathf.Abs(scroll) < 0.001f) return;
@@ -2331,6 +3714,7 @@ public class DesktopWindowController : MonoBehaviour
     void ApplyZoomDebounce()
     {
 #if !UNITY_EDITOR
+        if (挂坠模式) { pendingZoomScroll = 0f; zoomDebounceDeadline = 0f; return; }
         if (zoomDebounceDeadline <= 0f || Time.time < zoomDebounceDeadline) return;
         zoomDebounceDeadline = 0f;
         if (Mathf.Abs(pendingZoomScroll) < 0.0001f) return;
@@ -2369,6 +3753,7 @@ public class DesktopWindowController : MonoBehaviour
         foreach (Canvas c in cachedCanvases)
         {
             if (c == null || !c.isRootCanvas) continue;
+            if (c.gameObject.name == 挂坠画布名) continue;   // 挂坠画布固定 1:1 像素，不跟 windowScale
             var scaler = c.GetComponent<CanvasScaler>();
             if (scaler == null) continue;
             float targetSF = TargetScaleFactor();
@@ -2411,6 +3796,7 @@ public class DesktopWindowController : MonoBehaviour
     // ==================== Shift+Space 贴底缩小 ====================
     void ToggleMiniBottom()
     {
+        if (挂坠模式) return;
 #if !UNITY_EDITOR
         if (!isMiniBottomMode)
         {
@@ -2585,6 +3971,8 @@ public class DesktopWindowController : MonoBehaviour
             Vector2 p = GetWindowPosition();
             // 最小化（Win+D / 缩到任务栏）时 GetWindowRect 返回 -32000 之类的哨兵坐标，不能写进存档
             if (IsIconic(hwnd) || p.x <= -30000f || p.y <= -30000f) continue;
+            // 挂坠模式下窗口位置跟着光标跑：不能把挂坠坐标写成“正常窗口位置”，否则下次启动窗口在诡异的地方
+            if (挂坠模式) continue;
             bool moved = Mathf.Abs(p.x - lastPos.x) > 1f || Mathf.Abs(p.y - lastPos.y) > 1f;
             bool zoomed = Mathf.Abs(windowScale - lastScale) > 0.0001f;
             if (!moved && !zoomed) continue;
@@ -2624,6 +4012,9 @@ public class DesktopWindowController : MonoBehaviour
 
     void OnApplicationQuit()
     {
+        // 挂坠态退出：先复位窗口（位置/显隐/缩放/窗口过程），再把“正常窗口位置”写进存档
+        退出挂坠();
+        还原挂坠点击穿透();
         SaveWindowStateToPrefs();
     }
 

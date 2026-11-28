@@ -185,17 +185,40 @@ public class AudioManager : MonoBehaviour
         if (BGM播放器.clip == clip && BGM播放器.isPlaying) return;
 
         BGM播放器.volume = Bgm音量;
-        // 窗口在任务栏期间只换曲目不播放，等恢复窗口时再 UnPause
-        if (任务栏暂停中)
+        BGM播放器.clip = clip;
+        BGM播放器.loop = true;
+
+        // 开场视频 / 加载遮罩期间不出声：只挂好曲目，等揭幕那一刻在 Update 里开播
+        if (开场视频.播放中)
         {
-            BGM播放器.clip = clip;
-            BGM播放器.loop = true;
+            等待开场结束 = true;
+            Debug.Log("[音乐] 开场视频/加载遮罩期间，BGM 延后到进入游戏时播放");
             return;
         }
 
-        BGM播放器.clip = clip;
-        BGM播放器.loop = true;
+        // 窗口在任务栏期间只换曲目不播放，等恢复窗口时再 UnPause
+        if (任务栏暂停中) return;
+
         BGM播放器.Play();
+    }
+
+    // 开场揭幕后待播标记
+    bool 等待开场结束;
+
+    void Update()
+    {
+        if (!等待开场结束) return;
+        if (开场视频.播放中) return;
+        if (DesktopWindowController.任务栏最小化中) return;   // 已缩到任务栏，等恢复窗口再开
+
+        等待开场结束 = false;
+        if (BGM播放器 == null || BGM播放器.clip == null) return;
+
+        BGM播放器.volume = Bgm音量;
+        BGM播放器.Play();
+        Debug.Log(Bgm音量 <= 0.0001f
+            ? "[音乐] 开场结束，开始播放 BGM（玩家已关闭音乐，保持静音）"
+            : $"[音乐] 开场结束，开始播放 BGM（音量={Bgm音量:F2}）");
     }
 
     // ==================== 任务栏最小化：暂停/恢复 BGM ====================

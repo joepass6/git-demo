@@ -21,8 +21,10 @@ namespace Kirurobo
         private float mouseMoveSS = 0f;           // Sum of mouse trajectory squares. [px^2]
         private float mouseMoveSSThreshold = 36f; // Click (not dragging) threshold. [px^2]
         private Vector3 lastMousePosition;        // Right clicked position.
+#pragma warning disable 0414 // 示例残留字段：仅用于演示，保留避免改动第三方示例逻辑
         private float touchDuration = 0f;
         private float touchDurationThreshold = 0.5f;   // Long tap time threshold. [s]
+#pragma warning restore 0414
 
         public Toggle transparentToggle;
         public Toggle topmostToggle;

@@ -27,7 +27,9 @@ public class 自定义光标运行 : MonoBehaviour
     Texture2D 输出图;
     Vector2 热点原图 = new Vector2(287f, 288f); // 640x640 原图左上角像素坐标
     int 输出尺寸 = 64;
-    bool 软件光标 = true;
+    // ULW 分层窗口下 Unity 的软件光标不会被合成进最终位图，会出现“光标整个消失”，
+    // 所以默认用硬件光标（Auto），只有配置里显式写 software=1 才尝试软件光标。
+    bool 软件光标 = false;
 
     string 图片路径;
     string 配置路径;
@@ -39,15 +41,30 @@ public class 自定义光标运行 : MonoBehaviour
         图片路径 = Path.Combine(Application.streamingAssetsPath, "光标", "cursor.png");
         配置路径 = Path.Combine(Application.streamingAssetsPath, "光标", "光标配置.txt");
 
+        Debug.Log($"[光标] 图片路径={图片路径} 存在={File.Exists(图片路径)} 大小={(File.Exists(图片路径) ? new FileInfo(图片路径).Length : 0)} 字节");
         if (!File.Exists(图片路径))
         {
-            Debug.LogWarning($"[光标] 未找到 {图片路径}，保持 Player Settings 默认光标");
+            恢复系统光标("未找到 cursor.png");
             return;
         }
 
         读取配置();
         载入();
+        if (输出图 == null)
+        {
+            恢复系统光标("贴图载入失败");
+            return;
+        }
         Apply();
+    }
+
+    /// <summary>任何失败都回到系统默认光标，绝不让指针处于“看不见”的状态。</summary>
+    void 恢复系统光标(string 原因)
+    {
+        try { Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto); }
+        catch (Exception e) { Debug.LogWarning($"[光标] 恢复默认光标异常：{e.Message}"); }
+        Cursor.visible = true;
+        Debug.LogWarning($"[光标] {原因}，已恢复系统默认光标（Cursor.visible=true）");
     }
 
     void Update()
@@ -114,19 +131,31 @@ public class 自定义光标运行 : MonoBehaviour
             var src = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             if (!src.LoadImage(bytes))
             {
-                Debug.LogWarning("[光标] cursor.png 解码失败，保持默认光标");
+                Destroy(src);
+                原图 = null;
+                输出图 = null;
+                恢复系统光标("cursor.png 解码失败");
                 return;
             }
             src.filterMode = FilterMode.Point;
+            Debug.Log($"[光标] 贴图读入成功：{src.width}x{src.height} 格式={src.format} readable=true 字节={bytes.Length}");
 
             if (原图 != null) Destroy(原图);
             if (输出图 != null) Destroy(输出图);
             原图 = src;
             输出图 = 缩放(原图, 输出尺寸);
+            if (输出图 == null)
+            {
+                恢复系统光标("缩放输出失败");
+                return;
+            }
+            Debug.Log($"[光标] 缩放完成：{原图.width}x{原图.height} → {输出图.width}x{输出图.height}（最近邻，Point）");
         }
         catch (Exception e)
         {
-            Debug.LogWarning($"[光标] 载入图片失败：{e.Message}");
+            原图 = null;
+            输出图 = null;
+            恢复系统光标($"载入图片异常：{e.Message}");
         }
     }
 
@@ -155,7 +184,11 @@ public class 自定义光标运行 : MonoBehaviour
 
     void Apply()
     {
-        if (输出图 == null || 原图 == null) return;
+        if (输出图 == null || 原图 == null)
+        {
+            恢复系统光标("输出贴图为空");
+            return;
+        }
 
         // 热点：原图左上角像素 → 输出像素（等比缩放）
         float k = (float)输出尺寸 / Mathf.Max(1, 原图.width);
@@ -163,8 +196,16 @@ public class 自定义光标运行 : MonoBehaviour
             Mathf.Clamp(热点原图.x * k, 0f, 输出尺寸 - 1),
             Mathf.Clamp(热点原图.y * k, 0f, 输出尺寸 - 1));
 
-        Cursor.visible = true;
-        Cursor.SetCursor(输出图, 热点, 软件光标 ? CursorMode.ForceSoftware : CursorMode.Auto);
+        try
+        {
+            Cursor.visible = true;
+            Cursor.SetCursor(输出图, 热点, 软件光标 ? CursorMode.ForceSoftware : CursorMode.Auto);
+        }
+        catch (Exception e)
+        {
+            恢复系统光标($"Cursor.SetCursor 异常：{e.Message}");
+            return;
+        }
 
         string 摘要 = $"{原图.width}x{原图.height}→{输出尺寸} 热点源=({热点原图.x:F0},{热点原图.y:F0}) 热点输出=({热点.x:F1},{热点.y:F1}) 模式={(软件光标 ? "ForceSoftware" : "Auto")}";
         if (摘要 != 上次打印)

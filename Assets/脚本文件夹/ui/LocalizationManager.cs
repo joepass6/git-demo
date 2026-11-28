@@ -78,6 +78,13 @@ public class LocalizationManager : MonoBehaviour
     [Tooltip("除挂了 LocalizedText 的文本外，这些节点下的所有 TMP 文本也会在切换语言时一起换字体。不需要可留空")]
     public Transform[] fontRoots;
 
+    [Header("宝物需求文本（可选）")]
+    [Tooltip("默认关闭：中文（简体/繁体）时，名字含「宝物」的需求文本（『现有宝物』『需要的宝物』及同框数值）" +
+             "严格保持场景/预制体里设置的 fontSize，不参与 FitToBox 自动缩放；\n" +
+             "切到其它语言（日文/英文等）时仍按原规则自动缩小，切回中文会恢复设定字号。\n" +
+             "勾选此项 = 所有语言都允许自动缩小（包括中文，一般不需要）。")]
+    public bool 宝物文本允许自动适配 = false;
+
     [Header("语言面板开关（可选）")]
     [Tooltip("语言选择面板 GameObject。留空则自动搜场景里名字含'语言选择'/'语言面板'/'LanguagePanel'的物体")]
     public GameObject languagePanel;
@@ -336,42 +343,35 @@ public class LocalizationManager : MonoBehaviour
     /// 避免文字跑出框外。以设计师当前字号为上限，只缩小不放大，不改排版不删文字。
     /// 设计师已手动开启 Auto Size 的文本保持其设置不动。
     /// </summary>
-    /// <summary>
-    /// 登记「这段文字要在设计字号上放大 N 倍」。之后无论切语言、重新绑定还是 FitToBox，
-    /// 都统一由这里按 设计字号 × 倍数 写入 fontSize，避免被 FitToBox 写回设计值。
-    /// </summary>
-    public static void SetFontScale(TMP_Text tmp, float scale)
-    {
-        if (tmp == null) return;
-        float 倍数 = Mathf.Max(1f, scale);
-        强制字号倍数[tmp] = 倍数;
-        if (倍数 <= 1.0001f) { FitToBox(tmp); return; }
-        ApplyScaledFont(tmp, 倍数);
-    }
-
-    static void ApplyScaledFont(TMP_Text tmp, float scale)
-    {
-        float baseSize;
-        if (!fitBaseFontSizes.TryGetValue(tmp, out baseSize) || baseSize <= 0f)
-        {
-            baseSize = tmp.fontSize > 0f ? tmp.fontSize : 36f;
-            fitBaseFontSizes[tmp] = baseSize;
-        }
-
-        float target = baseSize * Mathf.Max(1f, scale);
-        if (tmp.enableAutoSizing) tmp.enableAutoSizing = false;
-        if (!Mathf.Approximately(tmp.fontSize, target)) tmp.fontSize = target;
-    }
-
     public static void FitToBox(TMP_Text tmp)
     {
         if (tmp == null) return;
 
-        // 已被需求文本等系统登记过放大：统一按 设计字号 × 倍数 写入，优先于“放得下就保持”
-        if (强制字号倍数.TryGetValue(tmp, out float 强制倍数) && 强制倍数 > 1.0001f)
+        // 宝物需求文本（『现有宝物』『需要的宝物』及其同框数值）：
+        // 中文（简/繁）严格保持场景设定字号，放不下也不缩；切到其它语言才走自动缩小。
+        // 设计字号在第一次见到时记下，切回中文时按它精确还原，不会保留上一语言缩过的小字号。
+        if (是宝物需求文本(tmp))
         {
-            ApplyScaledFont(tmp, 强制倍数);
-            return;
+            float design;
+            if (!宝物设计字号.TryGetValue(tmp, out design) || design <= 0f)
+            {
+                design = tmp.fontSize;
+                if (design <= 0f) design = 36f;
+                宝物设计字号[tmp] = design;
+            }
+
+            bool 强制适配 = Instance != null && Instance.宝物文本允许自动适配;
+            if (强制适配 || !当前语言是中文)
+            {
+                // 其它语言：继续往下走自动缩小；基准固定为设计字号，避免反复缩小越跑越小
+                if (!fitBaseFontSizes.ContainsKey(tmp)) fitBaseFontSizes[tmp] = design;
+            }
+            else
+            {
+                恢复宝物设定字号(tmp, design);
+                记录宝物字号(tmp);
+                return;
+            }
         }
 
         // 设计师手动开了 Auto Size：尊重原设置
@@ -410,8 +410,50 @@ public class LocalizationManager : MonoBehaviour
 
     // FitToBox 的基准字号（仅运行时缓存，不写回场景）
     static readonly Dictionary<TMP_Text, float> fitBaseFontSizes = new Dictionary<TMP_Text, float>();
-    // 需求文本等系统登记的放大倍数：FitToBox 时统一沿用，避免被写回设计字号
-    static readonly Dictionary<TMP_Text, float> 强制字号倍数 = new Dictionary<TMP_Text, float>();
+
+    /// <summary>需求文本判定：场景节点名含「宝物」（现有宝物 / 需要宝物 / 宝物条件），本地化只改文字不改节点名，跨语言稳定。</summary>
+    static bool 是宝物需求文本(TMP_Text tmp)
+    {
+        if (tmp == null) return false;
+        string n = tmp.name;
+        return !string.IsNullOrEmpty(n) && n.Contains("宝物");
+    }
+
+    /// <summary>首次见到的场景设定字号（仅运行时缓存，不写回场景），切回中文时按它还原。</summary>
+    static readonly Dictionary<TMP_Text, float> 宝物设计字号 = new Dictionary<TMP_Text, float>();
+
+    /// <summary>中文（简体/繁体）才保持设定字号；没有管理器时按中文处理，宁可保持也不乱缩。</summary>
+    static bool 当前语言是中文
+    {
+        get
+        {
+            var inst = Instance;
+            if (inst == null) return true;
+            return inst.CurrentLanguage == Language.ChineseSimplified
+                || inst.CurrentLanguage == Language.ChineseTraditional;
+        }
+    }
+
+    /// <summary>切回中文时还原：关掉自动字号 + 写回设计字号，保证与场景序列化值完全一致。</summary>
+    static void 恢复宝物设定字号(TMP_Text tmp, float design)
+    {
+        bool changed = false;
+        if (tmp.enableAutoSizing) { tmp.enableAutoSizing = false; changed = true; }
+        if (!Mathf.Approximately(tmp.fontSize, design)) { tmp.fontSize = design; changed = true; }
+        if (changed) tmp.ForceMeshUpdate();
+    }
+
+    static readonly HashSet<string> 已记录宝物字号 = new HashSet<string>();
+
+    /// <summary>同一种「节点名 + 字号」只打一次，便于核对当前语言下的实际字号。</summary>
+    static void 记录宝物字号(TMP_Text tmp)
+    {
+        string key = $"{tmp.name}|{tmp.fontSize:F2}|{tmp.enableAutoSizing}";
+        if (!已记录宝物字号.Add(key)) return;
+        string lang = Instance != null ? Instance.CurrentLanguage.ToString() : "无管理器(按中文)";
+        Debug.Log($"[需求字号] 保持设定值: {tmp.name} fontSize={tmp.fontSize:F2} " +
+                  $"autoSize={tmp.enableAutoSizing} 语言={lang} 文字='{tmp.text}'");
+    }
 
     void RefreshDynamicLabel(TMP_Text tmp, string table, string key, object[] args)
     {

@@ -77,7 +77,7 @@ public class 开场视频播放器 : MonoBehaviour
     VideoPlayer 播放器;
     RenderTexture 目标纹理;
     GameObject 界面根;
-    AspectRatioFitter 比例;
+    bool 已按视频尺寸重建;
     float 启动时刻;
     float 开始播放时间;
     float 准备截止时间;
@@ -113,11 +113,33 @@ public class 开场视频播放器 : MonoBehaviour
         播放器.prepareCompleted += _ =>
          {
             if (已结束) return;
+
+            // VideoPlayer 会按目标 RT 的尺寸拉伸画面，所以必须先按视频真实尺寸重建 RT，再正式播放。
+            if (!已按视频尺寸重建)
+            {
+                已按视频尺寸重建 = true;
+                if (播放器.width > 0 && 播放器.height > 0)
+                {
+                    视频宽高比 = (float)播放器.width / 播放器.height;
+                    if (目标纹理.width != (int)播放器.width || 目标纹理.height != (int)播放器.height)
+                    {
+                        重建目标纹理((int)播放器.width, (int)播放器.height);
+                        Debug.Log($"[开场视频] 已按视频尺寸重建 RT：{目标纹理.width}x{目标纹理.height} 宽高比={视频宽高比:F4}");
+                        播放器.Stop();
+                        播放器.targetTexture = 目标纹理;
+                        RawImage raw = 画面Rt != null ? 画面Rt.GetComponent<RawImage>() : null;
+                        if (raw != null) raw.texture = 目标纹理;
+                        准备截止时间 = Time.unscaledTime + 准备超时秒;
+                        播放器.Prepare();
+                        return;
+                    }
+                }
+            }
+
             已开播 = true;
             开始播放时间 = Time.unscaledTime;
             视频时长 = (float)播放器.length;
             Debug.Log($"[开场视频] Prepare 完成：{播放器.width}x{播放器.height} 时长={播放器.length:F2}s 帧数={播放器.frameCount} 音轨={播放器.audioTrackCount} url={播放器.url}");
-            if (播放器.height > 0) 比例.aspectRatio = (float)播放器.width / 播放器.height;
 
             if (播放器.length <= 0.01)
             {
@@ -300,19 +322,73 @@ public class 开场视频播放器 : MonoBehaviour
         目标纹理 = new RenderTexture(1280, 720, 0, RenderTextureFormat.ARGB32);
         目标纹理.Create();
 
-        GameObject 画面 = new GameObject("画面", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
+        // 画面：居中 + 固定尺寸（尺寸由 LateUpdate 按视频宽高比算），剩余区域露出黑底
+        GameObject 画面 = new GameObject("画面", typeof(RectTransform), typeof(RawImage));
         画面.transform.SetParent(界面根.transform, false);
-        RectTransform rt = 画面.GetComponent<RectTransform>();
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
+        画面Rt = 画面.GetComponent<RectTransform>();
+        画面Rt.anchorMin = new Vector2(0.5f, 0.5f);
+        画面Rt.anchorMax = new Vector2(0.5f, 0.5f);
+        画面Rt.pivot = new Vector2(0.5f, 0.5f);
+        画面Rt.anchoredPosition = Vector2.zero;
+        画面Rt.sizeDelta = new Vector2(100f, 100f);
         RawImage raw = 画面.GetComponent<RawImage>();
         raw.texture = 目标纹理;
         raw.raycastTarget = false;
-        比例 = 画面.GetComponent<AspectRatioFitter>();
-        比例.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-        比例.aspectRatio = 16f / 9f;
+    }
+
+    RectTransform 画面Rt;
+    float 视频宽高比;   // 0 = 未知，先按 16:9 占位
+
+    /// <summary>按视频真实分辨率重建 RT（长边上限 1920），避免 VideoPlayer 把画面拉伸到 16:9。</summary>
+    void 重建目标纹理(int 视频宽, int 视频高)
+    {
+        int w = Mathf.Max(2, 视频宽);
+        int h = Mathf.Max(2, 视频高);
+        int 长边 = Mathf.Max(w, h);
+        if (长边 > 1920)
+        {
+            float k = 1920f / 长边;
+            w = Mathf.Max(2, Mathf.RoundToInt(w * k));
+            h = Mathf.Max(2, Mathf.RoundToInt(h * k));
+        }
+
+        if (目标纹理 != null)
+        {
+            目标纹理.Release();
+            Destroy(目标纹理);
+        }
+        目标纹理 = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32);
+        目标纹理.Create();
+    }
+
+    void LateUpdate()
+    {
+        if (已结束 || 画面Rt == null) return;
+        适配画面();
+    }
+
+    /// <summary>等比缩放：完整装进容器（letterbox），永不拉伸、不裁切，窗口尺寸变化时每帧重算。</summary>
+    void 适配画面()
+    {
+        RectTransform 容器 = 界面根 != null ? 界面根.GetComponent<RectTransform>() : null;
+        if (容器 == null) return;
+
+        float 容器宽 = 容器.rect.width;
+        float 容器高 = 容器.rect.height;
+        if (容器宽 <= 1f || 容器高 <= 1f) return;
+
+        float 宽高比 = 视频宽高比 > 0f ? 视频宽高比 : (16f / 9f);
+        float 容器比 = 容器宽 / 容器高;
+
+        Vector2 目标;
+        if (宽高比 > 容器比) 目标 = new Vector2(容器宽, 容器宽 / 宽高比);   // 上下留黑边
+        else 目标 = new Vector2(容器高 * 宽高比, 容器高);                   // 左右留黑边
+
+        if ((画面Rt.sizeDelta - 目标).sqrMagnitude > 0.5f)
+        {
+            画面Rt.sizeDelta = 目标;
+            画面Rt.anchoredPosition = Vector2.zero;   // 始终保持居中
+        }
     }
 
     void 结束()

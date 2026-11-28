@@ -73,7 +73,9 @@ public class 缩小窗游动 : MonoBehaviour
 
         if (框 != null)
         {
-            框中心 = 框.anchoredPosition;
+            // 鱼是「框」的子节点时，anchoredPosition 的原点就是框的 rect 中心（锚点 0.5/0.5），
+            // 与框自身 pivot 无关；所以中心取 (0,0)，不能用 rect.center（pivot 在上端时会偏半个高度）。
+            框中心 = (鱼1 != null && 鱼1.parent == 框) ? Vector2.zero : 框.rect.center;
         }
         else
         {
@@ -296,14 +298,16 @@ public class 缩小窗游动 : MonoBehaviour
         rt.localScale = sc;
     }
 
-    /// <summary>鱼中心可以到达的椭圆半径：圆框内圈再扣掉鱼自身的一半尺寸。</summary>
+    /// <summary>鱼中心可以到达的椭圆半径：圆框内径再扣掉鱼自身的半个宽/高，保证整条鱼始终在圆内。</summary>
     Vector2 游动半径(RectTransform rt)
     {
-        float 框半宽 = (框 != null ? 框.rect.width : 窗口.rect.width) * 0.5f;
-        float 框半高 = (框 != null ? 框.rect.height : 窗口.rect.height) * 0.5f;
-        float rx = 框半宽 * 框内圈比例 - rt.rect.width * 0.5f;
-        float ry = 框半高 * 框内圈比例 - rt.rect.height * 0.5f;
-        return new Vector2(Mathf.Max(4f, rx), Mathf.Max(4f, ry));
+        // 统一按「圆框内径」算：内径直径 = min(框宽,框高) × 内圈比例，
+        // 这样框是正圆/接近正圆时，鱼中心的可达区域也在圆内。
+        float 框径 = 框 != null ? Mathf.Min(框.rect.width, 框.rect.height) : Mathf.Min(窗口.rect.width, 窗口.rect.height);
+        float 内半径 = 框径 * 框内圈比例 * 0.5f;
+        float rx = 内半径 - rt.rect.width * 0.5f;
+        float ry = 内半径 - rt.rect.height * 0.5f;
+        return new Vector2(Mathf.Max(2f, rx), Mathf.Max(2f, ry));
     }
 
     Vector2 随机位置(RectTransform rt)
