@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.Rendering;
 using Unity.Collections;
@@ -302,14 +303,7 @@ public class DesktopWindowController : MonoBehaviour
     RectTransform uiAnchorPanel;
     Transform uiAnchorTarget;
     bool uiAnchorResolved;
-    bool uiAnchorCalibrated;
-    bool uiAnchorLogged;
     float uiAnchorLastLogTime;
-    Vector3 uiAnchorLastWorld;
-    Vector2 uiAnchorLastExpected;
-    float uiAnchorLastScale = -1f;
-    int uiAnchorLastTexW, uiAnchorLastTexH;
-
     // Canvas 缓存（避免热路径反复 FindObjectsOfType）
     List<Canvas> cachedCanvases = new List<Canvas>();
     const float CanvasCacheRefreshInterval = 5f;  // 每 5 秒刷新一次缓存（运行时新建的 UI 也能被捕获）
@@ -960,8 +954,9 @@ public class DesktopWindowController : MonoBehaviour
 
     /// <summary>
     /// 「显示面板」跟随「ui锚定点」：世界点 → 屏幕 → RT（复用 ScreenToRenderTexturePoint）
-    /// → 画布局部坐标。只在锚点世界位置 / 画布 scaleFactor / RT 尺寸变化时写 anchoredPosition，
-    /// 避免无谓的布局重建；首次以场景现有布局为基准，保证不动锚点时 UI 不跳变。
+    /// → 画布局部坐标。本方法是「显示面板 anchoredPosition」的唯一写入者。
+    /// 每帧重算期望值（相机/正交尺寸/画布空间/Screen 尺寸任何一个变化都会立刻反映），
+    /// 只有差异超过 0.05 画布单位才写，避免浮点噪声触发布局重建。
     /// </summary>
     void UpdateUiAnchorFollow()
     {
@@ -976,21 +971,13 @@ public class DesktopWindowController : MonoBehaviour
         if (rootCanvas == null) rootCanvas = parent.GetComponent<Canvas>();
         float sf = rootCanvas != null ? rootCanvas.scaleFactor : 1f;
 
-        Vector3 wp = uiAnchorTarget.position;
-        // 除“锚点/尺寸/缩放”变化外，若面板被别处改过，也要重新算一次纠正回来
-        if (uiAnchorCalibrated &&
-            wp == uiAnchorLastWorld &&
-            Mathf.Approximately(sf, uiAnchorLastScale) &&
-            uiAnchorLastTexW == RTWidth && uiAnchorLastTexH == RTHeight &&
-            uiAnchorPanel.anchoredPosition == uiAnchorLastExpected)
-            return;
-
         bool overlay = rootCanvas != null && rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay;
         Camera projCam = (!overlay && rootCanvas != null && rootCanvas.worldCamera != null)
             ? rootCanvas.worldCamera : Camera.main;
         if (projCam == null) return;
-        if (!uiAnchorCalibrated && RTWidth > 0 && Screen.width != RTWidth) return;   // 等窗口尺寸稳定再首标
+        if (RTWidth <= 0 || RTHeight <= 0) return;   // RT 还没建好，换算基准不存在，等下一帧
 
+        Vector3 wp = uiAnchorTarget.position;
         Vector3 sp = projCam.WorldToScreenPoint(wp);
         if (sp.z < 0f) return; // 锚点在相机背面，保持上一帧位置
 
@@ -1001,32 +988,23 @@ public class DesktopWindowController : MonoBehaviour
 
         Vector2 anchored = UIFollower.LocalPointToAnchoredPosition(parent, uiAnchorPanel, local);
         Vector2 实际 = uiAnchorPanel.anchoredPosition;
-        // 绝对定位：期望值只由 锚定点世界坐标 + RT 尺寸 + scaleFactor 决定，不做任何“当前位置作基线”的相对修正。
-        // 首次 / 锚定点移动 / 尺寸缩放变化时才计算并写入，其余帧不动，避免抖动与互相覆盖。
-        if (!uiAnchorCalibrated || 实际 != anchored)
+        // 每帧都用「锚定点世界坐标 + 当前相机 + 当前 RT + 当前画布」重算期望值，只有差异超过
+        // 0.05 画布单位才写，避免浮点噪声触发布局重建。
+        // 不再用“上次期望”做早退：开局那次标定发生在开场视频期间，相机/画布空间还没稳定，
+        // 而 sf / RT / 锚点世界都没变，旧写法于是把一笔错值（比稳态高 204.7 画布单位 ≈195px）
+        // 一直留在面板上，直到进挂坠 sf 变了才被纠正 —— 就是“刚进游戏 UI 整体上移”。
+        if ((实际 - anchored).sqrMagnitude > 0.0025f)
         {
             uiAnchorPanel.anchoredPosition = anchored;
-            if (!uiAnchorLogged || 实际 != anchored || Time.unscaledTime - uiAnchorLastLogTime > 1f)
+            if (Time.unscaledTime - uiAnchorLastLogTime > 0.25f)
             {
-                Debug.Log($"[桌面窗口][锚定] 锚定点世界={wp} tex={RTWidth}x{RTHeight} sf={sf:F3} " +
-                          $"期望anchored={anchored} 实际anchored={实际} → 已写入");
-                uiAnchorLogged = true;
+                Debug.Log($"[桌面窗口][锚定] 锚定点世界={wp} tex={RTWidth}x{RTHeight} Screen={Screen.width}x{Screen.height} " +
+                          $"sf={sf:F3} 相机=({projCam.transform.position.x:F2},{projCam.transform.position.y:F2}) " +
+                          $"ortho={(projCam.orthographic ? projCam.orthographicSize : projCam.fieldOfView):F2} " +
+                          $"父rect={parent.rect.size} 期望anchored={anchored} 实际anchored={实际} → 已写入");
                 uiAnchorLastLogTime = Time.unscaledTime;
             }
         }
-        else if (!uiAnchorLogged)
-        {
-            Debug.Log($"[桌面窗口][锚定] 锚定点世界={wp} tex={RTWidth}x{RTHeight} sf={sf:F3} " +
-                      $"期望anchored={anchored} 实际anchored={实际}（一致）");
-            uiAnchorLogged = true;
-        }
-
-        uiAnchorCalibrated = true;
-        uiAnchorLastWorld = wp;
-        uiAnchorLastScale = sf;
-        uiAnchorLastTexW = RTWidth;
-        uiAnchorLastTexH = RTHeight;
-        uiAnchorLastExpected = anchored;
     }
 
     void LateUpdate()
@@ -1769,11 +1747,16 @@ public class DesktopWindowController : MonoBehaviour
     void LoadGodState()
     {
         godStateLoaded = true;
-        // 没有存档时默认显示，保持旧行为
-        godVisible = !PlayerPrefs.HasKey(GodVisibleKey) || PlayerPrefs.GetInt(GodVisibleKey) == 1;
+        // 进游戏必须默认关闭：首次运行、读档后、以及以前把开关打开过的机器都一律关闭。
+        // 神明是纯装饰画面，不是玩法状态，启动时不采用 PlayerPrefs 里历史的“开”值。
+        godVisible = false;
         FindGodRoot();
-        if (godRoot != null) godRoot.SetActive(godVisible);
-        Debug.Log($"[桌面窗口] 神明状态: {(godVisible ? "显示" : "隐藏")}（存档{(PlayerPrefs.HasKey(GodVisibleKey) ? "有" : "无")}）, godRoot={(godRoot != null ? godRoot.name : "未找到")}");
+        if (godRoot != null)
+        {
+            确保神明无交互();
+            godRoot.SetActive(false);
+        }
+        Debug.Log($"[桌面窗口] 神明状态: 隐藏（启动强制关闭；PB存档{(PlayerPrefs.HasKey(GodVisibleKey) ? "有" : "无")}，不采用）, godRoot={(godRoot != null ? godRoot.name : "未找到")}");
     }
 
     /// <summary>
@@ -1809,9 +1792,72 @@ public class DesktopWindowController : MonoBehaviour
         PlayerPrefs.Save();
 
         if (godRoot == null) FindGodRoot();
-        if (godRoot != null) godRoot.SetActive(godVisible);
+        if (godRoot != null)
+        {
+            确保神明无交互();
+            godRoot.SetActive(godVisible);
+        }
 
         Debug.Log($"[桌面窗口] 神明开关: {(godVisible ? "显示" : "隐藏")}（godRoot={(godRoot != null ? godRoot.name : "未找到")}，保持窗口 {fitW}x{fitH} 与 UI 缩放不变）");
+    }
+
+    /// <summary>
+    /// 神明只是背景画面：运行时把任何可能接收点击/拖拽的组件全部关掉，
+    /// 不碰 SpriteRenderer 的颜色/材质，保证视觉原样、不会消失或变暗。
+    /// 场景里目前只有 Transform + SpriteRenderer，这里是兜底，防止以后误挂交互组件。
+    /// </summary>
+    void 确保神明无交互()
+    {
+        if (godRoot == null) return;
+
+        // 物理射线：任何 2D/3D 碰撞体都不参与点击检测
+        foreach (Collider2D c in godRoot.GetComponentsInChildren<Collider2D>(true)) c.enabled = false;
+        foreach (Collider c in godRoot.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+
+        // UGUI 射线：Image/RawImage/Text 等都不接收点击
+        foreach (Graphic g in godRoot.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+
+        // CanvasGroup 不拦截射线、不可交互
+        foreach (CanvasGroup cg in godRoot.GetComponentsInChildren<CanvasGroup>(true))
+        {
+            cg.blocksRaycasts = false;
+            cg.interactable = false;
+        }
+
+        // EventTrigger 与任何指针/拖拽处理器一律禁用
+        foreach (EventTrigger et in godRoot.GetComponentsInChildren<EventTrigger>(true)) et.enabled = false;
+        foreach (MonoBehaviour mb in godRoot.GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (mb == null) continue;
+            if (mb is IPointerDownHandler || mb is IPointerUpHandler || mb is IPointerClickHandler ||
+                mb is IPointerEnterHandler || mb is IPointerExitHandler ||
+                mb is IBeginDragHandler || mb is IDragHandler || mb is IEndDragHandler ||
+                mb is IDropHandler || mb is IScrollHandler)
+                mb.enabled = false;
+        }
+    }
+
+    /// <summary>
+    /// 鼠标是否落在神明画面（7 张 Sprite）的矩形内。
+    /// 神明是纯装饰，按在它上面不应触发“点场景拖动窗口”，否则会被误认为“神明能被拖”。
+    /// </summary>
+    bool IsPointerOverGod()
+    {
+        if (godRoot == null || !godRoot.activeInHierarchy) return false;
+        Camera cam = zoomCamera != null ? zoomCamera : Camera.main;
+        if (cam == null) return false;
+
+        Vector3 world = ScreenToWorldPointCorrect(cam, Input.mousePosition);
+        SpriteRenderer[] sprites = godRoot.GetComponentsInChildren<SpriteRenderer>(true);
+        for (int i = 0; i < sprites.Length; i++)
+        {
+            SpriteRenderer sr = sprites[i];
+            if (sr == null || !sr.enabled || sr.sprite == null) continue;
+            Bounds b = sr.bounds;
+            if (world.x >= b.min.x && world.x <= b.max.x && world.y >= b.min.y && world.y <= b.max.y)
+                return true;
+        }
+        return false;
     }
 
     // ==================== UI 永远置顶 ====================
@@ -3659,6 +3705,8 @@ public class DesktopWindowController : MonoBehaviour
         // 点鱼/珊瑚时不能抢：进入模态拖动后 Unity 收不到这一帧的点击，
         // 鱼的 HandleClickInput 和珊瑚的放置判定都跑不到（编辑器里拖动是空操作，所以只在打包版出现）。
         if (IsPointerOverWorldInteractable()) return;
+        // 神明只是画面：按在神明上不拖动窗口（否则会被误认为“神明能被拖”）
+        if (IsPointerOverGod()) return;
 
 #if !UNITY_EDITOR
         if (hwnd == IntPtr.Zero) hwnd = GetActiveWindow();

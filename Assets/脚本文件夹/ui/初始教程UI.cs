@@ -51,12 +51,49 @@ public class 初始教程UI : MonoBehaviour
     static void 自动创建()
     {
         if (实例 != null) return;
+
+        // 「初始教程」节点在场景里是未激活的，若它身上还残留一份同类组件，
+        // 启动时（节点未激活）Awake 不会跑；等教程流程把节点 SetActive(true) 时才首次 Awake，
+        // 那时静态 实例 已被本驱动占用，它会把自己连同整个节点一起 Destroy（教程瞬间消失）。
+        // 在创建驱动前先把场景里的同类组件全部卸掉，节点保持原样。
+        销毁场景残留组件();
+
         var go = new GameObject("[初始教程UI]");
         // 驱动对象单独进 DontDestroyOnLoad：任何场景重载/读档都不会把它连带销毁，
         // 避免初始化中途“静默停摆”（日志里只到「收集步骤」就没有下文）。
         DontDestroyOnLoad(go);
         go.AddComponent<初始教程UI>();
         Debug.Log("[初始教程] 已创建驱动对象 [初始教程UI]");
+    }
+
+    /// <summary>
+    /// 扫描场景里（含未激活对象）所有同类组件并销毁。只卸组件、不动节点，
+    /// 避免节点之后被激活时那份残留组件在 Awake 里把节点删掉。
+    /// 预制体资产里的组件（scene 无效）不算，不会被动到。
+    /// </summary>
+    static void 销毁场景残留组件()
+    {
+        var 全部 = Resources.FindObjectsOfTypeAll<初始教程UI>();
+        int 数量 = 0;
+        for (int i = 0; i < 全部.Length; i++)
+        {
+            var c = 全部[i];
+            if (c == null) continue;
+            if (!c.gameObject.scene.IsValid()) continue; // 排除预制体资产
+            销毁组件(c);
+            数量++;
+        }
+        if (数量 > 0) Debug.Log($"[初始教程] 已卸掉场景里残留的 {数量} 份同类组件（只删组件，节点保留）");
+    }
+
+    /// <summary>运行时延迟销毁；编辑器非播放态用立即销毁，避免改动被留在场景里。</summary>
+    static void 销毁组件(初始教程UI 组件)
+    {
+        if (组件 == null) return;
+#if UNITY_EDITOR
+        if (!Application.isPlaying) { DestroyImmediate(组件); return; }
+#endif
+        Destroy(组件);
     }
 
     Transform 根;
@@ -87,7 +124,7 @@ public class 初始教程UI : MonoBehaviour
 
     void Awake()
     {
-        if (实例 != null && 实例 != this) { Destroy(gameObject); return; }
+        if (实例 != null && 实例 != this) { Destroy(this); return; }
         实例 = this;
         Debug.Log("[初始教程] 驱动 Awake，进入初始化状态机");
     }

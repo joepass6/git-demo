@@ -125,6 +125,19 @@ public class FishInfoPager : MonoBehaviour
         {
             if (pages[i] != null) pages[i].SetActive(i == currentIndex);
         }
+
+        // 图鉴条目挂在场景里默认 inactive 的「容器」上，页面被翻出来时不会触发它们的 OnEnable；
+        // 之前只有「该鱼本次生成」或「鼠标悬停该格」才会刷新颜色，
+        // 结果是上次会话解锁、本次还没生成过的鱼打开图鉴仍是场景默认的黑色。
+        // 这里在翻开页面（含打开图鉴时的首次显示）时主动刷新当前页全部条目。
+        if (currentIndex >= 0 && currentIndex < pages.Length && pages[currentIndex] != null)
+        {
+            foreach (var journal in pages[currentIndex].GetComponentsInChildren<FishJournalPage>(true))
+            {
+                if (journal != null) journal.Refresh();
+            }
+        }
+
         if (prevButton != null) prevButton.interactable = loop || currentIndex > 0;
         if (nextButton != null) nextButton.interactable = loop || currentIndex < pages.Length - 1;
     }
