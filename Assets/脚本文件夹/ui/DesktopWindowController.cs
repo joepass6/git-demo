@@ -25,6 +25,10 @@ public class DesktopWindowController : MonoBehaviour
     [Header("拖动窗口")]
     [Tooltip("点住场景任意位置拖动窗口（UI 上按下除外）")]
     public bool dragWindowAnywhere = true;
+    [Tooltip("鼠标移动超过该像素数才真正开始拖动窗口，避免普通点击进入 Windows 模态拖动循环造成卡顿")]
+    public float dragStartThreshold = 4f;
+    Vector2 pendingDragStart;
+    bool pendingDragArmed;
 
     [Header("滚轮缩放")]
     public Camera zoomCamera;
@@ -304,6 +308,7 @@ public class DesktopWindowController : MonoBehaviour
     Transform uiAnchorTarget;
     bool uiAnchorResolved;
     float uiAnchorLastLogTime;
+    float uiAnchorHeartbeatTime;
     // Canvas 缓存（避免热路径反复 FindObjectsOfType）
     List<Canvas> cachedCanvases = new List<Canvas>();
     const float CanvasCacheRefreshInterval = 5f;  // 每 5 秒刷新一次缓存（运行时新建的 UI 也能被捕获）
@@ -978,16 +983,49 @@ public class DesktopWindowController : MonoBehaviour
         if (RTWidth <= 0 || RTHeight <= 0) return;   // RT 还没建好，换算基准不存在，等下一帧
 
         Vector3 wp = uiAnchorTarget.position;
-        Vector3 sp = projCam.WorldToScreenPoint(wp);
-        if (sp.z < 0f) return; // 锚点在相机背面，保持上一帧位置
+        Vector3 视口 = projCam.WorldToViewportPoint(wp);
+        if (视口.z < 0f) return; // 锚点在相机背面，保持上一帧位置
 
-        Vector2 rt = ScreenToRenderTexturePoint(new Vector2(sp.x, sp.y));
         Vector2 local;
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, rt, overlay ? null : projCam, out local))
-            return;
+        // 窗口刚起时引擎可能报 Screen≠RT（本局实测 Screen=1344x1321、tex=1360x1360）。
+        // 这种状态下「屏幕像素 → 画布空间」的换算不成立：同一个锚点算出 (225.73, 2834.60)，
+        // 而 Screen 与 RT 一致后是 (13.17, 474.01)，相差 5.98 倍 —— 写下去就是把面板甩出窗口。
+        // 所以改成「相机视口比例 × 父级 rect」换算，它与 Screen 无关，开局第一帧就是对的；
+        // 仅当父级正好铺满整块画布时才走这条路，否则退回原来的屏幕点换算。
+        float 画布宽 = rootCanvas != null ? rootCanvas.pixelRect.width : Screen.width;
+        float 画布高 = rootCanvas != null ? rootCanvas.pixelRect.height : Screen.height;
+        bool 父级铺满画布 = 画布宽 > 1f && 画布高 > 1f && parent.rect.width > 1f && parent.rect.height > 1f &&
+                            Mathf.Abs(parent.rect.width * sf - 画布宽) <= 画布宽 * 0.01f &&
+                            Mathf.Abs(parent.rect.height * sf - 画布高) <= 画布高 * 0.01f;
+        if (父级铺满画布)
+        {
+            local = new Vector2(parent.rect.xMin + 视口.x * parent.rect.width,
+                                parent.rect.yMin + 视口.y * parent.rect.height);
+        }
+        else
+        {
+            Vector3 sp = projCam.WorldToScreenPoint(wp);
+            if (sp.z < 0f) return;
+            Vector2 rt = ScreenToRenderTexturePoint(new Vector2(sp.x, sp.y));
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, rt, overlay ? null : projCam, out local))
+                return;
+        }
 
         Vector2 anchored = UIFollower.LocalPointToAnchoredPosition(parent, uiAnchorPanel, local);
         Vector2 实际 = uiAnchorPanel.anchoredPosition;
+
+        // 启动后前 30 秒每秒打一条完整输入（之后自动停，不刷屏）：
+        // 用来对比「开局（开场视频期间）」与「稳态」的 Screen/tex/相机/ortho/父rect，
+        // 并确认面板是否真的每帧都在被重算（差>0.05 才写，差=0 说明被锁在某个值上）。
+        if (Time.realtimeSinceStartup < 30f && Time.unscaledTime - uiAnchorHeartbeatTime > 1f)
+        {
+            uiAnchorHeartbeatTime = Time.unscaledTime;
+            Debug.Log($"[桌面窗口][锚定][心跳] 帧={Time.frameCount} Screen={Screen.width}x{Screen.height} tex={RTWidth}x{RTHeight} " +
+                      $"sf={sf:F3} 相机=({projCam.transform.position.x:F2},{projCam.transform.position.y:F2}) " +
+                      $"ortho={(projCam.orthographic ? projCam.orthographicSize : projCam.fieldOfView):F2} " +
+                      $"父rect={parent.rect.size} 父scale={parent.lossyScale.x:F3} " +
+                      $"面板anchored={实际} 面板scale={uiAnchorPanel.localScale.x:F3} 期望={anchored} 差Y={Mathf.Abs(实际.y - anchored.y):F2}");
+        }
         // 每帧都用「锚定点世界坐标 + 当前相机 + 当前 RT + 当前画布」重算期望值，只有差异超过
         // 0.05 画布单位才写，避免浮点噪声触发布局重建。
         // 不再用“上次期望”做早退：开局那次标定发生在开场视频期间，相机/画布空间还没稳定，
@@ -3700,18 +3738,30 @@ public class DesktopWindowController : MonoBehaviour
     {
         if (挂坠模式) return;       // 挂坠模式的窗口位置由跟随代码驱动，且只让徽章接收点击
         if (!dragWindowAnywhere) return;
-        if (!Input.GetMouseButtonDown(0)) return;
-        if (IsPointerOverUI()) return;
-        // 点鱼/珊瑚时不能抢：进入模态拖动后 Unity 收不到这一帧的点击，
-        // 鱼的 HandleClickInput 和珊瑚的放置判定都跑不到（编辑器里拖动是空操作，所以只在打包版出现）。
-        if (IsPointerOverWorldInteractable()) return;
-        // 神明只是画面：按在神明上不拖动窗口（否则会被误认为“神明能被拖”）
-        if (IsPointerOverGod()) return;
+        if (Input.GetMouseButtonDown(0))
+        {
+            if (IsPointerOverUI()) return;
+            // 点鱼/珊瑚时不能抢：进入模态拖动后 Unity 收不到这一帧的点击，
+            // 鱼的 HandleClickInput 和珊瑚的放置判定都跑不到（编辑器里拖动是空操作，所以只在打包版出现）。
+            if (IsPointerOverWorldInteractable()) return;
+            // 神明只是画面：按在神明上不拖动窗口（否则会被误认为“神明能被拖”）
+            if (IsPointerOverGod()) return;
+            // 只记录起点，等真正拖动超过阈值再进入 Windows 模态拖动循环：
+            // 直接 SendMessage(WM_NCLBUTTONDOWN) 会在每次普通点击水区时卡顿约 50ms。
+            pendingDragStart = Input.mousePosition;
+            pendingDragArmed = true;
+            return;
+        }
+
+        if (!pendingDragArmed) return;
+        if (!Input.GetMouseButton(0)) { pendingDragArmed = false; return; }
+        Vector2 delta = (Vector2)Input.mousePosition - pendingDragStart;
+        if (delta.sqrMagnitude < dragStartThreshold * dragStartThreshold) return;
+        pendingDragArmed = false;
 
 #if !UNITY_EDITOR
         if (hwnd == IntPtr.Zero) hwnd = GetActiveWindow();
         if (hwnd == IntPtr.Zero) return;
-        Debug.Log("[桌面窗口] 拖动窗口");
         ReleaseCapture();
         SendMessage(hwnd, WM_NCLBUTTONDOWN, HTCAPTION, IntPtr.Zero);
 #endif

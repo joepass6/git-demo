@@ -43,6 +43,7 @@ public class 初始教程UI : MonoBehaviour
     const string 商店网页 = "https://store.steampowered.com/app/5385860/%E7%8F%8A%E7%91%9A%E7%89%A7%E6%AD%8C/";
 
     static 初始教程UI 实例;
+    static bool 待立即开始;
 
     /// <summary>教程是否已经完成“显示/隐藏”的最终判定（供开场遮罩判断首屏已定）。</summary>
     public static bool 已判定 { get; private set; }
@@ -117,6 +118,7 @@ public class 初始教程UI : MonoBehaviour
     float 读档完成时刻 = -1f;
     bool 等待读档中;
     bool 有保存系统;
+    bool 跳过读档等待;
 
     UnityAction 珊瑚界面动作;
     UnityAction 我知道了动作;
@@ -126,7 +128,74 @@ public class 初始教程UI : MonoBehaviour
     {
         if (实例 != null && 实例 != this) { Destroy(this); return; }
         实例 = this;
-        Debug.Log("[初始教程] 驱动 Awake，进入初始化状态机");
+        跳过读档等待 = 待立即开始;
+        待立即开始 = false;
+        Debug.Log($"[初始教程] 驱动 Awake，进入初始化状态机（跳过读档={跳过读档等待}）");
+    }
+
+    /// <summary>
+    /// 清除数据后调用：删完成标记并让教程重新判定、从第 1 步开始显示（等同新玩家）。
+    /// 只由 ClearSaveSystem 显式调用，不接入任何自动流程，游戏中途卖光珊瑚不会触发。
+    /// </summary>
+    public static void 重新开始教程()
+    {
+        PlayerPrefs.DeleteKey(完成键);
+        PlayerPrefs.Save();
+        删除云端标记();
+
+        if (实例 != null)
+        {
+            实例.重置状态(true);
+            Debug.Log("[初始教程] 清除数据后：已在当前会话重新开始教程");
+            return;
+        }
+
+        待立即开始 = true;
+        自动创建();
+        Debug.Log("[初始教程] 清除数据后：驱动不存在，已重新创建并立即判定");
+    }
+
+    /// <summary>清档相当于新玩家：本地/云端完成标记都不应保留（云端仅统计用途，失败只警告）。</summary>
+    static void 删除云端标记()
+    {
+#if !DISABLESTEAMWORKS
+        try
+        {
+            if (!SteamManager.Initialized) return;
+            if (SteamRemoteStorage.FileExists(云端标记文件))
+            {
+                bool ok = SteamRemoteStorage.FileDelete(云端标记文件);
+                Debug.Log($"[初始教程] 云端完成标记删除：{云端标记文件} → {ok}");
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[初始教程] 删除云端完成标记异常：" + e.Message);
+        }
+#endif
+    }
+
+    /// <summary>把状态机拉回“未判定”的起始点，让 Update 重新找根/收集步骤/判定。</summary>
+    void 重置状态(bool 跳过读档)
+    {
+        退订();
+        结束等读档();
+
+        已结束 = false;
+        已判定 = false;
+        当前下标 = -1;
+        阶段 = 初始化阶段.找根;
+        阶段计时 = 0f;
+        首次读档完成 = false;
+        读档完成时刻 = -1f;
+        等待读档中 = false;
+        有保存系统 = false;
+        跳过读档等待 = 跳过读档;
+        根 = null;
+        步骤对象.Clear();
+        步骤号.Clear();
+
+        Debug.Log("[初始教程] 状态已重置，将重新判定并显示初始教程");
     }
 
     void OnDisable()
@@ -189,12 +258,15 @@ public class 初始教程UI : MonoBehaviour
         {
             阶段计时 += dt;
             bool 可以判定;
-            if (!有保存系统) 可以判定 = 阶段计时 >= 1f;
+            if (跳过读档等待) 可以判定 = 阶段计时 >= 0.2f; // 清档后：本会话已经完成过读档，无需再等
+            else if (!有保存系统) 可以判定 = 阶段计时 >= 1f;
             else if (首次读档完成) 可以判定 = Time.realtimeSinceStartup - 读档完成时刻 >= 1f;
             else 可以判定 = 阶段计时 >= 11f;
             if (!可以判定) return;
 
-            if (!有保存系统)
+            if (跳过读档等待)
+                Debug.Log("[初始教程] 清除数据后重新开始：跳过读档等待，直接判定");
+            else if (!有保存系统)
                 Debug.Log("[初始教程] 场景没有 SaveSystem，窗口稳定后开始判定");
             else if (!首次读档完成)
                 Debug.LogWarning("[初始教程] 等待首次读档超时（11 秒），按当前场景判定");
@@ -231,6 +303,11 @@ public class 初始教程UI : MonoBehaviour
     {
         if (等待读档中) return;
         有保存系统 = SaveSystem.Instance != null || FindObjectOfType<SaveSystem>() != null;
+        if (跳过读档等待)
+        {
+            Debug.Log("[初始教程] 清除数据后重新开始：不订阅读档事件，0.2 秒后直接判定");
+            return;
+        }
         if (!有保存系统)
         {
             Debug.Log("[初始教程] 场景里没有 SaveSystem，只等窗口稳定");

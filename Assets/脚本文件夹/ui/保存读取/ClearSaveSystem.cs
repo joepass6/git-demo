@@ -127,6 +127,9 @@ public class ClearSaveSystem : MonoBehaviour
         foreach (var d in drops) if (d != null) Destroy(d.gameObject);
         Debug.Log($"[清除存档] 已销毁 {drops.Length} 个 DropItem 实例");
 
+        // -------- Step 7.5: 销毁场上所有鱼（含无 鱼运动、只有 fishAnimator 的鱼）--------
+        ClearAllFish();
+
         // -------- Step 8: 刷新图鉴 UI --------
         var allPages = FindObjectsOfType<FishJournalPage>(true);
         foreach (var page in allPages) page.Refresh();
@@ -161,10 +164,15 @@ public class ClearSaveSystem : MonoBehaviour
         }
         Debug.Log($"[清除存档] 已重置 {resetCount} 个珊瑚气泡的数量文本");
 
-        // -------- Step 10: 🔥 清除场景中所有玩家放置的珊瑚（ObjectSpawner）--------
+        // -------- Step 10: 🔥 清除场景中所有珊瑚（ObjectSpawner）--------
         // ⚠️ 这是之前漏掉的关键一步！
         // 存档文件清了，但场景里玩家放的珊瑚还活着，SaveSystem.Save() 会把它们重新写回 placedObjects！
         ClearPlayerPlacedCorals();
+
+        // 珊瑚没了，详情面板/当前挂载物引用也要一起清，否则界面残留脏引用
+        ObjectSpawner.CloseAllPanels();
+        ObjectSpawner.ClearCurrentSpawner();
+        Debug.Log("[清除存档] 已关闭珊瑚详情面板并清空 CurrentSpawner");
 
         // -------- Step 11: 写空玩法存档覆盖本地 + 云端（显式带回保留的窗口状态）--------
         if (saveSys != null)
@@ -186,6 +194,11 @@ public class ClearSaveSystem : MonoBehaviour
             saveSys.saveOnQuit = oldSaveOnQuit;
         }
 
+        // -------- Step 13: 重置初始教程（等同新玩家）--------
+        // 清掉完成标记并让教程驱动重新判定；场上已无珊瑚，会从第 1 步重新显示。
+        初始教程UI.重新开始教程();
+        Debug.Log("[清除存档] 已重置初始教程（等同新玩家）");
+
         Debug.Log("============================================");
         Debug.Log("============ [清除存档] 全部完成 ============");
         Debug.Log("============================================");
@@ -194,9 +207,9 @@ public class ClearSaveSystem : MonoBehaviour
     // ==================== 辅助方法 ====================
 
     /// <summary>
-    /// 🔥 删掉场景里所有玩家放置的珊瑚（ObjectSpawner）。
-    /// 用和 SaveSystem.ClearAndRestorePlacedObjects 完全相同的判断标准：
-    ///   - 跳过 _initialSceneSpawners（策划预设的初始场景珊瑚）
+    /// 🔥 删掉场景里所有珊瑚（ObjectSpawner），让界面回到“没有珊瑚”的初始状态。
+    /// 当前场景没有策划预设珊瑚（日志固定 0 个），所以“全部删掉”不会误删场景内容；
+    /// 即使以后加了预设，清档也应当回到全新玩家状态，因此这里不再跳过初始集合。
     ///   - 只删带 coral tag 的（递归检查子物体）
     ///   - 同时清掉 _playerPlacedSpawners 注册表
     ///   - 最后触发 RockCapacity 重算
@@ -205,24 +218,11 @@ public class ClearSaveSystem : MonoBehaviour
     {
         const string CoralTag = "coral";
 
-        // 1. 确保 SaveSystem 已经记录了初始场景 spawners（兜底）
-        var recordMethod = typeof(SaveSystem).GetMethod("RecordInitialSpawners",
-            BindingFlags.NonPublic | BindingFlags.Instance);
-        if (recordMethod != null && SaveSystem.Instance != null)
-        {
-            recordMethod.Invoke(SaveSystem.Instance, null);
-        }
-
-        // 2. 用反射拿 _initialSceneSpawners HashSet（和 SaveSystem 共享同一个）
-        var initialField = typeof(SaveSystem).GetField("_initialSceneSpawners",
-            BindingFlags.NonPublic | BindingFlags.Static);
-        var initialSet = initialField?.GetValue(null) as HashSet<ObjectSpawner>;
-
-        // 3. 用反射拿 ClearPlacedSpawnersRegistry（清注册表）
+        // 用反射拿 ClearPlacedSpawnersRegistry（清注册表）
         var clearRegistryMethod = typeof(SaveSystem).GetMethod("ClearPlacedSpawnersRegistry",
             BindingFlags.Public | BindingFlags.Static);
 
-        // 4. 递归检查 coral tag（和 SaveSystem.HasTagInHierarchy 一致）
+        // 递归检查 coral tag（和 SaveSystem.HasTagInHierarchy 一致）
         bool HasTag(GameObject go)
         {
             if (go == null) return false;
@@ -232,13 +232,12 @@ public class ClearSaveSystem : MonoBehaviour
             return false;
         }
 
-        // 5. 收集要删的 ObjectSpawner
+        // 收集要删的 ObjectSpawner
         var toDestroy = new List<ObjectSpawner>();
         foreach (var sp in ObjectSpawner.AllSpawners)
         {
             if (sp == null) continue;
-            if (initialSet != null && initialSet.Contains(sp)) continue; // 初始场景的留着
-            if (!HasTag(sp.gameObject)) continue;                        // 不是珊瑚的留着
+            if (!HasTag(sp.gameObject)) continue; // 不是珊瑚的留着
             toDestroy.Add(sp);
         }
 
@@ -263,7 +262,38 @@ public class ClearSaveSystem : MonoBehaviour
         }
         catch { /* 没有 RockCapacity 就算了 */ }
 
-        Debug.Log($"[清除存档] 🪸 已清除 {toDestroy.Count} 个玩家放置的珊瑚 + 注册表");
+        Debug.Log($"[清除存档] 🪸 已清除 {toDestroy.Count} 个珊瑚 + 注册表");
+    }
+
+    /// <summary>
+    /// 清掉场上所有鱼：
+    ///   - 有 鱼运动 的鱼（对象池里隐藏的也一并清掉，保证池子干净）；
+    ///   - 只有 fishAnimator、没有 鱼运动 的鱼（如白猫猫鱼），销毁它所在根节点；
+    /// 用 HashSet 去重，避免父子对象被重复 Destroy。
+    /// </summary>
+    static void ClearAllFish()
+    {
+        var seen = new HashSet<GameObject>();
+        int destroyed = 0;
+
+        var fishes = FindObjectsOfType<鱼运动>(true);
+        foreach (var f in fishes)
+        {
+            if (f == null) continue;
+            GameObject go = f.gameObject;
+            if (go != null && seen.Add(go)) { Destroy(go); destroyed++; }
+        }
+
+        var animators = FindObjectsOfType<fishAnimator>(true);
+        foreach (var a in animators)
+        {
+            if (a == null) continue;
+            if (a.GetComponentInParent<鱼运动>(true) != null) continue; // 已由上面处理
+            GameObject go = a.transform.root.gameObject;
+            if (go != null && seen.Add(go)) { Destroy(go); destroyed++; }
+        }
+
+        Debug.Log($"[清除存档] 🐟 已销毁 {destroyed} 条在场鱼（鱼运动 {fishes.Length} + fishAnimator {animators.Length}）");
     }
 
     static void ClearDropItemSeededTypes()

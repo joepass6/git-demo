@@ -49,43 +49,81 @@ public class SellFishItem : MonoBehaviour
             return;
         }
 
-        GameObject objToDestroy = targetSpawner.gameObject;
-        Debug.Log($"[SellFishItem] 要卖掉的物体: {objToDestroy.name}");
+        ObjectSpawner sold = targetSpawner;
+        GameObject objToDestroy = sold.gameObject;
+        int countBefore = CountActiveCorals();
+        Debug.Log($"[SellFishItem] 要卖掉的物体: {objToDestroy.name}（出售前场上珊瑚 {countBefore} 个）");
 
-        // 2. 删除 ObjectSpawner 生成的所有鱼
-        List<鱼运动> fishList = targetSpawner.GetSpawnedFish();
-        Debug.Log($"[SellFishItem] 要删除 {fishList.Count} 条鱼");
-        foreach (var fish in fishList)
+        // 2~4 都是“可选收尾”：任意一步异常都不能拦住最后的 Destroy。
+        // 允许卖到 0 个珊瑚，这里不存在任何“至少留一个”的判断。
+        try
         {
-            if (fish != null)
+            // 2. 删除 ObjectSpawner 生成的所有鱼
+            List<鱼运动> fishList = sold.GetSpawnedFish();
+            Debug.Log($"[SellFishItem] 要删除 {fishList.Count} 条鱼");
+            foreach (var fish in fishList)
             {
-                Debug.Log($"[SellFishItem] 删除鱼: {fish.name}");
-                Destroy(fish.gameObject);
+                if (fish != null)
+                {
+                    Debug.Log($"[SellFishItem] 删除鱼: {fish.name}");
+                    Destroy(fish.gameObject);
+                }
+            }
+
+            // 3. 按这株珊瑚放置时真实消耗的宝物逐条退回。
+            //    放置来源是场景里的 DragAndPlaceSystem 图标：用「预制体名」把这株实例和它的图标对上，
+            //    再读该图标的 需求列表（每条 itemType + cost），多框需求逐条退回、同类型自动累加。
+            DragAndPlaceSystem source = FindSourcePlacement(objToDestroy);
+            if (source != null)
+            {
+                source.按需求退回库存();
+            }
+            else
+            {
+                // 历史上这里写死 AddCount("珊瑚", ...)，而场景里根本没有这个类型，数字全加到了死键上。
+                // 现在找不到真实需求时宁可不退，也不写死类型，避免再次污染存档。
+                Debug.LogWarning($"[SellFishItem] 找不到 '{objToDestroy.name}' 对应的放置图标（按 prefab 同名匹配），本次不返还");
+            }
+
+            // 4. 关闭页面（先关页面再销毁物体）
+            ObjectSpawner.CloseAllPanels();
+            Debug.Log("[SellFishItem] 已关闭所有面板");
+
+            GameStats.OnCoralSold();
+        }
+        finally
+        {
+            // 5. 无论上面的退库存/关面板是否抛异常，珊瑚本体一定销毁。
+            if (ObjectSpawner.CurrentSpawner == sold) ObjectSpawner.ClearCurrentSpawner();
+            targetSpawner = null;
+            if (objToDestroy != null)
+            {
+                Debug.Log($"[SellFishItem] 销毁ObjectSpawner物体: {objToDestroy.name}（本次出售后场上珊瑚 {Mathf.Max(0, countBefore - 1)} 个）");
+                Destroy(objToDestroy);
             }
         }
+    }
 
-        // 3. 按这株珊瑚放置时真实消耗的宝物逐条退回。
-        //    放置来源是场景里的 DragAndPlaceSystem 图标：用「预制体名」把这株实例和它的图标对上，
-        //    再读该图标的 需求列表（每条 itemType + cost），多框需求逐条退回、同类型自动累加。
-        DragAndPlaceSystem source = FindSourcePlacement(objToDestroy);
-        if (source != null)
+    /// <summary>场上还活着的珊瑚数量（只统计启用的、带 coral 标签的 ObjectSpawner）。</summary>
+    static int CountActiveCorals()
+    {
+        int n = 0;
+        foreach (var sp in ObjectSpawner.AllSpawners)
         {
-            source.按需求退回库存();
+            if (sp == null || !sp.enabled) continue;
+            if (!HasCoralTag(sp.gameObject)) continue;
+            n++;
         }
-        else
-        {
-            // 历史上这里写死 AddCount("珊瑚", ...)，而场景里根本没有这个类型，数字全加到了死键上。
-            // 现在找不到真实需求时宁可不退，也不写死类型，避免再次污染存档。
-            Debug.LogWarning($"[SellFishItem] 找不到 '{objToDestroy.name}' 对应的放置图标（按 prefab 同名匹配），本次不返还");
-        }
+        return n;
+    }
 
-        // 4. 关闭页面（先关页面再销毁物体）
-        ObjectSpawner.CloseAllPanels();
-        Debug.Log("[SellFishItem] 已关闭所有面板");
-
-        // 5. 销毁 ObjectSpawner 物体本身
-        Debug.Log($"[SellFishItem] 销毁ObjectSpawner物体: {objToDestroy.name}");
-        Destroy(objToDestroy);
+    static bool HasCoralTag(GameObject go)
+    {
+        if (go == null) return false;
+        if (go.CompareTag("coral")) return true;
+        for (int i = 0; i < go.transform.childCount; i++)
+            if (HasCoralTag(go.transform.GetChild(i).gameObject)) return true;
+        return false;
     }
 
     /// <summary>

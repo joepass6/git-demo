@@ -870,8 +870,6 @@ public class DragAndPlaceSystem : MonoBehaviour
             rt, mousePos, uiCam, out localPoint);
         bool directHit = rt.rect.Contains(localPoint);
 
-        Debug.Log($"[DragAndPlace] 点击检测: 物体名={gameObject.name}, 鼠标本地坐标={localPoint}, 矩形范围={rt.rect}, 命中={directHit}");
-
         if (directHit) return true;
 
         // ===== 方法2：EventSystem 检测（备用） =====
@@ -882,10 +880,8 @@ public class DragAndPlaceSystem : MonoBehaviour
             eventData.position = Input.mousePosition;
             UnityEngine.EventSystems.EventSystem.current.RaycastAll(eventData, raycastResults);
 
-            Debug.Log($"[DragAndPlace] EventSystem命中 {raycastResults.Count} 个物体:");
             foreach (var result in raycastResults)
             {
-                Debug.Log($"  - {result.gameObject.name} (tag={result.gameObject.tag})");
                 if (result.gameObject == this.gameObject)
                 {
                     return true;

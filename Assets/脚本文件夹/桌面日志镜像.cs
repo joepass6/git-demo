@@ -12,6 +12,8 @@ public static class DesktopLogMirror
     static StreamWriter writer;
     static readonly object writeLock = new object();
     static string logPath;
+    static int pendingLines;
+    static System.Threading.Timer flushTimer;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Init()
@@ -22,9 +24,11 @@ public static class DesktopLogMirror
             string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             logPath = Path.Combine(desktop, "珊瑚牧歌_日志.txt");
 
-            writer = new StreamWriter(logPath, false, System.Text.Encoding.UTF8) { AutoFlush = true };
+            writer = new StreamWriter(logPath, false, System.Text.Encoding.UTF8) { AutoFlush = false };
             Application.logMessageReceived += OnLog;
             Application.quitting += Close;
+            // 每 2 秒刷一次盘：逐行 AutoFlush 会在一次点击产生几十条日志时造成 50ms 级卡顿
+            flushTimer = new System.Threading.Timer(_ => Flush(), null, 2000, 2000);
 
             WriteLine($"===== 会话开始 {DateTime.Now:yyyy-MM-dd HH:mm:ss} =====");
             WriteLine($"OS: {SystemInfo.operatingSystem}, GPU: {SystemInfo.graphicsDeviceType}, 屏幕: {Screen.width}x{Screen.height}, DPI: {Screen.dpi:F0}");
@@ -42,7 +46,10 @@ public static class DesktopLogMirror
     {
         WriteLine($"[{type}] {condition}");
         if (type == LogType.Exception || type == LogType.Error)
+        {
             WriteLine(stackTrace);
+            Flush();
+        }
     }
 
     static void WriteLine(string line)
@@ -50,7 +57,20 @@ public static class DesktopLogMirror
         if (writer == null) return;
         lock (writeLock)
         {
-            try { writer.WriteLine(line); } catch { /* 写盘失败不影响游戏 */ }
+            try
+            {
+                writer.WriteLine(line);
+                if (++pendingLines >= 64) { writer.Flush(); pendingLines = 0; }
+            }
+            catch { /* 写盘失败不影响游戏 */ }
+        }
+    }
+
+    static void Flush()
+    {
+        lock (writeLock)
+        {
+            try { writer?.Flush(); pendingLines = 0; } catch { }
         }
     }
 
@@ -58,6 +78,8 @@ public static class DesktopLogMirror
     {
         Application.logMessageReceived -= OnLog;
         Application.quitting -= Close;
+        try { flushTimer?.Dispose(); } catch { }
+        flushTimer = null;
         lock (writeLock)
         {
             try { writer?.WriteLine($"===== 会话结束 {DateTime.Now:yyyy-MM-dd HH:mm:ss} ====="); } catch { }

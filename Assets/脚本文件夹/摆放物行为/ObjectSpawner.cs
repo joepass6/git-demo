@@ -89,6 +89,15 @@ public class ObjectSpawner : MonoBehaviour
     // 当前打开页面的挂载物（供 FishInfoPanelButtons 读取）
     public static ObjectSpawner CurrentSpawner { get; private set; }
 
+    /// <summary>
+    /// 清掉当前打开的挂载物引用。出售/清档销毁珊瑚后必须调用，
+    /// 否则静态 CurrentSpawner 会残留一个已销毁对象，后续面板/搬家读到脏引用。
+    /// </summary>
+    public static void ClearCurrentSpawner()
+    {
+        CurrentSpawner = null;
+    }
+
     // 上一次激活的面板（用于关闭）
     private GameObject lastOpenedPanel;
 
