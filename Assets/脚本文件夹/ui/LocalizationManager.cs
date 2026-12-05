@@ -341,7 +341,7 @@ public class LocalizationManager : MonoBehaviour
     /// <summary>
     /// 让 TMP 文本在自己的文本框内"放得下就保持原字号、放不下（外文字更长/带数字）自动缩小"，
     /// 避免文字跑出框外。以设计师当前字号为上限，只缩小不放大，不改排版不删文字。
-    /// 设计师已手动开启 Auto Size 的文本保持其设置不动。
+    /// 中文（简体/繁体）始终使用同一设计字号，两种中文之间切换不会改变字号。
     /// </summary>
     public static void FitToBox(TMP_Text tmp)
     {
@@ -350,6 +350,7 @@ public class LocalizationManager : MonoBehaviour
         // 宝物需求文本（『现有宝物』『需要的宝物』及其同框数值）：
         // 中文（简/繁）严格保持场景设定字号，放不下也不缩；切到其它语言才走自动缩小。
         // 设计字号在第一次见到时记下，切回中文时按它精确还原，不会保留上一语言缩过的小字号。
+        bool 宝物强制适配 = false;
         if (是宝物需求文本(tmp))
         {
             float design;
@@ -360,8 +361,8 @@ public class LocalizationManager : MonoBehaviour
                 宝物设计字号[tmp] = design;
             }
 
-            bool 强制适配 = Instance != null && Instance.宝物文本允许自动适配;
-            if (强制适配 || !当前语言是中文)
+            宝物强制适配 = Instance != null && Instance.宝物文本允许自动适配;
+            if (宝物强制适配 || !当前语言是中文)
             {
                 // 其它语言：继续往下走自动缩小；基准固定为设计字号，避免反复缩小越跑越小
                 if (!fitBaseFontSizes.ContainsKey(tmp)) fitBaseFontSizes[tmp] = design;
@@ -372,6 +373,24 @@ public class LocalizationManager : MonoBehaviour
                 记录宝物字号(tmp);
                 return;
             }
+        }
+
+        // 简体中文 ↔ 繁体中文：两种语言共用同一套设计字号，切换时不允许自动缩小，
+        // 否则字号会随切换变化（外文仍按下面的规则自动适配）。
+        if (当前语言是中文 && !宝物强制适配)
+        {
+            if (!fitBaseFontSizes.TryGetValue(tmp, out float 设计字号) || 设计字号 <= 0f)
+            {
+                设计字号 = tmp.fontSize;
+                if (设计字号 <= 0f) 设计字号 = 36f;
+                fitBaseFontSizes[tmp] = 设计字号;
+            }
+
+            bool 有改动 = false;
+            if (tmp.enableAutoSizing) { tmp.enableAutoSizing = false; 有改动 = true; }
+            if (!Mathf.Approximately(tmp.fontSize, 设计字号)) { tmp.fontSize = 设计字号; 有改动 = true; }
+            if (有改动) tmp.ForceMeshUpdate();
+            return;
         }
 
         // 设计师手动开了 Auto Size：尊重原设置

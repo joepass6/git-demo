@@ -1,0 +1,2014 @@
+{
+  "_comment": "海洞热更数值表：权重/数量/寿命/掉落间隔等。修改后上传到远端即可，客户端启动时自动拉取；字段为 -1 表示不覆盖。",
+  "version": 1,
+  "global": {
+    "maxFishCount": 30,
+    "maxDropItemCount": 50
+  },
+  "corals": [
+    {
+      "name": "丛生管虫",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "亡灵珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "信号塔",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "农神庙",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "千手佛海葵",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "叉枝干星珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "图腾海葵",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "土象魔法珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "多腕葵花海星",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "大榔头珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "大砗磲",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "澳洲龙虾",
+          "weight": 60.0
+        },
+        {
+          "kindId": 2,
+          "fish": "澳洲帝王蝶鱼",
+          "weight": 20.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白边纤齿鲈",
+          "weight": 10.0
+        },
+        {
+          "kindId": 4,
+          "fish": "澳洲叶海马",
+          "weight": 10.0
+        }
+      ]
+    },
+    {
+      "name": "寺庙",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "摇钱树",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "教堂",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "日本黑珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "气泡珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "气泡藻",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "水象魔法珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "沉船",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "法维亚棘星珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "洞穴珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "海带",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "澳洲珍珠蝴蝶鱼",
+          "weight": 50.0
+        },
+        {
+          "kindId": 2,
+          "fish": "八带蝴蝶鱼",
+          "weight": 40.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白点宽吻鲀",
+          "weight": 6.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白点神仙鱼",
+          "weight": 4.0
+        }
+      ]
+    },
+    {
+      "name": "海盗宝箱",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "海胆",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "海膜",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "海菖蒲",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "深红海葵",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "澳大利亚沙群海葵",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "小丑鱼",
+          "weight": 60.0
+        },
+        {
+          "kindId": 2,
+          "fish": "蓝丝绒雀鲷",
+          "weight": 30.0
+        },
+        {
+          "kindId": 3,
+          "fish": "蠕纹篮子鱼",
+          "weight": 9.0
+        },
+        {
+          "kindId": 4,
+          "fish": "三角炮弹鱼",
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "name": "澳洲球形海绵",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "三棱糙身鲀",
+          "weight": 40.0
+        },
+        {
+          "kindId": 2,
+          "fish": "黑炮弹鱼",
+          "weight": 40.0
+        },
+        {
+          "kindId": 3,
+          "fish": "圆斑星鲽",
+          "weight": 19.0
+        },
+        {
+          "kindId": 4,
+          "fish": "澳大利亚雀鲷",
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "name": "火珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "火箭",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "火象魔法珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "牧场",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "狗狗珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "猫尾海葵",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "猫爪海葵",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "球珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 0,
+          "fish": "斑鮟鱇",
+          "weight": 40.0
+        },
+        {
+          "kindId": 0,
+          "fish": "班达乌贼",
+          "weight": 40.0
+        },
+        {
+          "kindId": 0,
+          "fish": "斑点鹦鹉鱼",
+          "weight": 15.0
+        },
+        {
+          "kindId": 0,
+          "fish": "斑点九棘鲈",
+          "weight": 5.0
+        }
+      ]
+    },
+    {
+      "name": "瓣叶状珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "白珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "澳大利亚箱形水母",
+          "weight": 40.0
+        },
+        {
+          "kindId": 2,
+          "fish": "奥特曼青蛙鱼",
+          "weight": 50.0
+        },
+        {
+          "kindId": 3,
+          "fish": "凹纹炮弹鱼",
+          "weight": 5.0
+        },
+        {
+          "kindId": 4,
+          "fish": "翱翔飞鱼",
+          "weight": 5.0
+        }
+      ]
+    },
+    {
+      "name": "短须飞盘珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "竹子",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "竹笋凤凰螺",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "凹吻篮子鱼",
+          "weight": 60.0
+        },
+        {
+          "kindId": 2,
+          "fish": "翱翔真豹鲂鮄",
+          "weight": 30.0
+        },
+        {
+          "kindId": 3,
+          "fish": "凹指招潮蟹",
+          "weight": 8.0
+        },
+        {
+          "kindId": 4,
+          "fish": "澳洲彩虹蝴蝶鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "羽毛藻",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "自动贩卖机",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "葡萄藻 33",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "葡萄藻",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "许愿井",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "长须飞盘珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "雕像",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "雷达",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "非洲馒头海星",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "面包海星",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "风象魔法珊瑚",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "餐具",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "餐刀海葵",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "name": "餐叉海葵",
+      "spawnCount": 1,
+      "respawnInterval": 0.5,
+      "entries": [
+        {
+          "kindId": 1,
+          "fish": "白尾倒吊",
+          "weight": 90.0
+        },
+        {
+          "kindId": 2,
+          "fish": "白线鲈",
+          "weight": 5.0
+        },
+        {
+          "kindId": 3,
+          "fish": "白星石斑鱼",
+          "weight": 3.0
+        },
+        {
+          "kindId": 4,
+          "fish": "白针狮子鱼",
+          "weight": 2.0
+        }
+      ]
+    }
+  ],
+  "fish": [
+    {
+      "name": "三棱糙身鲀",
+      "fishName": "三棱糙身鲀",
+      "destroyTime": 1200.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "三花猫海马",
+      "fishName": "三花猫猫鱼",
+      "destroyTime": 30.0,
+      "dropInterval": 3.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "三角炮弹鱼",
+      "fishName": "三角炮弹鱼",
+      "destroyTime": 600.0,
+      "dropInterval": 120.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "三间火箭蝶鱼",
+      "fishName": "三间火箭蝶鱼",
+      "destroyTime": 2100.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "八带蝴蝶鱼",
+      "fishName": "八带蝴蝶鱼",
+      "destroyTime": 2400.0,
+      "dropInterval": 240.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "凹吻篮子鱼",
+      "fishName": "凹吻篮子鱼",
+      "destroyTime": 300.0,
+      "dropInterval": 60.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "凹指招潮蟹",
+      "fishName": "凹指招潮蟹",
+      "destroyTime": 300.0,
+      "dropInterval": 60.0,
+      "dropCount": 1,
+      "moveSpeed": 0.2
+    },
+    {
+      "name": "凹纹炮弹鱼",
+      "fishName": "凹纹炮弹鱼",
+      "destroyTime": 1500.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "圆斑星鲽",
+      "fishName": "圆斑星鲽",
+      "destroyTime": 2100.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "大西洋蓝枪鱼",
+      "fishName": "大西洋蓝枪鱼",
+      "destroyTime": 1200.0,
+      "dropInterval": 240.0,
+      "dropCount": 1,
+      "moveSpeed": 0.2
+    },
+    {
+      "name": "奥特曼青蛙鱼",
+      "fishName": "奥特曼青蛙鱼",
+      "destroyTime": 1800.0,
+      "dropInterval": 180.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "小丑鱼",
+      "fishName": "小丑鱼",
+      "destroyTime": 600.0,
+      "dropInterval": 60.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "斑点九棘鲈",
+      "fishName": "斑点九棘鲈",
+      "destroyTime": 300.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "斑点鹦鹉鱼",
+      "fishName": "斑点鹦鹉鱼",
+      "destroyTime": 300.0,
+      "dropInterval": 60.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "斑鮟鱇",
+      "fishName": "斑鮟鱇",
+      "destroyTime": 1800.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "澳大利亚箱形水母",
+      "fishName": "澳大利亚箱形水母",
+      "destroyTime": 600.0,
+      "dropInterval": 60.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "澳大利亚雀鲷",
+      "fishName": "澳大利亚雀鲷",
+      "destroyTime": 1500.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "澳洲叶海马",
+      "fishName": "澳洲叶海马",
+      "destroyTime": 3600.0,
+      "dropInterval": 1800.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "澳洲帝王蝶鱼",
+      "fishName": "澳洲帝王蝶鱼",
+      "destroyTime": 2400.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "澳洲彩虹蝴蝶鱼",
+      "fishName": "澳洲彩虹蝴蝶鱼",
+      "destroyTime": 300.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "澳洲珍珠蝴蝶鱼",
+      "fishName": "澳洲珍珠蝴蝶鱼",
+      "destroyTime": 1800.0,
+      "dropInterval": 600.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "澳洲草莓鱼",
+      "fishName": "澳洲草莓鱼",
+      "destroyTime": 1800.0,
+      "dropInterval": 600.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "澳洲龙虾",
+      "fishName": "澳洲龙虾",
+      "destroyTime": 2400.0,
+      "dropInterval": 600.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "班达乌贼",
+      "fishName": "班达乌贼",
+      "destroyTime": 3300.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "白口裸胸鳝",
+      "fishName": "白口裸胸鳝",
+      "destroyTime": 1800.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "白尾倒吊",
+      "fishName": "白尾倒吊",
+      "destroyTime": 3000.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 2.0
+    },
+    {
+      "name": "白星石斑鱼",
+      "fishName": "白星石斑鱼",
+      "destroyTime": 1200.0,
+      "dropInterval": 120.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "白点宽吻鲀",
+      "fishName": "白点宽吻鲀",
+      "destroyTime": 1800.0,
+      "dropInterval": 180.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "白点神仙鱼",
+      "fishName": "白点神仙鱼",
+      "destroyTime": 2700.0,
+      "dropInterval": 540.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "白线鲈",
+      "fishName": "白线鲈",
+      "destroyTime": 600.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "白耳豆娘鱼",
+      "fishName": "白耳豆娘鱼",
+      "destroyTime": 360.0,
+      "dropInterval": 60.0,
+      "dropCount": 1,
+      "moveSpeed": 2.0
+    },
+    {
+      "name": "白边纤齿鲈",
+      "fishName": "白边纤齿鲈",
+      "destroyTime": 3000.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "白针狮子鱼",
+      "fishName": "白针狮子鱼",
+      "destroyTime": 600.0,
+      "dropInterval": 120.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "白面蝴蝶鱼",
+      "fishName": "白面蝴蝶鱼",
+      "destroyTime": 480.0,
+      "dropInterval": 60.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "白鳍鲨",
+      "fishName": "白鳍鲨",
+      "destroyTime": 1200.0,
+      "dropInterval": 1800.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "翱翔真豹鲂鮄",
+      "fishName": "翱翔真豹鲂鮄",
+      "destroyTime": 1200.0,
+      "dropInterval": 60.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "翱翔飞鱼",
+      "fishName": "翱翔飞鱼",
+      "destroyTime": 1800.0,
+      "dropInterval": 600.0,
+      "dropCount": 1,
+      "moveSpeed": 2.0
+    },
+    {
+      "name": "蓝丝绒雀鲷",
+      "fishName": "蓝丝绒雀鲷",
+      "destroyTime": 900.0,
+      "dropInterval": 90.0,
+      "dropCount": 1,
+      "moveSpeed": 0.07
+    },
+    {
+      "name": "虎皮鲨",
+      "fishName": "虎皮鲨",
+      "destroyTime": 600.0,
+      "dropInterval": 60.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "蠕纹篮子鱼",
+      "fishName": "蠕纹篮子鱼",
+      "destroyTime": 1200.0,
+      "dropInterval": 600.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    },
+    {
+      "name": "黑炮弹鱼 1",
+      "fishName": "未命名鱼",
+      "destroyTime": 30.0,
+      "dropInterval": 10.0,
+      "dropCount": 1,
+      "moveSpeed": 2.0
+    },
+    {
+      "name": "黑炮弹鱼",
+      "fishName": "黑炮弹鱼",
+      "destroyTime": 1800.0,
+      "dropInterval": 300.0,
+      "dropCount": 1,
+      "moveSpeed": 0.1
+    }
+  ],
+  "skills": [
+    {
+      "name": "大砗磲",
+      "effects": [
+        {
+          "slot": 1,
+          "variable": 3,
+          "target": 0,
+          "targetName": "",
+          "amount": 1.0
+        },
+        {
+          "slot": 2,
+          "variable": 4,
+          "target": 0,
+          "targetName": "",
+          "amount": -1.0
+        }
+      ]
+    },
+    {
+      "name": "海带",
+      "effects": [
+        {
+          "slot": 1,
+          "variable": 2,
+          "target": 0,
+          "targetName": "",
+          "amount": 1.0
+        },
+        {
+          "slot": 2,
+          "variable": 3,
+          "target": 0,
+          "targetName": "",
+          "amount": -1.0
+        }
+      ]
+    },
+    {
+      "name": "澳大利亚沙群海葵",
+      "effects": [
+        {
+          "slot": 1,
+          "variable": 2,
+          "target": 0,
+          "targetName": "",
+          "amount": 1.0
+        },
+        {
+          "slot": 2,
+          "variable": 5,
+          "target": 0,
+          "targetName": "",
+          "amount": -1.0
+        }
+      ]
+    },
+    {
+      "name": "澳洲球形海绵",
+      "effects": [
+        {
+          "slot": 1,
+          "variable": 3,
+          "target": 0,
+          "targetName": "",
+          "amount": 1.0
+        },
+        {
+          "slot": 2,
+          "variable": 5,
+          "target": 0,
+          "targetName": "",
+          "amount": -1.0
+        }
+      ]
+    },
+    {
+      "name": "球珊瑚",
+      "effects": [
+        {
+          "slot": 1,
+          "variable": 2,
+          "target": 0,
+          "targetName": "",
+          "amount": 1.0
+        },
+        {
+          "slot": 2,
+          "variable": 9,
+          "target": 0,
+          "targetName": "",
+          "amount": -1.0
+        }
+      ]
+    },
+    {
+      "name": "白珊瑚",
+      "effects": [
+        {
+          "slot": 1,
+          "variable": 2,
+          "target": 0,
+          "targetName": "",
+          "amount": 1.0
+        },
+        {
+          "slot": 2,
+          "variable": 4,
+          "target": 0,
+          "targetName": "",
+          "amount": -1.0
+        }
+      ]
+    },
+    {
+      "name": "竹笋凤凰螺",
+      "effects": [
+        {
+          "slot": 1,
+          "variable": 2,
+          "target": 0,
+          "targetName": "",
+          "amount": 1.0
+        },
+        {
+          "slot": 2,
+          "variable": 4,
+          "target": 0,
+          "targetName": "",
+          "amount": -1.0
+        }
+      ]
+    },
+    {
+      "name": "葡萄藻",
+      "effects": [
+        {
+          "slot": 1,
+          "variable": 2,
+          "target": 0,
+          "targetName": "",
+          "amount": 1.0
+        },
+        {
+          "slot": 2,
+          "variable": 6,
+          "target": 0,
+          "targetName": "",
+          "amount": -1.0
+        }
+      ]
+    }
+  ]
+}

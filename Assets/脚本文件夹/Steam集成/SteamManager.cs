@@ -99,6 +99,9 @@ public class SteamManager : MonoBehaviour
         SteamClient.SetWarningMessageHook(m_warningHook);
 
         Debug.Log("[Steam] SteamAPI 初始化成功（成就/云存档可用）");
+
+        // 初始化前（首帧生成鱼/放置珊瑚）触发的成就先记在本地 pending，这里补发
+        SteamAchievements.FlushPending();
     }
 
     [AOT.MonoPInvokeCallback(typeof(SteamAPIWarningMessageHook_t))]

@@ -72,7 +72,8 @@ public class FishJournalPage : MonoBehaviour
 
     void Reset() { AutoBind(); Refresh(); }
     void OnValidate() { AutoBind(); Refresh(); }
-    void OnEnable() { AutoBind(); Refresh(); }
+    void OnEnable() { HotUpdateManager.Applied += Refresh; AutoBind(); Refresh(); }
+    void OnDisable() { HotUpdateManager.Applied -= Refresh; }
     void Start()   { AutoBind(); Refresh(); }
 
     void AutoBind()
@@ -180,7 +181,10 @@ public class FishJournalPage : MonoBehaviour
     {
         if (fishPrefab == null) { ClearAll(); return; }
 
-        鱼运动 fish = fishPrefab.GetComponent<鱼运动>();
+        // 有热更版本时按远端预制体展示贴图/寿命/掉宝时间
+        GameObject displayPrefab = HotUpdateManager.ResolvePrefab(fishPrefab);
+        HotUpdateManager.ApplyFishConfig(displayPrefab);
+        鱼运动 fish = displayPrefab.GetComponent<鱼运动>();
         if (fish == null) { ClearAll(); return; }
 
         string key = fishPrefab.name;
@@ -195,7 +199,7 @@ public class FishJournalPage : MonoBehaviour
             {
                 // fishSprite 没填时回退到预制体自带的 SpriteRenderer 首帧，
                 // 避免沿用可能被别格写脏的 sprite（如 3页/鱼4 被 2页/鱼4 覆盖）。
-                SpriteRenderer sr = fishPrefab.GetComponentInChildren<SpriteRenderer>(true);
+                SpriteRenderer sr = displayPrefab.GetComponentInChildren<SpriteRenderer>(true);
                 if (sr != null) 图 = sr.sprite;
             }
             if (图 != null)
@@ -241,6 +245,7 @@ public class FishJournalPage : MonoBehaviour
         // ========== 出现概率 ==========
         if (probabilityText != null && spawner != null)
         {
+            HotUpdateManager.ApplyToSpawner(spawner);
             var entries = spawner.GetSpawnEntries();
             float total = 0f, mine = 0f;
             foreach (var e in entries)

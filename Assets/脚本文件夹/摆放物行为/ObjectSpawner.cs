@@ -47,6 +47,9 @@ public class ObjectSpawner : MonoBehaviour
     [Tooltip("要生成的物体数量")]
     public int spawnCount = 4;
 
+    [Tooltip("读档恢复的珊瑚在首次补鱼时跳过「鱼首次出现」成就统计。由 SaveSystem 在 Start 前设置，运行时不要手改")]
+    public bool suppressInitialAchievements = false;
+
     [Header("珊瑚技能的永久修正（运行时由技能系统累加，不要手动填）")]
     [Tooltip("鱼存在时间的永久加成（秒）。每次在此珊瑚上放置有'存在时间±'技能的珊瑚时累加；之后新生成/复用的鱼都用 预制体基础值+此修正")]
     public float bonusDestroyTime = 0f;
@@ -110,9 +113,20 @@ public class ObjectSpawner : MonoBehaviour
     private void Start()
     {
         Debug.Log("[ObjectSpawner] Start: " + gameObject.name + ", enabled=" + enabled + ", Collider=" + (GetComponent<Collider2D>() != null || GetComponentInChildren<Collider2D>() != null));
+        StartCoroutine(StartWhenHotUpdateReady());
+    }
+
+    System.Collections.IEnumerator StartWhenHotUpdateReady()
+    {
+        // 等启动热更检查完（资源替换 + 数值表套用）再生成，避免首屏先用旧概率
+        yield return HotUpdateManager.WaitUntilReady();
 
         // 预制体实例化后自动查找丢失的场景引用
         AutoFindMissingReferences();
+
+        // 后放置/读档恢复的珊瑚也套用远端数值表
+        HotUpdateManager.ApplyToSpawner(this);
+
         SpawnInitialObjects();
     }
 
@@ -583,6 +597,9 @@ public class ObjectSpawner : MonoBehaviour
         {
             SpawnOneObject();
         }
+
+        // 只抑制读档后的首轮补鱼；之后自然补生的鱼算真实出现，正常计入成就
+        suppressInitialAchievements = false;
     }
 
     /// <summary>
@@ -605,6 +622,11 @@ public class ObjectSpawner : MonoBehaviour
         {
             if (!GetRandomPrefab(out prefab, out kindIndex)) return;
         }
+
+        // 有远端热更版本时用远端预制体（贴图/音效/参数随之更新），没有就用包内原预制体
+        prefab = HotUpdateManager.ResolvePrefab(prefab);
+        if (prefab == null) return;
+        HotUpdateManager.ApplyFishConfig(prefab);
 
         // 全局鱼数量上限检查：要生成的是鱼、且场上鱼已满时不再生成
         // 否则多个珊瑚互相抢名额：上限杀最老的鱼 → 生成器立刻补 → 再杀再补 = 快速瞎刷鱼
@@ -660,8 +682,15 @@ public class ObjectSpawner : MonoBehaviour
         obj.name = $"{cleanName} [{spawnEntries[kindIndex].kindId}]";
 
         // 缩小窗展示用：记录"最近出现的鱼种"（预制体名，去重、最近优先）
-        if (fishComp != null || obj.GetComponentInChildren<fishAnimator>(true) != null)
+        bool isFish = fishComp != null || obj.GetComponentInChildren<fishAnimator>(true) != null;
+        if (isFish)
+        {
             鱼运动.RegisterAppearance(cleanName);
+
+            // 鱼首次真实出现：按鱼种解锁 Steam 成就（读档恢复的首轮补鱼不算）
+            if (!suppressInitialAchievements)
+                GameStats.OnFishSeen(cleanName);
+        }
 
         spawnedObjects.Add(obj);
 

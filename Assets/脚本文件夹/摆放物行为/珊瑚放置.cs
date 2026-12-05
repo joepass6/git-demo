@@ -910,8 +910,8 @@ public class DragAndPlaceSystem : MonoBehaviour
         isDragging = true;
         IsCarryingObject = true;
 
-        // 生成预览物体（仅用于显示，禁用所有生成/运动逻辑）
-        currentDragObject = Instantiate(prefabToSpawn);
+        // 生成预览物体（仅用于显示，禁用所有生成/运动逻辑）；有热更版本时用远端预制体
+        currentDragObject = Instantiate(HotUpdateManager.ResolvePrefab(prefabToSpawn));
         Debug.Log($"[DragAndPlace] 生成预览: {currentDragObject.name}");
 
         // 禁用物理
@@ -1022,7 +1022,7 @@ public class DragAndPlaceSystem : MonoBehaviour
                                              EffectiveTiltSamples, EffectiveMaxTilt);
 
             Destroy(currentDragObject);
-            currentDragObject = Instantiate(prefabToSpawn, finalPos, Quaternion.Euler(0f, 0f, tiltZ));
+            currentDragObject = Instantiate(HotUpdateManager.ResolvePrefab(prefabToSpawn), finalPos, Quaternion.Euler(0f, 0f, tiltZ));
 
             // 旋转后底边 AABB 的最低点变了，再吸附一次：保证倾斜后的最低点也压在石头顶面上
             float snapAfterRotate = SnapDeltaY(currentDragObject, primaryRock, baseSnapOffsetY);
@@ -1042,6 +1042,9 @@ public class DragAndPlaceSystem : MonoBehaviour
             {
                 Debug.LogWarning($"[DragAndPlace] ⚠️ {currentDragObject.name} 没有 ObjectSpawner，SaveSystem 无法追踪保存");
             }
+
+            // 真实放置成功一次：累计统计 + 该珊瑚种首次摆放的 Steam 成就（搬家不经过这里）
+            GameStats.OnCoralPlaced(prefabToSpawn.name);
 
             触发放置事件(currentDragObject);
             BringToFront(currentDragObject, baseSortingOrder);
@@ -1109,7 +1112,7 @@ public class DragAndPlaceSystem : MonoBehaviour
     void PlaceFree(Vector3 finalPos)
     {
         Vector3 pos = new Vector3(finalPos.x, finalPos.y, 0f);
-        GameObject placed = Instantiate(prefabToSpawn, pos, Quaternion.identity);
+        GameObject placed = Instantiate(HotUpdateManager.ResolvePrefab(prefabToSpawn), pos, Quaternion.identity);
         Destroy(currentDragObject);
         currentDragObject = placed;
 
@@ -1125,6 +1128,9 @@ public class DragAndPlaceSystem : MonoBehaviour
         {
             Debug.LogWarning($"[DragAndPlace] ⚠️ {placed.name} 没有 ObjectSpawner，SaveSystem 无法追踪保存");
         }
+
+        // 随便放也是真实放置成功：累计统计 + 该珊瑚种首次摆放的 Steam 成就
+        GameStats.OnCoralPlaced(prefabToSpawn.name);
 
         触发放置事件(placed);
         BringToFront(placed, baseSortingOrder);

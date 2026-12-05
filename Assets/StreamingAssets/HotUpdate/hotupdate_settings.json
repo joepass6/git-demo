@@ -1,0 +1,9 @@
+{
+  "enableAddressables": true,
+  "hotUpdateLabel": "hotupdate",
+  "configUrl": "http://127.0.0.1:8000/game_config.json",
+  "configTimeoutSeconds": 5.0,
+  "catalogTimeoutSeconds": 8.0,
+  "downloadTimeoutSeconds": 120.0,
+  "assetLoadTimeoutSeconds": 30.0
+}

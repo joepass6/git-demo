@@ -39,6 +39,9 @@ namespace SkillSystem
                 return;
             }
 
+            // 热更数值表可覆盖技能定义里的数值；施放前再套一次，兼容后加载的资产
+            HotUpdateManager.ApplySkillConfig(skill);
+
             var self = GetComponent<ObjectSpawner>();
             var candidates = ResolveTargets(rock, self);
 

@@ -96,21 +96,23 @@ public static class GameStats
 
     // ==================== 游戏事件（由各系统真实行为处调用）====================
 
-    /// <summary>真实放置珊瑚成功一次（DragAndPlaceSystem.FinishDrag 成功分支调用）。</summary>
-    public static void OnCoralPlaced()
+    /// <summary>真实放置珊瑚成功一次（DragAndPlaceSystem 放置成功分支调用）。</summary>
+    public static void OnCoralPlaced(string coralName)
     {
         TotalCoralsPlaced++;
+        SteamAchievements.UnlockCoral(coralName);
         SteamAchievements.Unlock(SteamAchievements.FirstCoral);
         if (TotalCoralsPlaced >= 10) SteamAchievements.Unlock(SteamAchievements.Corals10);
     }
 
-    /// <summary>一条鱼首次出现（鱼运动.InitFish 调用）。同一鱼名只计一次。</summary>
+    /// <summary>一条鱼首次出现（ObjectSpawner 生成鱼时调用）。同一鱼名只计一次。</summary>
     public static void OnFishSeen(string fishName)
     {
         if (string.IsNullOrEmpty(fishName)) return;
         if (!s_seenFish.Add(fishName)) return;
 
         int count = s_seenFish.Count;
+        SteamAchievements.UnlockFish(fishName);
         SteamAchievements.Unlock(SteamAchievements.FirstFish);
         if (count >= 10) SteamAchievements.Unlock(SteamAchievements.FishTypes10);
         if (count >= 30) SteamAchievements.Unlock(SteamAchievements.FishTypes30);

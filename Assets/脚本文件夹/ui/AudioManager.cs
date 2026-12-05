@@ -141,7 +141,10 @@ public class AudioManager : MonoBehaviour
         鱼运动.OnDropProduced += _onDropProduced;
         DropItem.OnItemCollected += _onItemCollected;
 
-        // 4. 立即按当前时段播放对应 BGM
+        // 4. 热更已下载同名音效时优先使用远端版本
+        HotUpdateManager.ApplyAudioTo(this);
+
+        // 4.1 立即按当前时段播放对应 BGM
         立即播放当前时段BGM();
 
         // 5. 自动把场景里所有现有 Button 的 onClick 绑上按钮音效
@@ -173,6 +176,18 @@ public class AudioManager : MonoBehaviour
     private void 立即播放当前时段BGM()
     {
         AudioClip clip = 是否夜晚() ? 夜晚BGM : 白天BGM;
+        播放BGM(clip);
+    }
+
+    /// <summary>热更替换 BGM 资源后调用：按当前时段重新挂载并播放。</summary>
+    public void 热更后刷新BGM()
+    {
+        if (BGM播放器 == null) return;
+
+        AudioClip clip = 是否夜晚() ? 夜晚BGM : 白天BGM;
+        if (clip == null) return;
+
+        if (BGM播放器.clip != clip) BGM播放器.clip = clip;
         播放BGM(clip);
     }
 

@@ -79,9 +79,16 @@ public class SaveSystem : MonoBehaviour
         // 这样 ObjectSpawner.AllSpawners 和 FindObjectsOfType 才能拿到完整数据
         yield return null;
 
+        // 等启动热更完成：远端预制体/数值表应用后再建注册表和读档，保证旧存档恢复出的是新资源
+        yield return HotUpdateManager.WaitUntilReady();
+
+        // ObjectSpawner 的 Start 也改成了等热更的协程；再等一帧，确保它们完成首轮生成后再读档
+        yield return null;
+
         // 所有脚本 Awake+Start 都跑完了，现在扫描才准确
         RecordInitialSpawners();
         BuildPrefabRegistry();
+        HotUpdateManager.OverridePrefabRegistry(_prefabRegistry);
 
         Load();
     }
@@ -719,6 +726,8 @@ public class SaveSystem : MonoBehaviour
                 {
                     spawner.bonusDestroyTime = entry.bonusDestroyTime;
                     spawner.bonusDropCount = entry.bonusDropCount;
+                    // 读档恢复出来的珊瑚会在下一帧 Start 时补鱼，这些鱼不是"首次出现"，不计成就
+                    spawner.suppressInitialAchievements = true;
                     RegisterPlacedSpawner(spawner); // ← 恢复出来的珊瑚立刻登记，让玩家再存档能存到
                 }
 
