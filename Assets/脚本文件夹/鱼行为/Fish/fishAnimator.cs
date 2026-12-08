@@ -10,6 +10,14 @@ public class fishAnimator : MonoBehaviour
     public float timekey = 0;//命名一个变量，需要一个值来配合计时器的工作，将它命名为“时间键”用来代表当前的时间进度，默认值设置为0
     private Animator ani;//private变量是私有变量，其他脚本无法看到，类型是Animator(动画控制器)
     private int lastMoveState = -1;//上次写入 Animator 的状态（-1 未初始化，0=闲置，1=移动），状态没变就不重复写
+    void Awake()
+    {
+        // 鱼的精灵逐帧切换，柔光会在 SpriteSoftGlow 里自动跟随当前 sprite
+        SpriteSoftGlow.EnsureOn(gameObject);
+        // 按鱼种追加光点/拖尾/涟漪/稀有柔光（默认只对配置里的鱼种生效）
+        FishEffects.EnsureOn(gameObject);
+    }
+
     // Start is called before the first frame update
     void Start()
     {

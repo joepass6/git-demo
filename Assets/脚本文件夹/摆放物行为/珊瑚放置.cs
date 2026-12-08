@@ -910,6 +910,10 @@ public class DragAndPlaceSystem : MonoBehaviour
         isDragging = true;
         IsCarryingObject = true;
 
+        // 拖拽开始先按场景实际重算一次石头占用：保证悬停显示的"可放置N"和松手判定
+        // 用的都是最新数字（例如刚卖掉一株珊瑚，石头应立刻腾出一个名额）。
+        RockCapacity.RefreshAll(placementTag);
+
         // 生成预览物体（仅用于显示，禁用所有生成/运动逻辑）；有热更版本时用远端预制体
         currentDragObject = Instantiate(HotUpdateManager.ResolvePrefab(prefabToSpawn));
         Debug.Log($"[DragAndPlace] 生成预览: {currentDragObject.name}");

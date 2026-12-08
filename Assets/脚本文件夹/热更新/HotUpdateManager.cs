@@ -94,24 +94,12 @@ public class HotUpdateManager : MonoBehaviour
     {
         LoadSettings();
 
-        try
-        {
-            if (s_settings.enableAddressables)
-                yield return LoadAddressables();
-        }
-        catch (Exception e)
-        {
-            Debug.LogWarning($"[热更] Addressables 更新失败，本次继续使用包内资源：{e.Message}");
-        }
+        if (s_settings.enableAddressables)
+            yield return SafeRun(LoadAddressables(), "Addressables 更新");
+        else
+            Debug.Log("[热更] 已在设置中关闭 Addressables，使用包内资源");
 
-        try
-        {
-            yield return LoadRemoteConfig();
-        }
-        catch (Exception e)
-        {
-            Debug.LogWarning($"[热更] 数值配置拉取失败，本次使用包内默认表：{e.Message}");
-        }
+        yield return SafeRun(LoadRemoteConfig(), "数值配置拉取");
 
         try
         {
@@ -127,6 +115,34 @@ public class HotUpdateManager : MonoBehaviour
             try { Applied?.Invoke(); }
             catch (Exception e) { Debug.LogWarning($"[热更] 刷新 UI 失败：{e.Message}"); }
             Debug.Log("[热更] 启动检查完成");
+        }
+    }
+
+    /// <summary>
+    /// C# 不允许在带 catch 的 try 块里 yield，这里把子流程包一层，
+    /// 出错时只中断子流程，启动继续走包内资源兜底。
+    /// </summary>
+    IEnumerator SafeRun(IEnumerator routine, string label)
+    {
+        while (true)
+        {
+            bool moved = false;
+            bool failed = false;
+            object current = null;
+
+            try
+            {
+                moved = routine.MoveNext();
+                if (moved) current = routine.Current;
+            }
+            catch (Exception e)
+            {
+                failed = true;
+                Debug.LogWarning($"[热更] {label}失败，本次继续使用包内资源：{e.Message}");
+            }
+
+            if (failed || !moved) yield break;
+            yield return current;
         }
     }
 

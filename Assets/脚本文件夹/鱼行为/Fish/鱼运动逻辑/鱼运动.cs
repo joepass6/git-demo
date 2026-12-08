@@ -237,7 +237,7 @@ public class 鱼运动 : MonoBehaviour
     {
         // 预制体里的粒子是 playOnAwake=1、loop=1、emission 常开，
         // 激活瞬间就会自己一直放；这里在首帧渲染前统一关掉，改为点击时才放一次。
-        GetComponentsInChildren<ParticleSystem>(true, allParticles);
+        收集鱼自身粒子();
         for (int i = 0; i < allParticles.Count; i++) 关闭自动播放(allParticles[i]);
     }
 
@@ -282,7 +282,7 @@ public class 鱼运动 : MonoBehaviour
 
         spawnPosition = transform.position;
 
-        GetComponentsInChildren<ParticleSystem>(true, allParticles);
+        收集鱼自身粒子();
         纠正鱼排序层();
         初始化特效();
 
@@ -591,6 +591,21 @@ public class 鱼运动 : MonoBehaviour
     /// <summary>
     /// 收集该鱼的本体渲染器和所有特效渲染器，并关掉 12 套粒子的自动播放。
     /// </summary>
+    /// <summary>
+    /// 收集鱼自带的点击/掉落粒子，跳过 FishEffects 追加的环境光点/涟漪，
+    /// 避免它们被点击特效逻辑停掉或随机抽中。
+    /// </summary>
+    void 收集鱼自身粒子()
+    {
+        allParticles.Clear();
+        GetComponentsInChildren<ParticleSystem>(true, allParticles);
+        for (int i = allParticles.Count - 1; i >= 0; i--)
+        {
+            if (allParticles[i] == null || allParticles[i].GetComponent<FishAmbientEffect>() != null)
+                allParticles.RemoveAt(i);
+        }
+    }
+
     void 初始化特效()
     {
         鱼本体渲染器 = GetComponentInChildren<SpriteRenderer>(true);

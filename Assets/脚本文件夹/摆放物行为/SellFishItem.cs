@@ -54,6 +54,9 @@ public class SellFishItem : MonoBehaviour
         int countBefore = CountActiveCorals();
         Debug.Log($"[SellFishItem] 要卖掉的物体: {objToDestroy.name}（出售前场上珊瑚 {countBefore} 个）");
 
+        // 记录这株珊瑚的来源图标：既用于退库存，也用于出售后按同一 placementTag 重算石头容量
+        DragAndPlaceSystem source = null;
+
         // 2~4 都是“可选收尾”：任意一步异常都不能拦住最后的 Destroy。
         // 允许卖到 0 个珊瑚，这里不存在任何“至少留一个”的判断。
         try
@@ -73,7 +76,7 @@ public class SellFishItem : MonoBehaviour
             // 3. 按这株珊瑚放置时真实消耗的宝物逐条退回。
             //    放置来源是场景里的 DragAndPlaceSystem 图标：用「预制体名」把这株实例和它的图标对上，
             //    再读该图标的 需求列表（每条 itemType + cost），多框需求逐条退回、同类型自动累加。
-            DragAndPlaceSystem source = FindSourcePlacement(objToDestroy);
+            source = FindSourcePlacement(objToDestroy);
             if (source != null)
             {
                 source.按需求退回库存();
@@ -98,9 +101,17 @@ public class SellFishItem : MonoBehaviour
             targetSpawner = null;
             if (objToDestroy != null)
             {
+                // Destroy 会延迟到帧末才真正销毁，本帧内这株珊瑚仍会被统计到石头占用里。
+                // 先禁用生成器（RefreshAll 和存档扫描都会跳过 disabled），再销毁。
+                sold.enabled = false;
                 Debug.Log($"[SellFishItem] 销毁ObjectSpawner物体: {objToDestroy.name}（本次出售后场上珊瑚 {Mathf.Max(0, countBefore - 1)} 个）");
                 Destroy(objToDestroy);
             }
+
+            // 卖掉的珊瑚不再压着石头：立即重算所有石头的已放数量，
+            // 否则“可放置N”和放置判定会一直沿用卖前的旧占用数（表现为卖了仍显示满、放不进去）。
+            if (source != null)
+                RockCapacity.RefreshAll(source.placementTag);
         }
     }
 
