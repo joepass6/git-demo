@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海洞 · 珊瑚组合连线原型</title>
+
+<!-- ==========================================================================
+     CSS：视觉与布局
+     - 场景、礁石、珊瑚占位图形、连线、元素环、徽章、托盘、参数面板
+     - 与效果相关的颜色/尺寸优先走 CSS 变量（--fx-*），由 JS 根据参数实时写入
+     ========================================================================== -->
+<style>
+  /* ---------- 0. 主题变量 ---------- */
+  :root{
+    --bg:#03121a;
+    --panel:rgba(8, 30, 40, .78);
+    --panel-solid:#081f29;
+    --line:rgba(120, 200, 220, .16);
+    --line-strong:rgba(140, 225, 240, .38);
+    --text:#e6f7fa;
+    --muted:#8fb3bd;
+    --accent:#ffb35c;
+    --accent-soft:#ffd9a1;
+    --mint:#7fe3d4;
+    --font:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    min-height:100vh;
+    color:var(--text);
+    font-family:var(--font);
+    background:
+      radial-gradient(1200px 620px at 50% -12%, rgba(20, 95, 110, .34), transparent 66%),
+      radial-gradient(900px 520px at 92% 108%, rgba(20, 62, 110, .3), transparent 62%),
+      radial-gradient(760px 420px at -4% 94%, rgba(16, 88, 82, .22), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  button{ font-family:inherit; }
+  svg{ display:block; }
+
+  /* ---------- 1. 页面骨架 ---------- */
+  .app{ max-width:1520px; margin:0 auto; padding:28px 28px 44px; }
+
+  header.topbar{
+    display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between;
+    gap:18px 28px; margin-bottom:22px;
+  }
+  .eyebrow{
+    font-size:11px; letter-spacing:.34em; text-transform:uppercase;
+    color:#5f93a3; margin-bottom:10px;
+  }
+  h1{
+    margin:0; font-size:clamp(25px, 3vw, 38px); letter-spacing:.02em; font-weight:700;
+    background:linear-gradient(100deg, #eafcff 8%, #8fe6e1 54%, #ffd98a 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{
+    max-width:940px; margin:12px 0 0; color:var(--muted);
+    font-size:13.5px; line-height:1.85;
+  }
+  .sub b{ color:#c6ecef; font-weight:600; }
+
+  .state-pill{
+    display:flex; align-items:center; gap:11px; padding:11px 18px 11px 15px;
+    border-radius:999px; border:1px solid var(--line);
+    background:rgba(9, 32, 42, .62); color:var(--muted);
+    transition:border-color .3s, background .3s, color .3s, box-shadow .3s;
+    white-space:nowrap;
+  }
+  .state-pill .dot{
+    width:9px; height:9px; border-radius:50%;
+    background:#5c7b86; box-shadow:0 0 0 4px rgba(92, 123, 134, .12);
+    transition:background .3s, box-shadow .3s;
+  }
+  .state-pill b{ display:block; font-size:13.5px; color:#cfe9ee; letter-spacing:.04em; }
+  .state-pill small{ display:block; margin-top:2px; font-size:11px; color:#7fa2ac; letter-spacing:.06em; }
+  .state-pill.on{
+    border-color:rgba(255, 179, 92, .55);
+    background:linear-gradient(120deg, rgba(88, 45, 18, .74), rgba(38, 25, 16, .62));
+    box-shadow:0 0 30px -10px rgba(255, 160, 70, .6);
+  }
+  .state-pill.on .dot{ background:#ffbe6a; box-shadow:0 0 12px #ffbe6a, 0 0 0 4px rgba(255, 190, 106, .12); }
+  .state-pill.on b{ color:#ffe9c8; }
+  .state-pill.on small{ color:#d8ab74; }
+
+  /* ---------- 2. 主布局 ---------- */
+  .layout{
+    display:grid; grid-template-columns:minmax(0, 1fr) 366px;
+    gap:22px; align-items:start;
+  }
+  .stage-col{ min-width:0; }
+
+  /* ---------- 3. 舞台 / 海水 / 礁石 ---------- */
+  .stage{
+    position:relative;
+    aspect-ratio:1000 / 640;
+    border-radius:22px;
+    overflow:hidden;
+    border:1px solid rgba(110, 200, 220, .18);
+    background:
+      radial-gradient(120% 90% at 50% -20%, rgba(80, 190, 205, .22), transparent 58%),
+      linear-gradient(180deg, #06222c 0%, #041820 46%, #020e14 100%);
+    box-shadow:
+      inset 0 0 90px rgba(0, 0, 0, .55),
+      0 34px 80px -48px #000;
+    isolation:isolate;
+  }
+  .stage::after{
+    content:""; position:absolute; inset:0; z-index:9; pointer-events:none;
+    box-shadow:inset 0 0 120px rgba(0, 0, 0, .58);
+    border-radius:inherit;
+  }
+
+  .water-rays{ position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+  .ray{
+    position:absolute; top:-34%; width:22%; height:150%;
+    background:linear-gradient(to bottom, rgba(160, 245, 255, .16), rgba(160, 245, 255, .02) 58%, transparent 80%);
+    filter:blur(14px); transform-origin:top center; mix-blend-mode:screen;
+  }
+  .ray-a{ left:8%; transform:rotate(12deg); animation:rayShift 13s ease-in-out infinite; }
+  .ray-b{ left:38%; width:15%; opacity:.7; transform:rotate(-9deg); animation:rayShift 17s ease-in-out infinite reverse; }
+  @keyframes rayShift{
+    0%,100%{ opacity:.3; transform:rotate(11deg) translateX(0); }
+    50%{ opacity:.68; transform:rotate(14deg) translateX(26px); }
+  }
+
+  .bubble{
+    position:absolute; bottom:-24px; border-radius:50%;
+    background:radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .6), rgba(160, 230, 240, .06) 70%);
+    border:1px solid rgba(180, 240, 250, .2);
+    animation-name:rise; animation-timing-function:linear; animation-iteration-count:infinite;
+    pointer-events:none;
+  }
+  @keyframes rise{
+    0%{ transform:translate3d(0, 0, 0); opacity:0; }
+    12%{ opacity:.6; }
+    88%{ opacity:.2; }
+    100%{ transform:translate3d(26px, -940px, 0); opacity:0; }
+  }
+
+  .rock-art{
+    position:absolute; inset:0; z-index:1; width:100%; height:100%;
+  }
+
+  /* 连线层：由 JS 注入 3 组路径 */
+  .link-layer{
+    position:absolute; inset:0; z-index:2;
+    width:100%; height:100%; overflow:visible; pointer-events:none;
+  }
+  .link-glow{ fill:none; stroke-linecap:round; }
+  .link-base{ fill:none; stroke-linecap:round; }
+  .link-flow{ fill:none; stroke-linecap:round; }
+  .link-dot{ stroke:none; }
+
+  /* 三格 */
+  .slots{ position:absolute; inset:0; z-index:4; }
+  .slot{
+    --coral-h:clamp(112px, 13vw, 156px);
+    --ring-size:132px;
+    position:absolute; width:152px; height:calc(var(--coral-h) + 18px);
+    transform:translate(-50%, -100%);
+    cursor:pointer; outline:none; border-radius:14px;
+    transition:transform .22s ease;
+  }
+  .slot:hover{ transform:translate(-50%, -100%) translateY(-3px); }
+  .slot.drag-over{
+    filter:drop-shadow(0 0 14px rgba(255, 190, 110, .55));
+    transform:translate(-50%, -100%) translateY(-4px) scale(1.03);
+  }
+  .slot-no{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    font-size:10px; letter-spacing:.2em; color:rgba(160, 210, 220, .42);
+    pointer-events:none;
+  }
+
+  .coral-art{
+    position:absolute; left:50%; bottom:0;
+    width:calc(var(--coral-h) * .82); height:var(--coral-h);
+    transform:translateX(-50%);
+    z-index:3; pointer-events:none;
+    transition:filter .2s ease;
+  }
+  .coral-art svg{ width:100%; height:100%; overflow:visible; transition:transform .3s ease; }
+  .slot:hover .coral-art svg{ transform:translateY(-2px); }
+
+  .empty-mark{
+    position:absolute; left:50%; bottom:-9px; transform:translateX(-50%);
+    width:80px; height:30px; border-radius:50%;
+    border:1px dashed rgba(150, 220, 235, .38);
+    display:none; align-items:center; justify-content:center;
+    font-size:11px; color:rgba(180, 225, 235, .55); letter-spacing:.14em;
+    background:rgba(10, 40, 50, .3);
+    transition:border-color .2s, color .2s, background .2s;
+  }
+  .slot[data-empty="true"] .empty-mark{ display:flex; }
+  .slot[data-empty="true"]:hover .empty-mark{
+    border-color:rgba(255, 190, 110, .7); color:#ffd9a1;
+    background:rgba(60, 36, 16, .38);
+  }
+
+  /* 珊瑚脚下的元素色光环（只要参与组合就微亮，成立时变亮） */
+  .foot-halo{
+    position:absolute; left:50%; bottom:-8px; transform:translateX(-50%);
+    width:112px; height:32px; border-radius:50%; z-index:2;
+    background:radial-gradient(ellipse at center, rgba(255, 170, 90, .65), rgba(255, 170, 90, 0) 70%);
+    opacity:0; filter:blur(2px); pointer-events:none;
+    transition:opacity .25s ease;
+  }
+  .slot.is-part .foot-halo{ opacity:calc(.28 + .62 * var(--fx-t, 0)); }
+
+  /* 元素环：3 层，尺寸/层数/颜色由参数驱动 */
+  .ring-layer{
+    position:absolute; left:50%; bottom:calc(var(--coral-h) / 2);
+    width:0; height:0; z-index:2; pointer-events:none;
+  }
+  .ring{
+    position:absolute; left:0; top:0; border-radius:50%;
+    width:var(--ring-size); height:var(--ring-size);
+    border:2px dashed var(--fx-ring, #ff9a4d);
+    transform:translate(-50%, -50%);
+    opacity:0; will-change:transform, opacity;
+    box-shadow:0 0 18px -5px var(--fx-ring, #ff9a4d);
+  }
+  .ring.r2{
+    border-style:dotted; border-width:1.5px; opacity:0;
+    box-shadow:0 0 10px -4px var(--fx-ring, #ff9a4d);
+  }
+  .ring.r3{
+    border-style:solid; border-width:1px; opacity:0;
+    box-shadow:0 0 26px -6px var(--fx-ring, #ff9a4d);
+  }
+
+  /* ---------- 4. 礁石徽章 ---------- */
+  .badge{
+    position:absolute; left:50%; top:69.5%; z-index:5;
+    display:flex; flex-direction:column; align-items:center; gap:7px;
+    width:250px; pointer-events:none;
+    transform:translate(-50%, -50%) scale(1);
+    opacity:0; visibility:hidden;
+    will-change:transform, opacity;
+  }
+  .badge-seal{
+    position:relative; width:106px; height:106px;
+    filter:drop-shadow(0 0 20px rgba(255, 150, 70, .5));
+  }
+  .badge-seal svg{ width:100%; height:100%; overflow:visible; }
+  .badge-runes{
+    transform-origin:60px 60px;
+    animation:badgeSpin 22s linear infinite;
+  }
+  .badge.flash .badge-seal{ animation:sealFlash .8s ease-out; }
+  @keyframes badgeSpin{ to{ transform:rotate(360deg); } }
+  @keyframes sealFlash{
+    0%{ filter:drop-shadow(0 0 6px rgba(255, 220, 150, .9)) brightness(1.9); }
+    100%{ filter:drop-shadow(0 0 20px rgba(255, 150, 70, .5)) brightness(1); }
+  }
+  .badge-text{ text-align:center; line-height:1.35; }
+  .badge-kicker{
+    display:block; font-size:9.5px; letter-spacing:.3em; color:rgba(255, 205, 150, .65);
+    margin-bottom:3px;
+  }
+  .badge-name{
+    display:block; font-size:19px; font-weight:700; letter-spacing:.14em;
+    color:#ffe8c4; text-shadow:0 0 16px rgba(255, 150, 70, .7);
+  }
+  .badge-reward{
+    display:block; margin-top:4px; font-size:11.5px; letter-spacing:.06em; color:#e5b27c;
+  }
+
+  .rock-wave{
+    position:absolute; left:50%; top:69.5%; z-index:3;
+    width:240px; height:240px; margin:0; border-radius:50%;
+    border:2px solid var(--fx-line, #ffb35c);
+    opacity:0; pointer-events:none;
+    transform:translate(-50%, -50%) scale(.3);
+  }
+  .rock-wave.go{ animation:rockWave 1s cubic-bezier(.2, .7, .3, 1) forwards; }
+  .rock-wave.wave-2{ animation-delay:.14s; }
+  @keyframes rockWave{
+    0%{ opacity:.7; transform:translate(-50%, -50%) scale(.3); }
+    100%{ opacity:0; transform:translate(-50%, -50%) scale(2.7); }
+  }
+
+  .stage-chip{
+    position:absolute; top:14px; left:16px; z-index:6;
+    padding:6px 11px; border-radius:999px;
+    border:1px solid rgba(130, 210, 225, .22);
+    background:rgba(5, 24, 32, .55);
+    font-size:10.5px; letter-spacing:.16em; color:#8fb9c3;
+    pointer-events:none;
+  }
+  .stage-chip.ghost{ left:auto; right:16px; color:rgba(143, 185, 195, .6); }
+
+  .stage-hint{
+    position:absolute; left:16px; bottom:13px; z-index:6;
+    font-size:11px; color:rgba(150, 195, 205, .65); letter-spacing:.04em;
+    pointer-events:none;
+  }
+  .stage-hint b{ color:rgba(255, 205, 150, .8); font-weight:500; }
+
+  /* ---------- 5. 舞台下方：配方卡 + 操作 ---------- */
+  .stage-foot{
+    display:grid; grid-template-columns:minmax(0, 1fr) auto;
+    gap:14px; margin-top:14px; align-items:stretch;
+  }
+  .recipe{
+    padding:14px 16px 13px;
+    border-radius:16px; border:1px solid var(--line);
+    background:linear-gradient(120deg, rgba(10, 37, 48, .72), rgba(7, 24, 32, .55));
+  }
+  .recipe-head{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; }
+  .recipe-name{ font-size:14px; font-weight:700; letter-spacing:.06em; color:#ffe3ba; }
+  .recipe-scope{
+    font-size:10px; letter-spacing:.14em; color:#7f9fab;
+    padding:3px 8px; border-radius:999px; border:1px solid rgba(130, 200, 215, .2);
+  }
+  .recipe-count{ margin-left:auto; font-size:11px; color:#8fb3bd; letter-spacing:.08em; }
+  .recipe-count b{ color:#ffd9a1; font-size:14px; font-variant-numeric:tabular-nums; }
+
+  .recipe-items{ display:flex; flex-wrap:wrap; gap:7px; margin-top:11px; }
+  .recipe-item{
+    display:flex; align-items:center; gap:6px;
+    padding:4px 9px 4px 4px; border-radius:999px;
+    border:1px solid rgba(120, 190, 205, .16);
+    background:rgba(7, 27, 35, .55);
+    color:#8faeb7; font-size:11px;
+    transition:border-color .25s, background .25s, color .25s, transform .25s;
+  }
+  .ri-art{ width:28px; height:30px; display:block; }
+  .ri-art svg{ width:100%; height:100%; overflow:visible; }
+  .recipe-item.done{
+    border-color:rgba(255, 179, 92, .5);
+    background:rgba(70, 40, 16, .5); color:#ffe3ba;
+    box-shadow:0 0 16px -8px rgba(255, 170, 80, .8);
+    transform:translateY(-1px);
+  }
+  .recipe-item.done .ri-art{ filter:drop-shadow(0 0 5px rgba(255, 160, 70, .7)); }
+
+  .progress{
+    margin-top:12px; height:5px; border-radius:999px; overflow:hidden;
+    background:rgba(120, 190, 205, .14);
+  }
+  .progress span{
+    display:block; height:100%; width:0%; border-radius:inherit;
+    background:linear-gradient(90deg, #ff8a3d, #ffd166);
+    box-shadow:0 0 12px rgba(255, 170, 80, .7);
+    transition:width .35s cubic-bezier(.2, .8, .2, 1);
+  }
+  .recipe-tip{ margin:9px 0 0; font-size:11.5px; line-height:1.6; color:#7f9fab; }
+  .recipe-tip b{ color:#ffd9a1; font-weight:500; }
+
+  .actions{ display:flex; flex-wrap:wrap; gap:8px; align-content:flex-start; max-width:330px; }
+  .btn{
+    padding:9px 14px; border-radius:11px; cursor:pointer;
+    border:1px solid var(--line); background:rgba(9, 33, 42, .7);
+    color:#cfe9ee; font-size:12.5px; letter-spacing:.03em;
+    transition:transform .18s, border-color .18s, background .18s, color .18s, box-shadow .18s;
+  }
+  .btn:hover{ transform:translateY(-1px); border-color:rgba(130, 220, 235, .48); color:#eaffff; }
+  .btn:active{ transform:translateY(0); }
+  .btn.primary{
+    border-color:rgba(255, 190, 120, .55);
+    background:linear-gradient(130deg, #9c4716, #dd7a2b);
+    color:#fff6e8;
+    box-shadow:0 12px 30px -18px rgba(255, 150, 60, .95);
+  }
+  .btn.on{
+    border-color:rgba(130, 225, 220, .6);
+    background:linear-gradient(130deg, #0e4c50, #147079);
+    color:#dffffc;
+    box-shadow:0 0 22px -10px rgba(90, 230, 220, .7);
+  }
+
+  /* ---------- 6. 珊瑚托盘 ---------- */
+  .tray{
+    margin-top:16px; padding:15px 17px 17px;
+    border-radius:18px; border:1px solid var(--line);
+    background:linear-gradient(120deg, rgba(9, 33, 43, .68), rgba(6, 22, 29, .5));
+  }
+  .tray-head{ display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 14px; }
+  .tray-head h2{ margin:0; font-size:13px; letter-spacing:.1em; color:#cfe9ee; font-weight:600; }
+  .tray-head p{ margin:0; font-size:11px; color:#7696a1; }
+  .cards{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(138px, 1fr));
+    gap:10px; margin-top:13px;
+  }
+  .coral-card{
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:10px 8px 9px; border-radius:13px; cursor:grab;
+    border:1px solid rgba(120, 190, 205, .18);
+    background:linear-gradient(165deg, rgba(13, 43, 54, .72), rgba(7, 25, 33, .6));
+    color:#cfe9ee; text-align:center;
+    transition:transform .18s, border-color .18s, box-shadow .18s, background .18s;
+  }
+  .coral-card:hover{
+    transform:translateY(-2px);
+    border-color:rgba(140, 225, 240, .42);
+    box-shadow:0 16px 34px -26px rgba(90, 220, 230, .8);
+  }
+  .coral-card.selected{
+    border-color:rgba(255, 190, 110, .72);
+    background:linear-gradient(165deg, rgba(70, 43, 18, .8), rgba(32, 26, 16, .65));
+    box-shadow:0 0 0 1px rgba(255, 190, 110, .22), 0 12px 34px -22px rgba(255, 160, 70, .9);
+  }
+  .card-art{ width:56px; height:68px; display:block; }
+  .card-art svg{ width:100%; height:100%; overflow:visible; }
+  .card-name{ font-size:11.5px; letter-spacing:.02em; }
+  .card-tag{
+    font-size:9.5px; letter-spacing:.08em; padding:2px 7px; border-radius:999px;
+    color:var(--tag-color, #9fc1ca);
+    background:rgba(140, 200, 210, .08);
+    border:1px solid rgba(140, 200, 210, .16);
+  }
+  .coral-card.selected .card-tag{
+    color:#ffd9a1; border-color:rgba(255, 190, 110, .35); background:rgba(255, 160, 70, .1);
+  }
+
+  /* ---------- 7. 参数面板 ---------- */
+  .panel{
+    position:sticky; top:18px;
+    max-height:calc(100vh - 36px);
+    display:flex; flex-direction:column;
+    border-radius:18px; border:1px solid var(--line);
+    background:linear-gradient(170deg, rgba(9, 33, 43, .92), rgba(5, 19, 26, .92));
+    box-shadow:0 30px 70px -50px #000;
+    overflow:hidden;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:15px 16px 13px; border-bottom:1px solid rgba(120, 200, 220, .12);
+  }
+  .panel-head h2{ margin:0; font-size:13px; letter-spacing:.12em; font-weight:600; color:#d8f1f4; }
+  .panel-head .mini{
+    padding:5px 10px; border-radius:8px; font-size:11px;
+    border:1px solid var(--line); background:rgba(10, 36, 46, .6);
+    color:#9fc1ca; cursor:pointer; transition:border-color .18s, color .18s;
+  }
+  .panel-head .mini:hover{ border-color:rgba(130, 220, 235, .45); color:#eaffff; }
+
+  .controls{ overflow:auto; padding:4px 16px 14px; scrollbar-width:thin; }
+  .controls::-webkit-scrollbar{ width:8px; }
+  .controls::-webkit-scrollbar-thumb{ background:rgba(120, 190, 205, .22); border-radius:8px; }
+
+  .ctl-group{ padding:13px 0 4px; border-bottom:1px dashed rgba(120, 200, 220, .12); }
+  .ctl-group:last-child{ border-bottom:none; }
+  .ctl-group h3{
+    margin:0 0 2px; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase;
+    color:#5f93a3; font-weight:600;
+  }
+  .ctl{ display:block; padding:9px 0 2px; cursor:pointer; }
+  .ctl-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+    font-size:12px; color:#a9c9d2;
+  }
+  .ctl-head output{
+    font-size:11px; color:#ffd9a1; font-variant-numeric:tabular-nums;
+    letter-spacing:.03em;
+  }
+  .ctl input[type="range"]{
+    width:100%; margin:9px 0 2px; height:18px; cursor:pointer;
+    accent-color:#ffb35c;
+  }
+  .ctl input[type="color"]{
+    width:100%; height:28px; margin:9px 0 2px; padding:0; cursor:pointer;
+    border:1px solid rgba(120, 200, 220, .22); border-radius:8px; background:none;
+  }
+  .ctl input[type="color"]::-webkit-color-swatch-wrapper{ padding:3px; }
+  .ctl input[type="color"]::-webkit-color-swatch{ border:none; border-radius:5px; }
+
+  .panel-foot{
+    display:flex; flex-direction:column; gap:9px;
+    padding:13px 16px 15px; border-top:1px solid rgba(120, 200, 220, .12);
+    background:rgba(4, 16, 22, .5);
+  }
+  .panel-foot .row{ display:flex; gap:8px; }
+  .panel-foot .btn{ flex:1; text-align:center; }
+  .panel-note{ margin:0; font-size:10.5px; line-height:1.65; color:#6f909b; }
+  .panel-note code{ color:#a9d5dd; font-size:10px; }
+
+  /* ---------- 8. 底部说明 / 提示条 ---------- */
+  footer.page-foot{
+    margin-top:22px; padding-top:16px; border-top:1px solid rgba(120, 200, 220, .1);
+    font-size:11.5px; line-height:1.8; color:#6f909b;
+  }
+  footer.page-foot b{ color:#9fc1ca; font-weight:500; }
+  footer.page-foot a{ color:#8fd8cf; text-decoration:none; border-bottom:1px dashed rgba(143, 216, 207, .35); }
+
+  .toast{
+    position:fixed; left:50%; bottom:30px; z-index:50;
+    transform:translate(-50%, 16px); opacity:0; pointer-events:none;
+    padding:10px 18px; border-radius:999px;
+    border:1px solid rgba(255, 190, 120, .4);
+    background:rgba(40, 27, 14, .92); color:#ffe6bd;
+    font-size:12px; letter-spacing:.04em;
+    transition:opacity .25s, transform .25s;
+    box-shadow:0 18px 40px -24px #000;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  /* 珊瑚 SVG 符号库不占布局空间 */
+  .sprite-defs{ position:absolute; width:0; height:0; overflow:hidden; }
+
+  /* ---------- 9. 响应式 ---------- */
+  @media (max-width:1180px){
+    .layout{ grid-template-columns:1fr; }
+    .panel{ position:static; max-height:none; }
+    .controls{ padding-bottom:8px; }
+  }
+  @media (max-width:900px){
+    .app{ padding:20px 16px 34px; }
+    .stage-foot{ grid-template-columns:1fr; }
+    .actions{ max-width:none; }
+  }
+  @media (max-width:640px){
+    .slot{ --coral-h:96px; width:110px; }
+    .badge{ top:71%; width:210px; }
+    .badge-seal{ width:88px; height:88px; }
+    .badge-name{ font-size:16px; }
+    .badge-reward{ font-size:10.5px; }
+    .stage-chip.ghost{ display:none; }
+    .stage-hint{ display:none; }
+    .cards{ grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); }
+    .actions .btn{ flex:1 1 45%; }
+    h1{ font-size:23px; }
+    .state-pill{ width:100%; justify-content:center; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ==========================================================================
+     HTML · 0：珊瑚占位图形库（可整体替换成自己的美术）
+     每个 symbol 是一个 100 × 120 的“珊瑚剪影”，插槽与托盘都通过 <use> 复用
+     ========================================================================== -->
+<svg class="sprite-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-fire-idol" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#8a2d12"/>
+      <stop offset=".55" stop-color="#e26222"/>
+      <stop offset="1" stop-color="#ffc061"/>
+    </linearGradient>
+    <linearGradient id="g-fire-coral" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#7d1f18"/>
+      <stop offset=".55" stop-color="#e14b2e"/>
+      <stop offset="1" stop-color="#ff9d5c"/>
+    </linearGradient>
+    <linearGradient id="g-deep-anemone" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#6d1424"/>
+      <stop offset=".55" stop-color="#c62f49"/>
+      <stop offset="1" stop-color="#ff7b8a"/>
+    </linearGradient>
+    <linearGradient id="g-kelp" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#173f2c"/>
+      <stop offset=".55" stop-color="#3d8a5c"/>
+      <stop offset="1" stop-color="#a8d96a"/>
+    </linearGradient>
+    <linearGradient id="g-giant-clam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#33445f"/>
+      <stop offset=".6" stop-color="#7e8fb5"/>
+      <stop offset="1" stop-color="#dfe8ff"/>
+    </linearGradient>
+    <linearGradient id="g-clam-mantle" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#1f4a7a"/>
+      <stop offset=".6" stop-color="#3fa0d8"/>
+      <stop offset="1" stop-color="#9be6ff"/>
+    </linearGradient>
+    <linearGradient id="g-blue-coral" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#143a5c"/>
+      <stop offset=".55" stop-color="#2f86c4"/>
+      <stop offset="1" stop-color="#8fd8ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 火象魔法珊瑚：树枝 + 火焰尖 -->
+  <symbol id="sym-fire-idol" viewBox="0 0 100 120">
+    <g fill="none" stroke="url(#g-fire-idol)" stroke-linecap="round">
+      <path d="M50 118 C48 102 49 88 50 72" stroke-width="11"/>
+      <path d="M50 96 C43 86 35 81 27 78" stroke-width="7"/>
+      <path d="M50 96 C57 84 66 79 74 77" stroke-width="7"/>
+      <path d="M50 78 C45 66 40 59 33 54" stroke-width="6"/>
+      <path d="M50 78 C55 64 61 57 68 52" stroke-width="6"/>
+      <path d="M27 78 C23 72 22 66 24 60" stroke-width="5"/>
+      <path d="M74 77 C78 70 79 64 77 58" stroke-width="5"/>
+    </g>
+    <g fill="#ffd58a">
+      <path d="M24 60 C18 51 22 42 26 37 C29 46 33 51 31 58 Z"/>
+      <path d="M77 58 C83 49 80 40 76 34 C72 44 72 50 73 56 Z"/>
+      <path d="M33 54 C27 45 30 35 34 30 C38 40 42 46 39 53 Z"/>
+      <path d="M68 52 C64 43 67 34 71 29 C75 39 77 45 75 51 Z"/>
+      <path d="M50 72 C44 61 47 50 50 42 C54 53 58 62 55 71 Z"/>
+    </g>
+    <g fill="#fff1c9" opacity=".9">
+      <circle cx="26" cy="40" r="2.6"/><circle cx="76" cy="37" r="2.6"/>
+      <circle cx="35" cy="33" r="2.6"/><circle cx="72" cy="32" r="2.6"/>
+      <circle cx="51" cy="46" r="2.8"/>
+    </g>
+  </symbol>
+
+  <!-- 火珊瑚：扇形 -->
+  <symbol id="sym-fire-coral" viewBox="0 0 100 120">
+    <g fill="none" stroke="url(#g-fire-coral)" stroke-linecap="round">
+      <path d="M50 118 L50 100" stroke-width="13"/>
+      <path d="M50 101 C38 98 27 89 20 76" stroke-width="6"/>
+      <path d="M50 101 C62 98 73 89 80 76" stroke-width="6"/>
+      <path d="M50 99 C43 84 38 68 36 52" stroke-width="6"/>
+      <path d="M50 99 C57 84 62 68 64 52" stroke-width="6"/>
+      <path d="M50 98 L50 44" stroke-width="6"/>
+      <path d="M20 76 C16 64 16 54 18 44" stroke-width="4"/>
+      <path d="M80 76 C84 64 84 54 82 44" stroke-width="4"/>
+      <path d="M36 52 C33 42 32 34 33 26" stroke-width="4"/>
+      <path d="M64 52 C67 42 68 34 67 26" stroke-width="4"/>
+      <path d="M50 44 L50 22" stroke-width="4"/>
+      <path d="M20 76 C33 68 41 60 46 50" stroke-width="2.4" opacity=".75"/>
+      <path d="M80 76 C67 68 59 60 54 50" stroke-width="2.4" opacity=".75"/>
+      <path d="M28 70 C38 63 44 54 47 44" stroke-width="2" opacity=".55"/>
+    </g>
+    <g fill="#ffc07d" opacity=".92">
+      <circle cx="18" cy="42" r="3"/><circle cx="82" cy="42" r="3"/>
+      <circle cx="33" cy="24" r="3"/><circle cx="67" cy="24" r="3"/>
+      <circle cx="50" cy="19" r="3.2"/>
+    </g>
+  </symbol>
+
+  <!-- 深红海葵：底座 + 放射触手 -->
+  <symbol id="sym-deep-anemone" viewBox="0 0 100 120">
+    <path d="M30 116 C34 100 66 100 70 116 Z" fill="url(#g-deep-anemone)"/>
+    <g fill="none" stroke="url(#g-deep-anemone)" stroke-linecap="round">
+      <path d="M50 104 C50 90 48 76 44 62" stroke-width="7"/>
+      <path d="M42 106 C38 92 33 82 25 73" stroke-width="6"/>
+      <path d="M58 106 C62 92 67 82 75 73" stroke-width="6"/>
+      <path d="M35 108 C30 96 24 88 16 82" stroke-width="5"/>
+      <path d="M65 108 C70 96 76 88 84 82" stroke-width="5"/>
+      <path d="M50 105 C54 92 58 80 60 68" stroke-width="4" opacity=".75"/>
+      <path d="M45 105 C41 92 35 82 30 70" stroke-width="4" opacity=".75"/>
+    </g>
+    <g fill="#ffd2da">
+      <circle cx="44" cy="60" r="3.4"/><circle cx="25" cy="71" r="3.2"/>
+      <circle cx="75" cy="71" r="3.2"/><circle cx="16" cy="80" r="2.8"/>
+      <circle cx="84" cy="80" r="2.8"/><circle cx="60" cy="66" r="2.6"/>
+      <circle cx="30" cy="68" r="2.6"/>
+    </g>
+  </symbol>
+
+  <!-- 海带（干扰项） -->
+  <symbol id="sym-kelp" viewBox="0 0 100 120">
+    <g fill="none" stroke="url(#g-kelp)" stroke-linecap="round">
+      <path d="M50 118 C40 98 44 82 52 68 C60 54 58 38 50 24" stroke-width="8"/>
+      <path d="M46 112 C34 98 30 84 36 70 C42 56 38 42 30 32" stroke-width="6"/>
+      <path d="M54 110 C66 98 70 84 64 70 C58 56 62 44 70 34" stroke-width="6"/>
+    </g>
+    <g fill="#b9e884" opacity=".85">
+      <circle cx="50" cy="24" r="5"/><circle cx="30" cy="32" r="4"/><circle cx="70" cy="34" r="4"/>
+    </g>
+  </symbol>
+
+  <!-- 大砗磲（干扰项） -->
+  <symbol id="sym-giant-clam" viewBox="0 0 100 120">
+    <path d="M18 110 C14 84 28 62 50 58 C72 62 86 84 82 110 Z"
+          fill="url(#g-giant-clam)" stroke="#9fb4d8" stroke-width="2"/>
+    <g fill="none" stroke="#5f7396" stroke-width="2" opacity=".75">
+      <path d="M50 60 L34 110"/><path d="M50 60 L46 110"/>
+      <path d="M50 60 L58 110"/><path d="M50 60 L68 110"/>
+    </g>
+    <path d="M22 76 C32 68 40 68 50 72 C60 68 68 68 78 76 C70 88 62 92 50 92 C38 92 30 88 22 76 Z"
+          fill="url(#g-clam-mantle)"/>
+    <circle cx="50" cy="82" r="4" fill="#e8f4ff" opacity=".9"/>
+  </symbol>
+
+  <!-- 蓝珊瑚（干扰项） -->
+  <symbol id="sym-blue-coral" viewBox="0 0 100 120">
+    <g fill="none" stroke="url(#g-blue-coral)" stroke-linecap="round">
+      <path d="M50 118 C49 102 50 88 50 74" stroke-width="9"/>
+      <path d="M50 92 C42 82 35 76 28 70" stroke-width="6"/>
+      <path d="M50 92 C58 82 65 76 72 70" stroke-width="6"/>
+      <path d="M50 74 C44 62 38 55 30 49" stroke-width="5"/>
+      <path d="M50 74 C56 62 62 55 70 49" stroke-width="5"/>
+      <path d="M28 70 C24 62 24 56 26 50" stroke-width="4"/>
+      <path d="M72 70 C76 62 76 56 74 50" stroke-width="4"/>
+    </g>
+    <g fill="#a9e2ff">
+      <circle cx="26" cy="48" r="4"/><circle cx="74" cy="48" r="4"/>
+      <circle cx="30" cy="47" r="4" fill="none" stroke="#a9e2ff" stroke-width="2"/>
+      <circle cx="70" cy="47" r="4" fill="none" stroke="#a9e2ff" stroke-width="2"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="app">
+
+  <!-- ========================================================================
+       HTML · 1：页头（标题 + 组合状态）
+       ======================================================================== -->
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">Hai Dong · Combo Prototype</div>
+      <h1>同礁三格 · 组合连线</h1>
+      <p class="sub">
+        把 <b>火象魔法珊瑚</b>、<b>火珊瑚</b>、<b>深红海葵</b> 放到同一块礁石的任意三格，
+        珊瑚之间会亮起连线、元素环与礁石徽章；拆掉任意一个，效果按设定时长断开。
+        规则与《珊瑚组合与稀有鱼系统_简化版》一致：<b>只看同一块礁石</b>，不要求顺序。
+      </p>
+    </div>
+    <div class="state-pill" id="statePill">
+      <span class="dot"></span>
+      <div>
+        <b id="stateTitle">未成立</b>
+        <small id="stateSub">同礁 0 / 3</small>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HTML · 2：主区域（左：场景 / 右：参数）
+       ======================================================================== -->
+  <main class="layout">
+    <section class="stage-col">
+
+      <!-- 2.1 场景舞台 -->
+      <div class="stage" id="stage">
+        <div class="water-rays">
+          <span class="ray ray-a"></span>
+          <span class="ray ray-b"></span>
+        </div>
+        <div class="bubbles" id="bubbles"></div>
+
+        <!-- 礁石：占位形状，可直接替换路径 -->
+        <svg class="rock-art" viewBox="0 0 1000 640" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="g-rock" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#356570"/>
+              <stop offset=".35" stop-color="#224c57"/>
+              <stop offset=".7" stop-color="#153440"/>
+              <stop offset="1" stop-color="#081b24"/>
+            </linearGradient>
+            <linearGradient id="g-mound" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#477d84"/>
+              <stop offset=".6" stop-color="#2b5a63"/>
+              <stop offset="1" stop-color="#1a3b45"/>
+            </linearGradient>
+            <radialGradient id="g-rock-light" cx=".5" cy=".1" r=".8">
+              <stop offset="0" stop-color="rgba(150,230,235,.24)"/>
+              <stop offset="1" stop-color="rgba(150,230,235,0)"/>
+            </radialGradient>
+          </defs>
+
+          <path d="M10 640 C16 520 52 430 130 392 C210 356 262 344 330 330
+                   C392 318 432 306 472 300 C522 292 600 300 650 316
+                   C720 338 790 348 856 382 C932 420 970 520 976 640 Z"
+                fill="url(#g-rock)"/>
+          <path d="M10 640 C16 520 52 430 130 392 C210 356 262 344 330 330
+                   C392 318 432 306 472 300 C522 292 600 300 650 316
+                   C720 338 790 348 856 382 C932 420 970 520 976 640 Z"
+                fill="url(#g-rock-light)"/>
+
+          <!-- 三个珊瑚底座起伏（与三格位置对应） -->
+          <ellipse cx="270" cy="352" rx="122" ry="46" fill="url(#g-mound)"/>
+          <ellipse cx="500" cy="310" rx="118" ry="46" fill="url(#g-mound)"/>
+          <ellipse cx="730" cy="352" rx="122" ry="46" fill="url(#g-mound)"/>
+          <path d="M150 350 C210 332 330 332 396 352" fill="none" stroke="rgba(160,230,235,.18)" stroke-width="3"/>
+          <path d="M382 310 C430 292 566 292 618 310" fill="none" stroke="rgba(160,230,235,.16)" stroke-width="3"/>
+          <path d="M606 352 C666 332 790 332 852 352" fill="none" stroke="rgba(160,230,235,.18)" stroke-width="3"/>
+
+          <g fill="#8fc3bd" opacity=".26">
+            <circle cx="180" cy="470" r="4"/><circle cx="230" cy="520" r="6"/>
+            <circle cx="330" cy="560" r="5"/><circle cx="420" cy="480" r="4"/>
+            <circle cx="520" cy="540" r="6"/><circle cx="610" cy="490" r="4"/>
+            <circle cx="700" cy="560" r="5"/><circle cx="800" cy="500" r="6"/>
+            <circle cx="860" cy="560" r="4"/><circle cx="120" cy="580" r="5"/>
+            <circle cx="900" cy="470" r="3"/><circle cx="380" cy="600" r="7"/>
+          </g>
+        </svg>
+
+        <!-- 连线层（JS 注入 3 条曲线 + 流光点） -->
+        <svg class="link-layer" id="linkLayer" aria-hidden="true"></svg>
+
+        <!-- 三格（JS 生成） -->
+        <div class="slots" id="slots"></div>
+
+        <!-- 礁石徽章 -->
+        <div class="badge" id="badge">
+          <div class="badge-seal">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-badge" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffd98a"/>
+                  <stop offset=".55" stop-color="#ff9a4d"/>
+                  <stop offset="1" stop-color="#ff5a3c"/>
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="55" fill="rgba(20,12,6,.45)" stroke="rgba(255,190,120,.42)" stroke-width="1.4"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="url(#g-badge)" stroke-width="1.6" opacity=".9"/>
+              <g class="badge-runes" fill="none" stroke="url(#g-badge)" stroke-width="3" stroke-linecap="round">
+                <circle cx="60" cy="60" r="51" stroke-dasharray="3 9" opacity=".85"/>
+                <circle cx="60" cy="60" r="40" stroke-dasharray="1 6" opacity=".55"/>
+              </g>
+              <path d="M60 30 C52 44 43 51 43 62 C43 73 52 82 60 82 C68 82 77 73 77 62
+                       C77 53 71 46 65 38 C65 47 62 51 58 55 C58 47 60 38 60 30 Z"
+                    fill="url(#g-badge)" opacity=".92"/>
+              <circle cx="60" cy="60" r="57" fill="none" stroke="rgba(255,220,170,.18)" stroke-width="6"/>
+            </svg>
+          </div>
+          <div class="badge-text">
+            <span class="badge-kicker">礁石徽章 · SAME ROCK</span>
+            <b class="badge-name" id="badgeName">熔火礁</b>
+            <span class="badge-reward" id="badgeReward">本礁鱼池 · 虎皮鲨 +15</span>
+          </div>
+        </div>
+
+        <!-- 成立时的礁石涟漪 -->
+        <div class="rock-wave" id="wave1"></div>
+        <div class="rock-wave wave-2" id="wave2"></div>
+
+        <div class="stage-chip">同礁 3 格 · SameRock</div>
+        <div class="stage-chip ghost">珊瑚为占位图形</div>
+        <div class="stage-hint">拖动珊瑚到任意一格 · 点击已放置的珊瑚可取回</div>
+      </div>
+
+      <!-- 2.2 配方卡 + 操作按钮 -->
+      <div class="stage-foot">
+        <div class="recipe">
+          <div class="recipe-head">
+            <span class="recipe-name" id="recipeName">熔火礁</span>
+            <span class="recipe-scope">同礁 · SameRock</span>
+            <span class="recipe-count"><b id="matchCount">0</b> / 3</span>
+          </div>
+          <div class="recipe-items" id="recipeItems"></div>
+          <div class="progress"><span id="progressBar"></span></div>
+          <p class="recipe-tip" id="recipeTip">把 3 种珊瑚放到同一块礁石的任意 3 格</p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="btnCombo" type="button">一键组合</button>
+          <button class="btn" id="btnBreak" type="button">拆掉一个</button>
+          <button class="btn" id="btnClear" type="button">清空</button>
+          <button class="btn" id="btnDemo" type="button">自动演示</button>
+        </div>
+      </div>
+
+      <!-- 2.3 珊瑚托盘 -->
+      <section class="tray">
+        <div class="tray-head">
+          <h2>珊瑚托盘</h2>
+          <p>拖动到三格，或先点珊瑚再点格子；组合只认同一块礁石上的 3 格。</p>
+        </div>
+        <div class="cards" id="cards"></div>
+      </section>
+
+    </section>
+
+    <!-- 2.4 右侧参数面板 -->
+    <aside class="panel">
+      <div class="panel-head">
+        <h2>调参面板</h2>
+        <button class="mini" id="btnReset" type="button">恢复默认</button>
+      </div>
+      <div class="controls" id="controls"></div>
+      <div class="panel-foot">
+        <div class="row">
+          <button class="btn" id="btnCopy" type="button">复制当前配置</button>
+        </div>
+        <p class="panel-note">
+          所有数值即时生效，对应脚本顶部的 <code>DEFAULT_CONFIG</code>；
+          复制后可直接替换该对象。连线/环/徽章的过渡时长也在这里调。
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="page-foot">
+    <b>规则来源：</b>
+    <a href="../.trae/documents/珊瑚组合与稀有鱼系统_简化版.md" target="_blank" rel="noreferrer">珊瑚组合与稀有鱼系统_简化版.md</a>
+    —— 珊瑚组合的判定范围是同一块礁石的 3 格（<code>scope: "SameRock"</code>），
+    组合成立后往本礁鱼池加入虎皮鲨（权重 15），断开后不再新增，但已出现的鱼不受影响。
+    本页面只是视觉原型，未改动 Unity 工程与任何游戏资源。
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<!-- ==========================================================================
+     JS：可调参数 → 数据 → 场景 → 组合判定 → 过渡动画 → 调参面板
+     想改效果，优先改下面第 1 节的 DEFAULT_CONFIG 与第 2 节的 CORALS / COMBOS
+     ========================================================================== -->
+<script>
+/* ==========================================================================
+   0) 小工具
+   ========================================================================== */
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+// 带一点回弹的缓动：overshoot = 0 时退化为 easeOutCubic
+const easeOutBack = (t, s) => {
+  const c = s + 1;
+  return 1 + c * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+};
+
+/* ==========================================================================
+   1) 可调参数（右侧面板直接读写这个对象）
+   --------------------------------------------------------------------------
+   lineColor       连线主色
+   lineWidth       基础线宽（px）
+   flowColor       流动高光色
+   flowSpeed       高光沿线路流动速度（px/s）
+   flowDash        高光虚线的单段长度（px）
+   glow            连线辉光半径（px，0 = 关闭）
+   curve           连线向礁石外侧鼓起的弧度（px，0 = 直线）
+   particles       每条线上的流光粒子数量
+   ringColor       元素环 / 珊瑚光晕颜色
+   ringSize        最外层元素环直径（px）
+   ringBrightness  元素环整体亮度（0 ~ 1.4）
+   ringCount       元素环层数（1 ~ 3）
+   ringSpin        元素环旋转速度（°/s，负值反向）
+   badgeScale      礁石徽章整体缩放
+   formMs          组合成立过渡时长（ms）
+   breakMs         组合断开过渡时长（ms）
+   overshoot       回弹强度（0 无回弹，越大弹出越明显）
+   ========================================================================== */
+const DEFAULT_CONFIG = {
+  lineColor: '#ffb35c',
+  lineWidth: 3,
+  flowColor: '#fff0c2',
+  flowSpeed: 120,
+  flowDash: 10,
+  glow: 14,
+  curve: 22,
+  particles: 3,
+
+  ringColor: '#ff9a4d',
+  ringSize: 132,
+  ringBrightness: 0.9,
+  ringCount: 3,
+  ringSpin: 16,
+
+  badgeScale: 1,
+
+  formMs: 680,
+  breakMs: 420,
+  overshoot: 1.5
+};
+// 运行时参数：面板修改的就是它
+const CFG = Object.assign({}, DEFAULT_CONFIG);
+
+/* ==========================================================================
+   2) 数据定义
+   --------------------------------------------------------------------------
+   CORALS：珊瑚占位图形。sym 指向页面顶部 <symbol> 的 id。
+   COMBOS：组合规则。require 里的珊瑚同时出现在同一块礁石 3 格时成立。
+           与简化版文档一致：source.coralSet + scope: "SameRock"。
+   ========================================================================== */
+const CORALS = {
+  fire_idol:    { name: '火象魔法珊瑚', tag: '火系',     color: '#ff9a4d', sym: 'sym-fire-idol' },
+  fire_coral:   { name: '火珊瑚',       tag: '火系',     color: '#ff6a44', sym: 'sym-fire-coral' },
+  deep_anemone: { name: '深红海葵',     tag: '海葵',     color: '#ff5b78', sym: 'sym-deep-anemone' },
+  kelp:         { name: '海带',         tag: '同礁素材', color: '#8fce6a', sym: 'sym-kelp' },
+  giant_clam:   { name: '大砗磲',       tag: '同礁素材', color: '#a9c4ef', sym: 'sym-giant-clam' },
+  blue_coral:   { name: '蓝珊瑚',       tag: '同礁素材', color: '#6ec8ff', sym: 'sym-blue-coral' }
+};
+
+const COMBOS = [
+  {
+    id: 'molten-rock',
+    name: '熔火礁',
+    scope: 'SameRock',                                   // 只判定同一块礁石
+    require: ['fire_idol', 'fire_coral', 'deep_anemone'], // 3 格同时满足
+    reward: { fish: '虎皮鲨', weight: 15 }                // 往本礁鱼池加权重
+  }
+];
+const COMBO = COMBOS[0]; // 本原型演示一条组合；扩展时在 COMBOS 里加即可
+
+// 三格在舞台上的位置：x = 横向百分比，y = 珊瑚底座的纵向百分比
+const SLOT_LAYOUT = [
+  { x: 27, y: 55 },
+  { x: 50, y: 48.4 },
+  { x: 73, y: 55 }
+];
+
+// 三格两两相连：0-1、1-2、2-0
+const LINK_PAIRS = [[0, 1], [1, 2], [2, 0]];
+
+/* ==========================================================================
+   3) DOM 引用
+   ========================================================================== */
+const stageEl     = document.getElementById('stage');
+const linkLayer   = document.getElementById('linkLayer');
+const slotsEl     = document.getElementById('slots');
+const cardsEl     = document.getElementById('cards');
+const badgeEl     = document.getElementById('badge');
+const badgeNameEl = document.getElementById('badgeName');
+const badgeRewardEl = document.getElementById('badgeReward');
+const wave1El     = document.getElementById('wave1');
+const wave2El     = document.getElementById('wave2');
+const bubblesEl   = document.getElementById('bubbles');
+const controlsEl  = document.getElementById('controls');
+const recipeItemsEl = document.getElementById('recipeItems');
+const matchCountEl  = document.getElementById('matchCount');
+const progressBarEl = document.getElementById('progressBar');
+const recipeTipEl   = document.getElementById('recipeTip');
+const recipeNameEl  = document.getElementById('recipeName');
+const statePill   = document.getElementById('statePill');
+const stateTitleEl = document.getElementById('stateTitle');
+const stateSubEl   = document.getElementById('stateSub');
+const toastEl     = document.getElementById('toast');
+const btnCombo    = document.getElementById('btnCombo');
+const btnBreak    = document.getElementById('btnBreak');
+const btnClear    = document.getElementById('btnClear');
+const btnDemo     = document.getElementById('btnDemo');
+const btnReset    = document.getElementById('btnReset');
+const btnCopy     = document.getElementById('btnCopy');
+
+/* ==========================================================================
+   4) 运行状态
+   ========================================================================== */
+const state = {
+  slots: [null, null, null], // 三格里的珊瑚 id
+  pick: null,                // 点击选中的托盘珊瑚
+  comboOn: false,            // 组合是否成立
+  target: 0,                 // 过渡目标：1 成立 / 0 断开
+  t: 0,                      // 过渡进度 0 ~ 1（未做缓动）
+  time: 0,                   // 动画累计时间（秒）
+  lastCombo: null,           // 最近一次成立的组合（断开淡出时保留文案）
+  demoOn: false,
+  demoStage: 'form',
+  demoNext: 0
+};
+
+const slotEls = [];   // 三个 .slot
+const linkData = [];  // 三条连线的 SVG 元素与长度缓存
+let toastTimer = 0;
+
+/* ==========================================================================
+   5) 构建场景
+   ========================================================================== */
+
+// 5.1 三格：每格包含“珊瑚、光圈、元素环、空位标记”
+function buildSlots() {
+  slotsEl.innerHTML = SLOT_LAYOUT.map((pos, i) => `
+    <div class="slot" data-index="${i}" data-empty="true" role="button" tabindex="0" aria-label="礁石格 ${i + 1}">
+      <span class="slot-no">0${i + 1}</span>
+      <span class="foot-halo"></span>
+      <span class="ring-layer">
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="ring r3"></span>
+      </span>
+      <span class="coral-art"></span>
+      <span class="empty-mark">空格</span>
+    </div>
+  `).join('');
+
+  slotsEl.querySelectorAll('.slot').forEach((el, i) => {
+    el.style.left = SLOT_LAYOUT[i].x + '%';
+    el.style.top  = SLOT_LAYOUT[i].y + '%';
+    slotEls.push(el);
+  });
+}
+
+// 5.2 托盘卡片
+function buildCards() {
+  cardsEl.innerHTML = Object.entries(CORALS).map(([id, coral]) => {
+    const required = COMBO.require.includes(id);
+    return `
+      <button type="button" class="coral-card" draggable="true" data-coral="${id}">
+        <span class="card-art"><svg viewBox="0 0 100 120" aria-hidden="true"><use href="#${coral.sym}"/></svg></span>
+        <span class="card-name">${coral.name}</span>
+        <span class="card-tag" style="--tag-color:${coral.color}">${required ? '组合必需' : coral.tag}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+// 5.3 配方卡里的三个必需珊瑚
+function buildRecipe() {
+  recipeNameEl.textContent = COMBO.name;
+  recipeItemsEl.innerHTML = COMBO.require.map(id => {
+    const coral = CORALS[id];
+    return `
+      <span class="recipe-item" data-coral="${id}">
+        <span class="ri-art"><svg viewBox="0 0 100 120" aria-hidden="true"><use href="#${coral.sym}"/></svg></span>
+        <span class="ri-name">${coral.name}</span>
+      </span>
+    `;
+  }).join('');
+}
+
+// 5.4 连线层：每条线 = 辉光 + 主线 + 流动高光 + 若干流光粒子
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function buildLinks() {
+  linkLayer.innerHTML = '';
+  linkData.length = 0;
+
+  LINK_PAIRS.forEach(() => {
+    const group = document.createElementNS(SVG_NS, 'g');
+
+    const glow = document.createElementNS(SVG_NS, 'path');
+    glow.setAttribute('class', 'link-glow');
+
+    const base = document.createElementNS(SVG_NS, 'path');
+    base.setAttribute('class', 'link-base');
+
+    const flow = document.createElementNS(SVG_NS, 'path');
+    flow.setAttribute('class', 'link-flow');
+
+    group.append(glow, base, flow);
+
+    const dots = [];
+    for (let i = 0; i < 6; i++) {
+      const dot = document.createElementNS(SVG_NS, 'circle');
+      dot.setAttribute('class', 'link-dot');
+      dot.style.display = 'none';
+      group.appendChild(dot);
+      dots.push(dot);
+    }
+
+    linkLayer.appendChild(group);
+    linkData.push({ group, glow, base, flow, dots, len: 1 });
+  });
+}
+
+// 5.5 海水气泡
+function buildBubbles() {
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 16; i++) {
+    const b = document.createElement('span');
+    const size = 4 + Math.random() * 10;
+    b.className = 'bubble';
+    b.style.left = (3 + Math.random() * 94) + '%';
+    b.style.width = b.style.height = size + 'px';
+    b.style.animationDuration = (9 + Math.random() * 10) + 's';
+    b.style.animationDelay = (-Math.random() * 15) + 's';
+    b.style.opacity = (0.15 + Math.random() * 0.35).toFixed(2);
+    frag.appendChild(b);
+  }
+  bubblesEl.appendChild(frag);
+}
+
+/* ==========================================================================
+   6) 组合判定与 UI 同步
+   ========================================================================== */
+
+// 当前已匹配的必需珊瑚（用于 2/3 进度）
+function matchedRequired() {
+  return COMBO.require.filter(id => state.slots.includes(id));
+}
+
+// 每次三格变化后调用
+function evaluateCombo(stopAutoDemo) {
+  if (stopAutoDemo !== false) stopDemo();
+
+  const matched = matchedRequired();
+  const nextOn = matched.length === COMBO.require.length;
+  const wasOn = state.comboOn;
+
+  state.comboOn = nextOn;
+  state.target = nextOn ? 1 : 0;
+  if (nextOn) state.lastCombo = COMBO;
+
+  // 只在“从未成立 → 成立”的瞬间播放一次性反馈
+  if (nextOn && !wasOn) {
+    setBadgeContent(COMBO);
+    playComboPulse();
+  }
+
+  renderSlots();
+  updateStatus(matched);
+  layoutLinks();
+}
+
+// 判定后刷新三格外观
+function renderSlots() {
+  slotEls.forEach((el, i) => {
+    const id = state.slots[i];
+    const coral = id ? CORALS[id] : null;
+
+    el.dataset.empty = coral ? 'false' : 'true';
+    el.setAttribute('draggable', coral ? 'true' : 'false');
+    el.setAttribute('aria-label', `礁石格 ${i + 1}${coral ? '：' + coral.name : '：空格'}`);
+
+    const art = el.querySelector('.coral-art');
+    art.innerHTML = coral
+      ? `<svg viewBox="0 0 100 120" aria-hidden="true"><use href="#${coral.sym}"/></svg>`
+      : '';
+
+    // 只要这个珊瑚属于某条组合，就点亮脚下光环
+    el.classList.toggle('is-part', !!(coral && COMBOS.some(c => c.require.includes(id))));
+  });
+}
+
+// 刷新页头状态、配方卡进度、提示文案
+function updateStatus(matched) {
+  const total = COMBO.require.length;
+  const missing = COMBO.require.filter(id => !state.slots.includes(id));
+
+  statePill.classList.toggle('on', state.comboOn);
+  stateTitleEl.textContent = state.comboOn ? '组合成立' : '未成立';
+  stateSubEl.textContent = `同礁 ${matched.length} / ${total}`;
+
+  matchCountEl.textContent = matched.length;
+  progressBarEl.style.width = (matched.length / total * 100) + '%';
+
+  recipeItemsEl.querySelectorAll('.recipe-item').forEach(item => {
+    item.classList.toggle('done', state.slots.includes(item.dataset.coral));
+  });
+
+  if (state.comboOn) {
+    recipeTipEl.innerHTML = `同礁 <b>3/3</b> · ${COMBO.reward.fish}（权重 ${COMBO.reward.weight}）已加入本礁鱼池；拆掉任一珊瑚即断开`;
+  } else if (matched.length === 0) {
+    recipeTipEl.textContent = '把 3 种珊瑚放到同一块礁石的任意 3 格';
+  } else {
+    recipeTipEl.innerHTML = `还差：<b>${missing.map(id => CORALS[id].name).join('、')}</b>（必须都在同一块礁石）`;
+  }
+}
+
+function setBadgeContent(combo) {
+  badgeNameEl.textContent = combo.name;
+  badgeRewardEl.textContent = `本礁鱼池 · ${combo.reward.fish} +${combo.reward.weight}`;
+}
+
+// 成立瞬间：礁石涟漪 + 徽章闪亮
+function playComboPulse() {
+  [wave1El, wave2El].forEach(w => w.classList.remove('go'));
+  // 强制回流，保证连续成立时动画可以重新播放
+  void wave1El.offsetWidth;
+  wave1El.classList.add('go');
+  wave2El.classList.add('go');
+
+  badgeEl.classList.remove('flash');
+  void badgeEl.offsetWidth;
+  badgeEl.classList.add('flash');
+}
+
+/* ==========================================================================
+   7) 连线几何：根据三格位置计算曲线，并在窗口/布局变化时重算
+   ========================================================================== */
+function layoutLinks() {
+  const sr = stageEl.getBoundingClientRect();
+  if (!sr.width || !sr.height) return;
+
+  // 让 SVG 坐标 = CSS 像素
+  linkLayer.setAttribute('viewBox', `0 0 ${sr.width} ${sr.height}`);
+
+  // 取每格“元素环中心”的坐标（连线连在珊瑚中上部）
+  const pts = slotEls.map(el => {
+    const r = el.querySelector('.ring-layer').getBoundingClientRect();
+    return {
+      x: r.left - sr.left + r.width / 2,
+      y: r.top - sr.top + r.height / 2
+    };
+  });
+
+  const cx = (pts[0].x + pts[1].x + pts[2].x) / 3;
+  const cy = (pts[0].y + pts[1].y + pts[2].y) / 3;
+
+  LINK_PAIRS.forEach(([ia, ib], i) => {
+    const A = pts[ia];
+    const B = pts[ib];
+    const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+
+    // 控制点向三角形外侧偏移，形成柔和外弧
+    let dx = mid.x - cx;
+    let dy = mid.y - cy;
+    const d = Math.hypot(dx, dy) || 1;
+    const ctrl = {
+      x: mid.x + (dx / d) * CFG.curve,
+      y: mid.y + (dy / d) * CFG.curve
+    };
+
+    const dAttr = `M ${A.x.toFixed(1)} ${A.y.toFixed(1)}
+                   Q ${ctrl.x.toFixed(1)} ${ctrl.y.toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}`;
+
+    const L = linkData[i];
+    L.glow.setAttribute('d', dAttr);
+    L.base.setAttribute('d', dAttr);
+    L.flow.setAttribute('d', dAttr);
+    L.len = L.base.getTotalLength() || 1;
+  });
+}
+
+/* ==========================================================================
+   8) 参数应用：把 CFG 写进 CSS 变量与 SVG 属性
+   ========================================================================== */
+function applyConfig() {
+  stageEl.style.setProperty('--fx-line', CFG.lineColor);
+  stageEl.style.setProperty('--fx-ring', CFG.ringColor);
+  stageEl.style.setProperty('--fx-flow', CFG.flowColor);
+
+  // SVG 连线样式
+  linkData.forEach(L => {
+    L.glow.setAttribute('stroke', CFG.lineColor);
+    L.glow.setAttribute('stroke-width', (CFG.lineWidth * 3.4).toFixed(1));
+    L.base.setAttribute('stroke', CFG.lineColor);
+    L.base.setAttribute('stroke-width', CFG.lineWidth.toFixed(1));
+    L.flow.setAttribute('stroke', CFG.flowColor);
+    L.flow.setAttribute('stroke-width', Math.max(1.2, CFG.lineWidth * 0.78).toFixed(1));
+    L.flow.setAttribute('stroke-dasharray', `${CFG.flowDash} ${Math.max(6, CFG.flowDash * 1.7)}`);
+    L.dots.forEach(dot => {
+      dot.setAttribute('fill', CFG.flowColor);
+      dot.setAttribute('r', (CFG.lineWidth * 0.95 + 1.4).toFixed(1));
+    });
+  });
+  linkLayer.style.filter = CFG.glow > 0
+    ? `drop-shadow(0 0 ${CFG.glow}px ${CFG.lineColor})`
+    : 'none';
+
+  // 元素环尺寸 / 层数
+  // 窄屏时按舞台宽度等比缩小，避免三格上的环互相压住
+  const ringScale = clamp(stageEl.getBoundingClientRect().width / 900, 0.62, 1);
+  slotEls.forEach(el => {
+    el.style.setProperty('--ring-size', (CFG.ringSize * ringScale) + 'px');
+    const rings = el.querySelectorAll('.ring');
+    const scaleFactors = [1, 0.74, 1.2];
+    rings.forEach((ring, j) => {
+      const size = (CFG.ringSize * scaleFactors[j] * ringScale).toFixed(1) + 'px';
+      ring.style.width = size;
+      ring.style.height = size;
+      ring.style.display = j < CFG.ringCount ? '' : 'none';
+    });
+  });
+
+  layoutLinks();
+}
+
+/* ==========================================================================
+   9) 逐帧渲染：过渡进度 → 连线 / 元素环 / 徽章 / 珊瑚光晕
+   ========================================================================== */
+function paint() {
+  const p = state.t;
+  const vis = easeOutCubic(p);                 // 显隐 / 透明度
+  const pop = easeOutBack(p, CFG.overshoot);   // 回弹缩放
+  const show = vis > 0.002;
+
+  stageEl.style.setProperty('--fx-t', vis.toFixed(3));
+
+  linkLayer.style.visibility = show ? 'visible' : 'hidden';
+  badgeEl.style.visibility = show ? 'visible' : 'hidden';
+
+  // ---- 连线 ----
+  if (show) {
+    const draw = easeOutCubic(clamp(p * 1.22, 0, 1)); // 主线“画出”得比淡入稍快
+
+    linkData.forEach(L => {
+      const dashLen = L.len;
+
+      // 主线：用 dashoffset 做“从一头画到另一头”
+      L.base.style.opacity = (0.9 * vis).toFixed(3);
+      L.base.setAttribute('stroke-dasharray', dashLen.toFixed(1));
+      L.base.setAttribute('stroke-dashoffset', (dashLen * (1 - draw)).toFixed(1));
+
+      // 辉光：跟着淡入
+      L.glow.style.opacity = (0.32 * vis).toFixed(3);
+      L.glow.setAttribute('stroke-dasharray', dashLen.toFixed(1));
+      L.glow.setAttribute('stroke-dashoffset', (dashLen * (1 - draw)).toFixed(1));
+
+      // 流动高光：虚线 + 持续位移
+      L.flow.style.opacity = (0.95 * vis).toFixed(3);
+      L.flow.setAttribute('stroke-dashoffset', (-state.time * CFG.flowSpeed).toFixed(1));
+
+      // 流光粒子
+      const count = Math.min(CFG.particles, L.dots.length);
+      L.dots.forEach((dot, j) => {
+        if (j >= count) {
+          dot.style.display = 'none';
+          return;
+        }
+        dot.style.display = '';
+        // 每条线上的粒子均匀错开，按流速前进
+        const phase = ((state.time * CFG.flowSpeed) / L.len + j / count) % 1;
+        const pt = L.base.getPointAtLength(phase * L.len);
+        dot.setAttribute('cx', pt.x.toFixed(1));
+        dot.setAttribute('cy', pt.y.toFixed(1));
+        dot.style.opacity = (vis * (0.25 + 0.75 * Math.sin(Math.PI * phase))).toFixed(3);
+      });
+    });
+  }
+
+  // ---- 元素环 + 珊瑚光晕 ----
+  const ringScale = 0.62 + 0.38 * pop;
+  slotEls.forEach((el, i) => {
+    const rings = el.querySelectorAll('.ring');
+    rings.forEach((ring, j) => {
+      const dir = j % 2 === 0 ? 1 : -1;
+      ring.style.transform =
+        `translate(-50%, -50%) rotate(${(dir * state.time * CFG.ringSpin).toFixed(2)}deg) scale(${ringScale.toFixed(3)})`;
+      ring.style.opacity = show
+        ? Math.min(1, CFG.ringBrightness * vis * (j === 2 ? 0.62 : 1)).toFixed(3)
+        : '0';
+    });
+
+    const art = el.querySelector('.coral-art');
+    if (!state.slots[i]) {
+      art.style.filter = '';
+      return;
+    }
+    const partialGlow = el.classList.contains('is-part') ? 5 : 0;
+    const blur = partialGlow + 20 * vis;
+    art.style.filter = `drop-shadow(0 0 ${blur.toFixed(1)}px ${CFG.ringColor})`;
+  });
+
+  // ---- 礁石徽章 ----
+  const badgeScale = CFG.badgeScale * (0.74 + 0.26 * pop);
+  badgeEl.style.opacity = show ? vis.toFixed(3) : '0';
+  badgeEl.style.transform = `translate(-50%, -50%) scale(${badgeScale.toFixed(3)})`;
+}
+
+/* ==========================================================================
+   10) 交互：拖拽 / 点击 / 键盘 / 演示按钮
+   ========================================================================== */
+function clearPick() {
+  state.pick = null;
+  cardsEl.querySelectorAll('.coral-card').forEach(c => c.classList.remove('selected'));
+}
+
+// 把珊瑚放进某一格；如果该珊瑚已在别的格，则两格互换
+function placeCoral(id, index) {
+  const existing = state.slots.indexOf(id);
+  if (existing !== -1 && existing !== index) {
+    const tmp = state.slots[index];
+    state.slots[index] = id;
+    state.slots[existing] = tmp;
+  } else {
+    state.slots[index] = id;
+  }
+  evaluateCombo();
+}
+
+function activateSlot(index) {
+  stopDemo();
+  if (state.pick) {
+    placeCoral(state.pick, index);
+    clearPick();
+  } else if (state.slots[index]) {
+    state.slots[index] = null;
+    evaluateCombo();
+  }
+}
+
+function bindInteractions() {
+  // 托盘：点击选中
+  cardsEl.addEventListener('click', e => {
+    const card = e.target.closest('.coral-card');
+    if (!card) return;
+    const id = card.dataset.coral;
+    state.pick = state.pick === id ? null : id;
+    cardsEl.querySelectorAll('.coral-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.coral === state.pick);
+    });
+  });
+
+  // 托盘：拖拽开始
+  cardsEl.addEventListener('dragstart', e => {
+    const card = e.target.closest('.coral-card');
+    if (!card) return;
+    e.dataTransfer.effectAllowed = 'copy';
+    e.dataTransfer.setData('text/plain', JSON.stringify({ id: card.dataset.coral, from: null }));
+  });
+
+  // 三格：拖拽开始（把已放置的珊瑚拖到别的格）
+  slotsEl.addEventListener('dragstart', e => {
+    const slot = e.target.closest('.slot');
+    if (!slot) return;
+    const idx = Number(slot.dataset.index);
+    if (!state.slots[idx]) {
+      e.preventDefault();
+      return;
+    }
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', JSON.stringify({ id: state.slots[idx], from: idx }));
+  });
+
+  slotsEl.addEventListener('dragover', e => {
+    const slot = e.target.closest('.slot');
+    if (!slot) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    slot.classList.add('drag-over');
+  });
+
+  slotsEl.addEventListener('dragleave', e => {
+    const slot = e.target.closest('.slot');
+    if (!slot) return;
+    if (slot.contains(e.relatedTarget)) return;
+    slot.classList.remove('drag-over');
+  });
+
+  slotsEl.addEventListener('drop', e => {
+    const slot = e.target.closest('.slot');
+    if (!slot) return;
+    e.preventDefault();
+    slot.classList.remove('drag-over');
+
+    let payload = null;
+    try { payload = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (_) {}
+    if (!payload || !CORALS[payload.id]) return;
+
+    stopDemo();
+    const target = Number(slot.dataset.index);
+
+    if (payload.from === null || payload.from === undefined) {
+      // 从托盘拖入
+      placeCoral(payload.id, target);
+    } else {
+      // 从另一格拖入：交换两格
+      const from = Number(payload.from);
+      if (from !== target) {
+        const tmp = state.slots[target];
+        state.slots[target] = state.slots[from];
+        state.slots[from] = tmp;
+        evaluateCombo();
+      }
+    }
+    clearPick();
+  });
+
+  // 点击 / 键盘
+  slotsEl.addEventListener('click', e => {
+    const slot = e.target.closest('.slot');
+    if (slot) activateSlot(Number(slot.dataset.index));
+  });
+  slotsEl.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const slot = e.target.closest('.slot');
+    if (!slot) return;
+    e.preventDefault();
+    activateSlot(Number(slot.dataset.index));
+  });
+
+  // 操作按钮
+  btnCombo.addEventListener('click', () => {
+    stopDemo();
+    state.slots = [...COMBO.require];
+    clearPick();
+    evaluateCombo();
+  });
+
+  btnBreak.addEventListener('click', () => {
+    stopDemo();
+    const filled = state.slots
+      .map((id, i) => (id ? i : -1))
+      .filter(i => i >= 0);
+    if (filled.length) {
+      state.slots[filled[filled.length - 1]] = null;
+      evaluateCombo();
+    }
+  });
+
+  btnClear.addEventListener('click', () => {
+    stopDemo();
+    state.slots = [null, null, null];
+    clearPick();
+    evaluateCombo();
+  });
+
+  btnDemo.addEventListener('click', toggleDemo);
+}
+
+/* ==========================================================================
+   11) 自动演示：成立 3.4s → 拆一个 1.6s → 循环
+   ========================================================================== */
+function toggleDemo() {
+  state.demoOn = !state.demoOn;
+  if (state.demoOn) {
+    state.demoStage = state.comboOn ? 'break' : 'form';
+    state.demoNext = state.time + 0.35;
+    btnDemo.classList.add('on');
+    btnDemo.textContent = '停止演示';
+  } else {
+    stopDemo();
+  }
+}
+
+function stopDemo() {
+  if (!state.demoOn) return;
+  state.demoOn = false;
+  btnDemo.classList.remove('on');
+  btnDemo.textContent = '自动演示';
+}
+
+function updateDemo() {
+  if (state.time < state.demoNext) return;
+
+  if (state.demoStage === 'form') {
+    state.slots = [...COMBO.require];
+    evaluateCombo(false);
+    state.demoStage = 'break';
+    state.demoNext = state.time + 3.4;
+  } else {
+    const filled = state.slots.map((id, i) => (id ? i : -1)).filter(i => i >= 0);
+    if (filled.length) state.slots[filled[filled.length - 1]] = null;
+    evaluateCombo(false);
+    state.demoStage = 'form';
+    state.demoNext = state.time + 1.6;
+  }
+}
+
+/* ==========================================================================
+   12) 参数面板
+   ========================================================================== */
+const CONTROL_GROUPS = [
+  {
+    title: '连线',
+    items: [
+      { key: 'lineColor',   label: '线条颜色',   type: 'color' },
+      { key: 'lineWidth',   label: '线宽',       min: 1,   max: 8,   step: 0.5, unit: 'px' },
+      { key: 'flowColor',   label: '流动高光色', type: 'color' },
+      { key: 'flowSpeed',   label: '流动速度',   min: 0,   max: 320, step: 10,  unit: 'px/s' },
+      { key: 'flowDash',    label: '高光虚线长', min: 4,   max: 36,  step: 1,   unit: 'px' },
+      { key: 'glow',        label: '辉光强度',   min: 0,   max: 40,  step: 1,   unit: 'px' },
+      { key: 'curve',       label: '连线弧度',   min: 0,   max: 60,  step: 1,   unit: 'px' },
+      { key: 'particles',   label: '流光粒子',   min: 0,   max: 6,   step: 1,   unit: '颗' }
+    ]
+  },
+  {
+    title: '元素环',
+    items: [
+      { key: 'ringColor',      label: '环颜色', type: 'color' },
+      { key: 'ringSize',       label: '环大小', min: 64,  max: 220, step: 2,   unit: 'px' },
+      { key: 'ringBrightness', label: '环亮度', min: 0,   max: 1.4, step: 0.05 },
+      { key: 'ringCount',      label: '环层数', min: 1,   max: 3,   step: 1,   unit: '层' },
+      { key: 'ringSpin',       label: '旋转速度', min: -40, max: 40, step: 2,   unit: '°/s' }
+    ]
+  },
+  {
+    title: '礁石徽章',
+    items: [
+      { key: 'badgeScale', label: '徽章大小', min: 0.6, max: 1.5, step: 0.05, unit: '×' }
+    ]
+  },
+  {
+    title: '过渡',
+    items: [
+      { key: 'formMs',    label: '成立时长', min: 120, max: 2000, step: 20, unit: 'ms' },
+      { key: 'breakMs',   label: '断开时长', min: 120, max: 2000, step: 20, unit: 'ms' },
+      { key: 'overshoot', label: '回弹强度', min: 0,   max: 2.4,  step: 0.1 }
+    ]
+  }
+];
+
+function findControlItem(key) {
+  for (const group of CONTROL_GROUPS) {
+    const item = group.items.find(it => it.key === key);
+    if (item) return item;
+  }
+  return null;
+}
+
+function fmtValue(value, item) {
+  if (!item || item.type === 'color') return String(value);
+  const decimals = item.step < 1
+    ? (String(item.step).split('.')[1] || '').length
+    : 0;
+  return Number(value).toFixed(decimals) + (item.unit || '');
+}
+
+function buildControls() {
+  controlsEl.innerHTML = CONTROL_GROUPS.map(group => `
+    <section class="ctl-group">
+      <h3>${group.title}</h3>
+      ${group.items.map(item => {
+        const value = CFG[item.key];
+        if (item.type === 'color') {
+          return `
+            <label class="ctl">
+              <span class="ctl-head"><span>${item.label}</span><output data-out="${item.key}">${value}</output></span>
+              <input type="color" data-key="${item.key}" value="${value}">
+            </label>
+          `;
+        }
+        return `
+          <label class="ctl">
+            <span class="ctl-head"><span>${item.label}</span><output data-out="${item.key}">${fmtValue(value, item)}</output></span>
+            <input type="range" data-key="${item.key}" min="${item.min}" max="${item.max}"
+                   step="${item.step}" value="${value}">
+          </label>
+        `;
+      }).join('')}
+    </section>
+  `).join('');
+
+  controlsEl.querySelectorAll('input').forEach(input => {
+    input.addEventListener('input', () => {
+      const key = input.dataset.key;
+      const item = findControlItem(key);
+      CFG[key] = input.type === 'color' ? input.value : Number(input.value);
+
+      const out = controlsEl.querySelector(`[data-out="${key}"]`);
+      if (out) out.textContent = fmtValue(CFG[key], item);
+
+      applyConfig();
+    });
+  });
+}
+
+function resetConfig() {
+  Object.assign(CFG, DEFAULT_CONFIG);
+  controlsEl.querySelectorAll('input').forEach(input => {
+    const key = input.dataset.key;
+    input.value = CFG[key];
+    const out = controlsEl.querySelector(`[data-out="${key}"]`);
+    if (out) out.textContent = fmtValue(CFG[key], findControlItem(key));
+  });
+  applyConfig();
+  toast('参数已恢复默认');
+}
+
+async function copyConfig() {
+  const text =
+    '// 海洞 · 珊瑚组合连线原型参数（复制后替换脚本顶部 DEFAULT_CONFIG）\n' +
+    JSON.stringify(CFG, null, 2);
+
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('当前配置已复制');
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('当前配置已复制'); }
+    catch (e) { toast('复制失败，请手动展开代码查看'); }
+    ta.remove();
+  }
+}
+
+function toast(message) {
+  toastEl.textContent = message;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
+}
+
+/* ==========================================================================
+   13) 主循环
+   ========================================================================== */
+let lastTs = performance.now();
+
+function tick(now) {
+  const dt = Math.min(64, now - lastTs); // 切后台回来时避免一次跳太远
+  lastTs = now;
+  state.time += dt / 1000;
+
+  // 过渡进度：成立用 formMs，断开用 breakMs；中途反向会从当前进度继续
+  const duration = state.target ? CFG.formMs : CFG.breakMs;
+  const step = dt / Math.max(50, duration);
+  state.t = clamp(state.t + (state.target ? step : -step), 0, 1);
+
+  if (state.demoOn) updateDemo();
+
+  paint();
+  requestAnimationFrame(tick);
+}
+
+/* ==========================================================================
+   14) 初始化
+   ========================================================================== */
+function init() {
+  buildSlots();
+  buildCards();
+  buildRecipe();
+  buildLinks();
+  buildBubbles();
+  buildControls();
+  bindInteractions();
+
+  btnReset.addEventListener('click', resetConfig);
+  btnCopy.addEventListener('click', copyConfig);
+
+  // 页面打开时直接放入组合，方便看到“成立过渡”
+  state.slots = [...COMBO.require];
+  clearPick();
+  evaluateCombo();
+  applyConfig();
+  updateStatus(matchedRequired());
+
+  // 布局就绪后再量一次三格坐标
+  requestAnimationFrame(layoutLinks);
+
+  // 舞台尺寸变化时重算连线（同时让元素环跟着窄屏缩放）
+  window.addEventListener('resize', applyConfig);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => applyConfig());
+    ro.observe(stageEl);
+  }
+
+  lastTs = performance.now();
+  requestAnimationFrame(tick);
+}
+
+init();
+</script>
+</body>
+</html>

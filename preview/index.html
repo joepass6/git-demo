@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海洞 · 鱼群稀有度特效方案对比</title>
+<style>
+  :root{
+    --bg:#030f15;
+    --panel:rgba(8,29,38,.78);
+    --line:rgba(110,190,215,.18);
+    --text:#dff3f7;
+    --muted:#7fa7b3;
+    --t0:#8ea6b2;
+    --t1:#5cc7ff;
+    --t2:#a98cff;
+    --t3:#ffc866;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    color:var(--text);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(20,90,105,.35), transparent 65%),
+      radial-gradient(900px 500px at 90% 110%, rgba(20,60,110,.28), transparent 60%),
+      radial-gradient(700px 400px at 0% 100%, rgba(15,80,80,.22), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:38px 26px 70px}
+  header .eyebrow{
+    font-size:11px;letter-spacing:.32em;color:#5f93a3;text-transform:uppercase;
+    margin-bottom:12px;
+  }
+  header h1{
+    margin:0;font-size:clamp(24px,3vw,36px);font-weight:700;letter-spacing:.02em;
+    background:linear-gradient(100deg,#eafcff 10%,#8fe6e1 55%,#ffd98a 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  header .sub{margin:14px 0 0;max-width:860px;color:var(--muted);font-size:14px;line-height:1.8}
+  header .sub b{color:#bfe9ee;font-weight:600}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .legend .chip{
+    display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(9,33,42,.6);font-size:12px;color:#b9d6dd;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;box-shadow:0 0 10px currentColor;background:currentColor}
+  .c0{color:var(--t0)} .c1{color:var(--t1)} .c2{color:var(--t2)} .c3{color:var(--t3)}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 0}
+  .tab{
+    flex:1 1 240px;text-align:left;cursor:pointer;border-radius:14px;padding:14px 18px;
+    background:rgba(8,29,38,.55);border:1px solid var(--line);color:var(--muted);
+    transition:border-color .25s,background .25s,transform .25s,color .25s;
+    font-family:inherit;
+  }
+  .tab:hover{border-color:rgba(120,210,235,.42);transform:translateY(-1px)}
+  .tab .t-name{display:block;font-size:15px;font-weight:700;color:#cfe9ee;letter-spacing:.02em}
+  .tab .t-desc{display:block;margin-top:6px;font-size:12px;line-height:1.55;color:#7f9fab}
+  .tab.active{
+    background:linear-gradient(160deg,rgba(22,70,84,.85),rgba(11,38,50,.9));
+    border-color:rgba(122,226,224,.55);color:#d9f6f4;
+    box-shadow:0 0 0 1px rgba(122,226,224,.12),0 14px 40px -22px rgba(70,220,215,.55);
+  }
+  .tab.active .t-name{color:#eafffb}
+  .tab.active .t-desc{color:#9fc6cc}
+
+  .scheme{display:none;margin-top:26px}
+  .scheme.active{display:block}
+  @keyframes fadein{from{transform:translateY(8px)}to{transform:none}}
+  .scheme-head{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;
+    padding:16px 20px;border-radius:14px;border:1px solid var(--line);
+    background:linear-gradient(120deg,rgba(10,37,48,.72),rgba(8,26,34,.5));
+  }
+  .scheme-head h2{margin:0;font-size:17px;letter-spacing:.02em;color:#ddf6f6}
+  .scheme-head p{margin:0;flex:1 1 460px;font-size:13px;line-height:1.7;color:#89aab4}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+  .grid-wide{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:1080px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:900px){.grid-wide{grid-template-columns:1fr}}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    position:relative;border-radius:16px;overflow:hidden;
+    border:1px solid var(--line);
+    background:linear-gradient(170deg,rgba(10,34,44,.78),rgba(5,20,27,.9));
+    box-shadow:0 18px 40px -28px rgba(0,0,0,.9);
+    transition:transform .25s,border-color .25s;
+  }
+  .card:hover{transform:translateY(-3px);border-color:rgba(120,210,235,.4)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 0}
+  .tier-badge{
+    font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:999px;
+    border:1px solid currentColor;background:rgba(255,255,255,.03);
+  }
+  .card[data-tier="0"] .tier-badge{color:var(--t0)}
+  .card[data-tier="1"] .tier-badge{color:var(--t1)}
+  .card[data-tier="2"] .tier-badge{color:var(--t2)}
+  .card[data-tier="3"] .tier-badge{color:var(--t3)}
+  .card-head .life{font-size:11px;color:#6f939f;font-variant-numeric:tabular-nums}
+  .stage{position:relative;margin:8px 10px 0;border-radius:12px;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 50% 42%, #0c3039 0%, #061c25 58%, #03131a 100%);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.55), inset 0 0 0 1px rgba(110,190,215,.08);
+  }
+  .stage::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 120%, rgba(20,90,100,.22), transparent 60%);
+  }
+  .stage canvas{display:block;width:100%;aspect-ratio:4/3}
+  .card-foot{padding:10px 14px 14px}
+  .fish-name{font-size:13px;font-weight:700;color:#dcf1f4;letter-spacing:.02em}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tags span{
+    font-size:10.5px;line-height:1;padding:5px 8px;border-radius:6px;
+    color:#a9c9d1;background:rgba(120,200,220,.08);border:1px solid rgba(120,200,220,.14);
+  }
+  .card[data-tier="3"] .tags span{color:#ffe2a8;background:rgba(255,200,100,.09);border-color:rgba(255,200,100,.22)}
+  .card[data-tier="2"] .tags span{color:#d3c4ff;background:rgba(169,140,255,.09);border-color:rgba(169,140,255,.2)}
+
+  .table-wrap{margin-top:20px;overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:rgba(6,24,31,.6)}
+  table{width:100%;border-collapse:collapse;min-width:880px}
+  thead th{
+    font-size:11px;letter-spacing:.04em;color:#7fa4af;font-weight:600;text-align:left;
+    padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(10,36,46,.55);
+    white-space:nowrap;
+  }
+  tbody td{padding:11px 14px;border-bottom:1px solid rgba(110,190,215,.08);font-size:12.5px;color:#b9d4da;white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  tbody td:first-child{font-weight:700}
+  tbody tr[data-tier="0"] td:first-child{color:var(--t0)}
+  tbody tr[data-tier="1"] td:first-child{color:var(--t1)}
+  tbody tr[data-tier="2"] td:first-child{color:var(--t2)}
+  tbody tr[data-tier="3"] td:first-child{color:var(--t3)}
+  tbody td.muted{color:#546f79}
+
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:30px}
+  .btn{
+    cursor:pointer;font-family:inherit;font-size:12.5px;color:#cfeeef;
+    background:rgba(12,46,58,.8);border:1px solid rgba(120,210,235,.32);
+    border-radius:10px;padding:9px 16px;letter-spacing:.03em;
+    transition:background .2s,border-color .2s;
+  }
+  .btn:hover{background:rgba(18,66,80,.9);border-color:rgba(120,210,235,.55)}
+  .hint{font-size:12px;color:#5f8591}
+
+  footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(110,190,215,.12);
+    color:#5f8591;font-size:12px;line-height:1.8;max-width:980px}
+  footer b{color:#9dc4cc;font-weight:600}
+
+  .note{
+    margin-top:16px;padding:12px 16px;border-radius:10px;font-size:12px;line-height:1.7;
+    color:#8fb6bf;background:rgba(255,200,100,.05);border:1px solid rgba(255,200,100,.16);
+  }
+  .note b{color:#ffd98a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Haidong · Fish Rarity FX Preview</div>
+    <h1>鱼群稀有度特效 · 四套方案对比</h1>
+    <p class="sub">
+      使用工程内<b>实际鱼精灵帧</b>（<span class="c0">小丑鱼 600s</span> / <span class="c1">蓝丝绒雀鲷 900s</span> /
+      <span class="c2">黑炮弹鱼 1800s</span> / <span class="c3">白尾倒吊 3000s</span>）模拟四档表现。
+      档位按 <b>game_config.json 的 destroyTime 寿命</b>划分。所有光效均为加法柔光，无硬边描边、不过曝。
+    </p>
+    <div class="legend">
+      <span class="chip"><i class="dot c0"></i>T0 普通 · 几乎无</span>
+      <span class="chip"><i class="dot c1"></i>T1 少见 · 轻光点</span>
+      <span class="chip"><i class="dot c2"></i>T2 稀有 · 拖尾 + 环绕光带</span>
+      <span class="chip"><i class="dot c3"></i>T3 传说 · 金环 + 体积光 + 涟漪</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+  <main id="schemes"></main>
+
+  <div class="toolbar">
+    <button class="btn" id="pauseBtn">暂停动画</button>
+    <span class="hint">切换方案可横向对比；每张卡片为独立 Canvas 实时渲染，代表该档的“视觉语言”。</span>
+  </div>
+
+  <div class="note">
+    <b>说明：</b>这是效果方向预览，不是最终引擎参数。选定方案后，我再把对应开关、参数和特效类型落到
+    <b>FishEffectSettings</b> 与 <b>FishEffects</b>，并按鱼体尺寸自动缩放，保持柔和、无硬边、不过曝。
+  </div>
+
+  <footer>
+    预览素材直接取自工程 <b>Assets/素材/鱼</b>，未改动 Unity 工程与编辑器。<br>
+    若方向合适，也可以直接告诉我“方案 A 的稀有档再强一点 / 传说档的金环收窄一点”这类微调，我再进入实现。
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const W = 320, H = 240;
+
+  const FISH = [
+    { tier:0, name:"小丑鱼",     life:"600s",  fw:104, frames:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAMCAYAAABiDJ37AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAB5SURBVDhPrdGLCYAwDEXR7OAObuJALuCqjlJJIeV5i7UGHwT6Mactmk3k2JbixfVUHDr3tdYvqIIpNJ43KvZ00Y/1NhGOid7mREaYznmJhmZBD3srGotm1m1GKTYNciMadUz005PfwAbwp8SCnkaMYAeMovhTsUdzAV8cekFVSCiPAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAKCAYAAAC5Sw6hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABtSURBVChTnZCBCcAgDASzQ3foJh2oC3TVjtKicPK+QmMfHjTxL2rEh65je4q9vqQCuM+9egnGdDWgFGwWRL5WWAf2qR5UsdehDfYXpOcrjGJEDE0MJAXyhob0RjqkQWZPcwhrQECGz6aQdRcUvVgmNA5huA1OAAAAAElFTkSuQmCC"] },
+    { tier:1, name:"蓝丝绒雀鲷", life:"900s",  fw:118, frames:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAPCAYAAAAVk7TYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAC4SURBVDhPtZKxDYMwFEShSUGTdBkhe6RgiEzFHpmCWTIDdSIXZ50fH8kYctIVxvY93Tdd16Db8PzSPHNIHjy+55UPAyPA/fra9C4gR5MCHFIDqwJyPNNnySEOqQEyO93JC4EYdgbQn6EAXfpHcUkwhnMd2Z+igOkj7c3kGhCdYV7XwyJQqwsYf450oBWW7mta7rCZ3AITKIfyB+HGFojNIxMkrUAS60eOgFGrU6QJeNO/gCS25X6kH1tsv9p1Q6iyAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAANCAYAAABcrsXuAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAC0SURBVDhPnZHBDcJADASTD498wo8S6CMPikhV6YMqqIUaeIMssdZ6Y6MYS6tc7s47tm8YmnGelrdK7xwONYJu98dOLRCbXebVTbC2b6UMZDlhg6vcni9P7kAYxJ0HAJtlIF1n4kk4hAGn8eqXAVFT/f+lAAGZxZ1AHYApjAsjg1EG6AiFp28C/QOxPDbfQbgTUwZBAboPWb6bfSMAENnbAMCVVefqV4a2C/G5dtYCHI2qgCo+dx2G3KCQFWAAAAAASUVORK5CYII="] },
+    { tier:2, name:"黑炮弹鱼",   life:"1800s", fw:134, frames:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB0AAAATCAYAAABsmQZ/AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAADkSURBVEhLtdNBCsIwEAXQnkMQRPAGHsOL2Nu4d+3Km3iD3kRcREb4Yfo7M0lqOvBBmjYvE8ZhaKjrOCaE1zap3f2W9o9nRjc7gECIgDpdYQ2dptciEc57VZXVkYThCOc9w/LAFrwJrgEj3IJDnMHj4Zzen8svjHE83IIxJwsUmBVvihnWAYrvMqofMqRB/EYHjHvR4AwuoTryXguqwYzWXC86BdiKAjNRCYP6I37XCg8Wd7m43rXhAcIQhYP0D8yYPLP+o7MueYE39cIQYoHFwolKB5B1vspVIJeHm9fUu3T3PcAvns16X0dDhTIAAAAASUVORK5CYII=","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAASCAYAAACq26WdAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAADfSURBVEhLrdPBCQIxEIXhrUMQRLADy7ARtxvvnj3ZiR3YiXhYycILk3/HSQIZeBezO18yG6epoXb323Kd5xyuD6mEKPvHswCHwBY4vV85CVOGgDoB44FE2SusfxDBCGVPt2oQMQ9tAgkdD+fl872sIeihHmhRff8NJsRLK2pB9c6YBQko9vpHoE3CBBVgDbOnU5OW2A2uWMsY9YzGw6ZRipNxPIT4EsPxaYR2U/oMm0vSEyLpN95EYfmC9IIEFO9/VpyKC2zsJT3HkXlQtbSTCOY7Q8pD3ZGMLHtarvXUD6YOC5jS0uhwAAAAAElFTkSuQmCC"] },
+    { tier:3, name:"白尾倒吊",   life:"3000s", fw:138, frames:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAASCAYAAABFGc6jAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACwSURBVEhLxZQxDsMgDEVzpgy9SoeO2XuyXChjr9A1QyoPL7J+INgw9EtPUQD7CYSYpmTWeT4iaF0ovsHr/WmSFkWbl9aEZAi259JFSDYi8PxfYlvVgl6qIs6Uhfv3cSnOgOhwOUUssnn79sq4SLcSBEgIc61/Hbdcjs6LtDBLcUeIdGe9cHTWtyrTohGqN88y+iIotzILQn2/tFGLpojUhCVUYmNhEckIIS3xQRhBa3/xfG7qsY8jNAAAAABJRU5ErkJggg==","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAARCAYAAAAougcOAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACnSURBVDhPtZQxDsIwEATzphR8hYKSnpfxIUq+QEsRtMVE1sbk7hxYaYqc7jx2rGSaCrnP85LB58K0w5fbM6QkyS7c6wlFLP44X4dIiY4I4KsAuw9UQbA0WQXCB0aQZCNAQpM28X6dNsMZuM9dgUBAqEfPXidd0egp4O93wutad+/5hQR2RUc/xJREUYP/JnyRiFCicCKX9XCBaikJqcigJGiDLIPPKh84eyG0NO1bEQAAAABJRU5ErkJggg=="] }
+  ];
+
+  const TIER_BADGE = ["T0 · 普通","T1 · 少见","T2 · 稀有","T3 · 传说"];
+
+  const SCHEMES = {
+    A: {
+      tab:"方案 A · 克制递进",
+      tabDesc:"每档只加一种标志元素，靠“有没有”拉开档差",
+      desc:"延续现有柔和基调：普通几乎没有额外表现，少见只加稀疏光点，稀有出现明显拖尾和环绕光带，传说才叠加金色柔环、体积光与涟漪。档差清晰但不喧闹。",
+      tiers:[
+        { glow:0.30, spread:0.95, glowA:0.045, glowColor:"255,214,160",
+          spark:null, trail:null, orbit:null, ripple:null, rim:null, halo:null,
+          tags:["仅极淡柔光","无额外粒子"],
+          table:["0.30× · 0.95","—","—","—","—","—","—"] },
+        { glow:0.80, spread:1.00, glowA:0.20, glowColor:"120,200,255",
+          spark:{rate:4,size:4.0,alpha:0.60,color:"200,235,255"},
+          trail:null, orbit:null, ripple:null, rim:null, halo:null,
+          tags:["轻光点","稀疏"],
+          table:["0.80× · 1.00","4/s · α0.60","—","—","—","—","—"] },
+        { glow:1.20, spread:1.20, glowA:0.30, glowColor:"100,230,235",
+          spark:{rate:7,size:3.6,alpha:0.60,color:"160,245,250"},
+          trail:{len:0.75,alpha:0.34,width:0.70,color:"110,235,245"},
+          orbit:{n:8,r:0.95,speed:1.10,size:3.6,alpha:0.70,bandA:0.20,color:"140,230,255"},
+          ripple:null, rim:null, halo:null,
+          tags:["明显拖尾","环绕光带"],
+          table:["1.20× · 1.20","7/s · α0.60","0.75s · 宽0.70","8点 · 63°/s","—","—","—"] },
+        { glow:1.50, spread:1.45, glowA:0.36, glowColor:"255,205,115",
+          spark:{rate:8,size:3.8,alpha:0.60,color:"255,222,155"},
+          trail:{len:0.85,alpha:0.38,width:0.75,color:"255,205,125"},
+          orbit:{n:10,r:1.00,speed:1.20,size:3.8,alpha:0.70,bandA:0.16,color:"255,220,145"},
+          ripple:{interval:2.2,life:1.6,startR:0.42,endR:1.18,alpha:0.34,color:"255,222,165"},
+          rim:{alpha:0.60,color:"255,205,110",double:false},
+          halo:{r:2.6,alpha:0.18,color:"255,190,90"},
+          tags:["金色柔环","体积光晕","水波涟漪"],
+          table:["1.50× · 1.45","8/s · α0.60","0.85s · 宽0.75","10点 · 69°/s","金环 α0.60","2.6× · α0.18","2.2s"] }
+      ]
+    },
+    B: {
+      tab:"方案 B · 强对比",
+      tabDesc:"把档差拉到最大，远处一眼能分辨",
+      desc:"少见档就给明显的大光点，稀有档拖尾更长更宽、环绕光带更密更快，传说档叠加双层金环与大面积暖色体积光。差异最醒目，但仍保持柔边加法混合。",
+      tiers:[
+        { glow:0.22, spread:1.00, glowA:0.04, glowColor:"170,180,190",
+          spark:null, trail:null, orbit:null, ripple:null, rim:null, halo:null,
+          tags:["几乎不可见"],
+          table:["0.22× · 1.00","—","—","—","—","—","—"] },
+        { glow:0.70, spread:1.00, glowA:0.18, glowColor:"140,205,255",
+          spark:{rate:2.5,size:5.0,alpha:0.60,color:"200,230,255"},
+          trail:null, orbit:null, ripple:null, rim:null, halo:null,
+          tags:["明显大光点"],
+          table:["0.70× · 1.00","2.5/s · 大光点","—","—","—","—","—"] },
+        { glow:1.35, spread:1.28, glowA:0.32, glowColor:"150,160,255",
+          spark:{rate:9,size:4.2,alpha:0.65,color:"195,215,255"},
+          trail:{len:0.95,alpha:0.40,width:0.90,color:"150,215,255"},
+          orbit:{n:10,r:1.00,speed:1.45,size:3.9,alpha:0.75,bandA:0.22,color:"175,175,255"},
+          ripple:null, rim:null, halo:null,
+          tags:["长拖尾","密集环绕光带"],
+          table:["1.35× · 1.28","9/s · α0.65","0.95s · 宽0.90","10点 · 83°/s","—","—","—"] },
+        { glow:1.60, spread:1.50, glowA:0.40, glowColor:"255,200,110",
+          spark:{rate:11,size:4.4,alpha:0.70,color:"255,225,160"},
+          trail:{len:1.00,alpha:0.45,width:1.00,color:"255,205,130"},
+          orbit:{n:12,r:1.10,speed:1.70,size:4.2,alpha:0.80,bandA:0.20,color:"255,220,150"},
+          ripple:{interval:1.8,life:1.5,startR:0.45,endR:1.30,alpha:0.40,color:"255,220,160"},
+          rim:{alpha:0.80,color:"255,205,110",double:true},
+          halo:{r:3.4,alpha:0.26,color:"255,190,90"},
+          tags:["双层金环","大体积暖光","密集涟漪"],
+          table:["1.60× · 1.50","11/s · α0.70","1.00s · 宽1.00","12点 · 97°/s","双层 α0.80","3.4× · α0.26","1.8s"] }
+      ]
+    },
+    C: {
+      tab:"方案 C · 颜色语言",
+      tabDesc:"用颜色区分稀有度：冷灰→冰蓝→青紫→暖金",
+      desc:"每档有独立色相：普通冷灰几乎没有、少见冰蓝光点、稀有青色拖尾配紫色环绕、传说统一暖金（金环 + 体积光 + 金色涟漪）。不靠堆强度，靠颜色一眼识别稀有度。",
+      tiers:[
+        { glow:0.30, spread:1.00, glowA:0.05, glowColor:"150,175,195",
+          spark:null, trail:null, orbit:null, ripple:null, rim:null, halo:null,
+          tags:["冷灰","极淡"],
+          table:["0.30× · 冷灰","—","—","—","—","—","—"] },
+        { glow:0.78, spread:1.00, glowA:0.20, glowColor:"90,190,255",
+          spark:{rate:4,size:4.2,alpha:0.60,color:"185,228,255"},
+          trail:null, orbit:null, ripple:null, rim:null, halo:null,
+          tags:["冰蓝光点"],
+          table:["0.78× · 冰蓝","4/s · 冰蓝","—","—","—","—","—"] },
+        { glow:1.25, spread:1.22, glowA:0.30, glowColor:"80,235,235",
+          spark:{rate:7,size:3.8,alpha:0.60,color:"165,248,242"},
+          trail:{len:0.80,alpha:0.36,width:0.70,color:"80,230,255"},
+          orbit:{n:9,r:0.98,speed:1.25,size:3.7,alpha:0.70,bandA:0.20,color:"175,145,255"},
+          ripple:null, rim:null, halo:null,
+          tags:["青色拖尾","紫色环绕"],
+          table:["1.25× · 青色","7/s · 青白","0.80s · 青色","9点 · 紫色","—","—","—"] },
+        { glow:1.50, spread:1.45, glowA:0.36, glowColor:"255,200,105",
+          spark:{rate:8,size:4.0,alpha:0.60,color:"255,222,155"},
+          trail:{len:0.85,alpha:0.40,width:0.75,color:"255,205,120"},
+          orbit:{n:10,r:1.00,speed:1.30,size:3.8,alpha:0.70,bandA:0.16,color:"255,220,150"},
+          ripple:{interval:2.2,life:1.6,startR:0.42,endR:1.20,alpha:0.34,color:"255,220,160"},
+          rim:{alpha:0.65,color:"255,210,120",double:false},
+          halo:{r:3.0,alpha:0.22,color:"255,195,95"},
+          tags:["暖金柔环","暖金体积光","金色涟漪"],
+          table:["1.50× · 暖金","8/s · 金色","0.85s · 金色","10点 · 淡金","金环 α0.65","3.0× · 暖金","2.2s"] }
+      ]
+    },
+    D: {
+      tab:"方案 D · FISHTOPIA",
+      tabDesc:"贴轮廓 1px 亮边 + 体色光晕 + 四点星脉冲",
+      desc:"参考《深海物语》FISHTOPIA 的干净发光方式：不铺大范围粒子，用贴着鱼身轮廓的 1px 亮边和跟随体色的柔光建立存在感；每 1.5~3 秒闪一两颗四点星，基本不做拖尾，只有传说档偶尔浮起一圈淡光环。",
+      gridClass:"grid-wide",
+      columns:["档位","1px 轮廓亮边","体色光晕","四点星脉冲","拖尾","淡光环"],
+      tiers:[
+        { glow:0.35, spread:0.90, glowA:0.055, glowColor:"0,0,0",
+          style:"fishtopia", bodyGlowA:0.055, rimA:0.30,
+          stars:null, faintHalo:null,
+          spark:null, trail:null, orbit:null, ripple:null, rim:null, halo:null,
+          tags:["极细亮边","体色微光","无星点"],
+          table:["α0.30","α0.055","—","无","—"] },
+        { glow:0.60, spread:0.95, glowA:0.12, glowColor:"0,0,0",
+          style:"fishtopia", bodyGlowA:0.12, rimA:0.55,
+          stars:{min:2.4,max:3.0,count:1,size:9.5,alpha:0.80},
+          faintHalo:null,
+          spark:null, trail:null, orbit:null, ripple:null, rim:null, halo:null,
+          tags:["1px 亮边","体色光晕","偶发星点"],
+          table:["α0.55","α0.12","1 颗 / 2.4~3.0s","无","—"] },
+        { glow:0.85, spread:1.00, glowA:0.18, glowColor:"0,0,0",
+          style:"fishtopia", bodyGlowA:0.18, rimA:0.80,
+          stars:{min:1.6,max:2.2,count:2,size:10.5,alpha:0.88},
+          faintHalo:null,
+          spark:null, trail:null, orbit:null, ripple:null, rim:null, halo:null,
+          tags:["亮边加强","体色光晕","1~2 颗星/次"],
+          table:["α0.80","α0.18","1~2 颗 / 1.6~2.2s","无","—"] },
+        { glow:1.00, spread:1.05, glowA:0.24, glowColor:"0,0,0",
+          style:"fishtopia", bodyGlowA:0.24, rimA:1.00,
+          stars:{min:1.5,max:2.0,count:2,size:11.5,alpha:0.95},
+          faintHalo:{min:3.0,max:4.2,life:1.5,alpha:0.18},
+          spark:null, trail:null, orbit:null, ripple:null, rim:null, halo:null,
+          tags:["亮边最亮","体色光晕","偶发淡光环"],
+          table:["α1.00","α0.24","2 颗 / 1.5~2.0s","无","3.0~4.2s 一次"] }
+      ]
+    }
+  };
+
+  const COLUMNS = ["档位","柔光 强度·扩散","光点","拖尾","环绕光带","金色柔环","体积光晕","涟漪"];
+
+  const cards = [];
+  let activeScheme = "A";
+  let playing = true;
+
+  // ---------------- 素材加载 ----------------
+  function loadImage(src){
+    return new Promise(function(resolve, reject){
+      const img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = function(){ reject(new Error("load fail: " + src)); };
+      img.src = src;
+    });
+  }
+
+  function loadAllFish(){
+    const tasks = FISH.map(function(f){
+      return Promise.all(f.frames.map(loadImage)).then(function(imgs){
+        f.imgs = imgs;
+        analyzeFish(f);
+        return f;
+      });
+    });
+    return Promise.all(tasks);
+  }
+
+  // 方案 D：从实际鱼帧里取体色，并生成贴轮廓的 1px 亮边
+  function analyzeFish(f){
+    try {
+      const img = f.imgs[0];
+      const c = document.createElement("canvas");
+      c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let r = 0, gg = 0, b = 0, wsum = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i+3];
+        if (a < 64) continue;
+        const w = a / 255;
+        r += d[i] * w; gg += d[i+1] * w; b += d[i+2] * w; wsum += w;
+      }
+      let br = 200, bg = 220, bb = 235;
+      if (wsum > 0) { br = r / wsum; bg = gg / wsum; bb = b / wsum; }
+      const lum = 0.299 * br + 0.587 * bg + 0.114 * bb;
+      const k = lum < 70 ? 70 / Math.max(lum, 8) : 1;
+      const cl = function(v){ return Math.max(0, Math.min(255, Math.round(v))); };
+      f.glow = [cl(br*k*1.12 + 10), cl(bg*k*1.12 + 10), cl(bb*k*1.12 + 10)];
+      f.rim  = [cl(f.glow[0]*0.55 + 255*0.45), cl(f.glow[1]*0.55 + 255*0.45), cl(f.glow[2]*0.55 + 255*0.45)];
+      f.star = [cl(f.glow[0]*0.35 + 255*0.65), cl(f.glow[1]*0.35 + 255*0.65), cl(f.glow[2]*0.35 + 255*0.65)];
+      f.rimCanvases = f.imgs.map(function(im){ return buildRimCanvas(im, f.rim, f.fw); });
+    } catch (e) {
+      f.glow = [200, 225, 245];
+      f.rim = [230, 242, 255];
+      f.star = [250, 252, 255];
+      f.rimCanvases = null;
+    }
+  }
+
+  // 把鱼画到展示尺寸后，取轮廓外 1px 扩一圈，形成贴边亮线
+  function buildRimCanvas(img, rgb, fw){
+    const fh = Math.max(1, Math.round(fw * img.height / img.width));
+    const pad = 1;
+    const sc = document.createElement("canvas");
+    sc.width = fw; sc.height = fh;
+    const sg = sc.getContext("2d", { willReadFrequently: true });
+    sg.imageSmoothingEnabled = false;
+    sg.drawImage(img, 0, 0, fw, fh);
+    const sd = sg.getImageData(0, 0, fw, fh).data;
+
+    const out = document.createElement("canvas");
+    out.width = fw + pad*2; out.height = fh + pad*2;
+    const og = out.getContext("2d");
+    const od = og.createImageData(out.width, out.height);
+    const alphaAt = function(x, y){
+      if (x < 0 || y < 0 || x >= fw || y >= fh) return 0;
+      return sd[(y*fw + x)*4 + 3];
+    };
+    for (let y = 0; y < fh; y++){
+      for (let x = 0; x < fw; x++){
+        if (alphaAt(x, y) > 32) continue;
+        let near = false;
+        for (let dy = -1; dy <= 1 && !near; dy++){
+          for (let dx = -1; dx <= 1; dx++){
+            if (dx === 0 && dy === 0) continue;
+            if (alphaAt(x+dx, y+dy) > 32){ near = true; break; }
+          }
+        }
+        if (!near) continue;
+        const oi = ((y + pad)*out.width + (x + pad))*4;
+        od.data[oi] = rgb[0];
+        od.data[oi+1] = rgb[1];
+        od.data[oi+2] = rgb[2];
+        od.data[oi+3] = 255;
+      }
+    }
+    og.putImageData(od, 0, 0);
+    return { canvas: out, w: fw + pad*2, h: fh + pad*2 };
+  }
+
+  // ---------------- DOM 构建 ----------------
+  function buildTabs(){
+    const tabs = document.getElementById("tabs");
+    Object.keys(SCHEMES).forEach(function(key){
+      const s = SCHEMES[key];
+      const btn = document.createElement("button");
+      btn.className = "tab" + (key === activeScheme ? " active" : "");
+      btn.dataset.scheme = key;
+      btn.innerHTML = '<span class="t-name">' + s.tab + '</span>' +
+                      '<span class="t-desc">' + s.tabDesc + '</span>';
+      btn.addEventListener("click", function(){ setScheme(key); });
+      tabs.appendChild(btn);
+    });
+  }
+
+  function buildSchemes(){
+    const host = document.getElementById("schemes");
+    Object.keys(SCHEMES).forEach(function(key){
+      const s = SCHEMES[key];
+      const sec = document.createElement("section");
+      sec.className = "scheme" + (key === activeScheme ? " active" : "");
+      sec.id = "scheme-" + key;
+
+      const head = document.createElement("div");
+      head.className = "scheme-head";
+      head.innerHTML = "<h2>" + s.tab + "</h2><p>" + s.desc + "</p>";
+      sec.appendChild(head);
+
+      const grid = document.createElement("div");
+      grid.className = "grid" + (s.gridClass ? " " + s.gridClass : "");
+      s.tiers.forEach(function(cfg, idx){
+        grid.appendChild(buildCard(key, idx, cfg));
+      });
+      sec.appendChild(grid);
+
+      sec.appendChild(buildTable(s));
+
+      host.appendChild(sec);
+    });
+  }
+
+  function buildCard(schemeKey, tierIdx, cfg){
+    const fish = FISH[tierIdx];
+    const card = document.createElement("article");
+    card.className = "card";
+    card.dataset.tier = String(tierIdx);
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+    const badge = document.createElement("span");
+    badge.className = "tier-badge";
+    badge.textContent = TIER_BADGE[tierIdx];
+    const life = document.createElement("span");
+    life.className = "life";
+    life.textContent = fish.life;
+    head.appendChild(badge);
+    head.appendChild(life);
+    card.appendChild(head);
+
+    const stage = document.createElement("div");
+    stage.className = "stage";
+    const canvas = document.createElement("canvas");
+    stage.appendChild(canvas);
+    card.appendChild(stage);
+
+    const foot = document.createElement("div");
+    foot.className = "card-foot";
+    const name = document.createElement("div");
+    name.className = "fish-name";
+    name.textContent = fish.name;
+    const tags = document.createElement("div");
+    tags.className = "tags";
+    cfg.tags.forEach(function(t){
+      const chip = document.createElement("span");
+      chip.textContent = t;
+      tags.appendChild(chip);
+    });
+    foot.appendChild(name);
+    foot.appendChild(tags);
+    card.appendChild(foot);
+
+    const ctx = makeCtx(canvas);
+    cards.push({
+      scheme: schemeKey,
+      tier: tierIdx,
+      cfg: cfg,
+      fish: fish,
+      canvas: canvas,
+      ctx: ctx,
+      t: 0,
+      phase: Math.random() * 6.283,
+      fx: W / 2,
+      fy: H * 0.55,
+      dir: 1,
+      frame: 0,
+      hist: [],
+      sparks: [],
+      ripples: [],
+      sparkAcc: 0,
+      rippleAcc: 0,
+      stars: [],
+      nextStar: 0,
+      halos: [],
+      nextHalo: 0
+    });
+    return card;
+  }
+
+  function buildTable(scheme){
+    const wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+    let html = "<table><thead><tr>";
+    const cols = scheme.columns || COLUMNS;
+    cols.forEach(function(c){ html += "<th>" + c + "</th>"; });
+    html += "</tr></thead><tbody>";
+    scheme.tiers.forEach(function(cfg, idx){
+      html += '<tr data-tier="' + idx + '">';
+      html += "<td>" + TIER_BADGE[idx] + "</td>";
+      cfg.table.forEach(function(v){
+        html += v === "—" ? '<td class="muted">—</td>' : "<td>" + v + "</td>";
+      });
+      html += "</tr>";
+    });
+    html += "</tbody></table>";
+    wrap.innerHTML = html;
+    return wrap;
+  }
+
+  function makeCtx(canvas){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+
+  function setScheme(key){
+    activeScheme = key;
+    document.querySelectorAll(".tab").forEach(function(b){
+      b.classList.toggle("active", b.dataset.scheme === key);
+    });
+    document.querySelectorAll(".scheme").forEach(function(s){
+      s.classList.toggle("active", s.id === "scheme-" + key);
+    });
+  }
+
+  // ---------------- 绘制基础 ----------------
+  function rgba(rgb, a){ return "rgba(" + rgb + "," + a + ")"; }
+  function randRange(a, b){ return a + Math.random() * (b - a); }
+
+  function softEllipse(ctx, cx, cy, rx, ry, rgb, alpha){
+    if (alpha <= 0.001) return;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(Math.max(rx, 0.5), Math.max(ry, 0.5));
+    const g = ctx.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0, rgba(rgb, alpha));
+    g.addColorStop(0.42, rgba(rgb, alpha * 0.46));
+    g.addColorStop(0.72, rgba(rgb, alpha * 0.15));
+    g.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0,0,1,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function softRing(ctx, cx, cy, rx, ry, rgb, alpha, band, peak){
+    if (alpha <= 0.001) return;
+    band = band || 0.12;
+    peak = peak || 0.78;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(Math.max(rx, 0.5), Math.max(ry, 0.5));
+    const g = ctx.createRadialGradient(0,0,0,0,0,1);
+    const inner = Math.max(0, peak - band);
+    const pre   = Math.max(0, peak - band * 0.35);
+    const post  = Math.min(1, peak + band * 0.5);
+    g.addColorStop(0, rgba(rgb, 0));
+    g.addColorStop(inner, rgba(rgb, 0));
+    g.addColorStop(pre, rgba(rgb, alpha * 0.55));
+    g.addColorStop(peak, rgba(rgb, alpha));
+    g.addColorStop(post, rgba(rgb, alpha * 0.32));
+    g.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0,0,1,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function softDot(ctx, x, y, r, rgb, alpha){
+    if (alpha <= 0.001) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(r, 0.4));
+    g.addColorStop(0, rgba(rgb, alpha));
+    g.addColorStop(0.45, rgba(rgb, alpha * 0.5));
+    g.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, Math.max(r, 0.4), 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  function drawFishAt(ctx, fish, x, y, dir, frameIdx, fw, alpha, additive){
+    const img = fish.imgs[frameIdx];
+    if (!img) return;
+    const fh = fw * (img.height / img.width);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = additive ? "lighter" : "source-over";
+    ctx.translate(x, y);
+    if (dir > 0) ctx.scale(-1, 1);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, -fw/2, -fh/2, fw, fh);
+    ctx.restore();
+  }
+
+  // ---------------- 单卡更新 ----------------
+  function updateCard(c, dt){
+    c.t += dt;
+
+    const amp = Math.max(18, (W - c.fish.fw) / 2 - 24);
+    const move = Math.sin(c.t * 0.55 + c.phase);
+    c.fx = W / 2 + move * amp;
+    c.fy = H * 0.55 + Math.sin(c.t * 1.2 + c.phase * 1.7) * 3;
+    c.dir = Math.cos(c.t * 0.55 + c.phase) >= 0 ? 1 : -1;
+    c.frame = Math.floor(c.t * 2.5 + c.phase) % 2;
+
+    c.hist.push({ x:c.fx, y:c.fy, dir:c.dir, frame:c.frame, t:c.t });
+    const trailLen = c.cfg.trail ? c.cfg.trail.len : 0;
+    while (c.hist.length > 1 && c.t - c.hist[0].t > Math.max(trailLen, 0.02)) {
+      c.hist.shift();
+    }
+
+    // 光点
+    if (c.cfg.spark) {
+      c.sparkAcc += c.cfg.spark.rate * dt;
+      while (c.sparkAcc >= 1) {
+        c.sparkAcc -= 1;
+        const scale = c.fish.fw / 110;
+        const ang = Math.random() * Math.PI * 2;
+        const rad = Math.random() * c.fish.fw * 0.62;
+        c.sparks.push({
+          x: c.fx + Math.cos(ang) * rad,
+          y: c.fy + Math.sin(ang) * rad * 0.7,
+          vx: (Math.random() - 0.5) * 6,
+          vy: -8 - Math.random() * 10,
+          life: 0,
+          max: 0.9 + Math.random() * 0.9,
+          size: c.cfg.spark.size * scale * (0.7 + Math.random() * 0.7),
+          alpha: c.cfg.spark.alpha * (0.6 + Math.random() * 0.4)
+        });
+      }
+      for (let i = c.sparks.length - 1; i >= 0; i--) {
+        const p = c.sparks[i];
+        p.life += dt;
+        if (p.life >= p.max) { c.sparks.splice(i, 1); continue; }
+        p.x += (p.vx + Math.sin(p.life * 3 + p.y) * 4) * dt;
+        p.y += p.vy * dt;
+      }
+    }
+
+    // 涟漪
+    if (c.cfg.ripple) {
+      c.rippleAcc += dt;
+      if (c.rippleAcc >= c.cfg.ripple.interval) {
+        c.rippleAcc = 0;
+        c.ripples.push({ age: 0 });
+      }
+      for (let i = c.ripples.length - 1; i >= 0; i--) {
+        c.ripples[i].age += dt;
+        if (c.ripples[i].age >= c.cfg.ripple.life) c.ripples.splice(i, 1);
+      }
+    }
+
+    // FISHTOPIA：四点星脉冲 + 传说档偶发淡光环
+    if (c.cfg.style === "fishtopia") {
+      const st = c.cfg.stars;
+      if (st) {
+        if (c.nextStar <= 0) c.nextStar = c.t + 0.25;
+        if (c.t >= c.nextStar) {
+          for (let i = 0; i < st.count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const rr = 0.30 + Math.random() * 0.32;
+            c.stars.push({
+              x: c.fx + Math.cos(ang) * c.fish.fw * rr,
+              y: c.fy + Math.sin(ang) * c.fish.fw * rr * 0.55,
+              life: 0,
+              max: 0.8 + Math.random() * 0.25,
+              rot: Math.random() * 0.9 - 0.45,
+              size: st.size * (c.fish.fw / 120) * (0.85 + Math.random() * 0.3),
+              alpha: st.alpha * (0.8 + Math.random() * 0.2)
+            });
+          }
+          c.nextStar = c.t + randRange(st.min, st.max);
+        }
+      }
+      for (let i = c.stars.length - 1; i >= 0; i--) {
+        c.stars[i].life += dt;
+        if (c.stars[i].life >= c.stars[i].max) c.stars.splice(i, 1);
+      }
+
+      const fh = c.cfg.faintHalo;
+      if (fh) {
+        if (c.nextHalo <= 0) c.nextHalo = c.t + 0.8;
+        if (c.t >= c.nextHalo) {
+          c.halos.push({ age: 0 });
+          c.nextHalo = c.t + randRange(fh.min, fh.max);
+        }
+      }
+      for (let i = c.halos.length - 1; i >= 0; i--) {
+        c.halos[i].age += dt;
+        if (c.halos[i].age >= c.cfg.faintHalo.life) c.halos.splice(i, 1);
+      }
+    }
+  }
+
+  // ---------------- 单卡绘制 ----------------
+  function drawCard(c){
+    const ctx = c.ctx;
+    const cfg = c.cfg;
+    const fish = c.fish;
+    const fx = c.fx, fy = c.fy;
+    const fw = fish.fw;
+    const fh = fw * (fish.imgs[0].height / fish.imgs[0].width);
+    const pulse = 1 + 0.05 * Math.sin(c.t * 1.4 + c.phase);
+    const isFT = cfg.style === "fishtopia";
+    const glowRGB = isFT && fish.glow ? fish.glow.join(",") : cfg.glowColor;
+    const glowAlpha = isFT ? cfg.bodyGlowA : cfg.glowA;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+
+    // FISHTOPIA：传说档偶发淡光环
+    if (isFT && cfg.faintHalo) {
+      for (let i = 0; i < c.halos.length; i++) {
+        const p = c.halos[i].age / cfg.faintHalo.life;
+        if (p < 0 || p > 1) continue;
+        const r = fw * (0.62 + 0.38 * p);
+        const a = cfg.faintHalo.alpha * Math.pow(1 - p, 1.5);
+        softRing(ctx, fx, fy, r, r * 0.72, fish.rim.join(","), a, 0.10, 0.84);
+      }
+    }
+
+    // 体积光晕（传说）
+    if (cfg.halo) {
+      softEllipse(ctx, fx, fy, fw * 0.62 * cfg.halo.r, fh * 0.78 * cfg.halo.r,
+        cfg.halo.color, cfg.halo.alpha * pulse);
+    }
+
+    // 拖尾残影
+    if (cfg.trail && c.hist.length > 1) {
+      const len = Math.max(cfg.trail.len, 0.02);
+      // 运动方向后方的一层柔光拖尾，保证静止画面也能看出“拖尾”档位
+      const back = c.dir;
+      softEllipse(ctx, fx - back * fw * 0.45 * cfg.trail.len, fy,
+        fw * 0.62 * cfg.trail.len, fh * 0.40 * (0.6 + cfg.trail.width),
+        cfg.trail.color, cfg.trail.alpha * 0.55);
+      for (let i = 0; i < c.hist.length; i += 1) {
+        const h = c.hist[i];
+        const age = (c.t - h.t) / len;
+        if (age <= 0 || age > 1) continue;
+        const a = Math.pow(1 - age, 1.6) * cfg.trail.alpha;
+        drawFishAt(ctx, fish, h.x, h.y, h.dir, h.frame, fw, a * 0.75, false);
+      }
+      // 柔光带沿路径
+      for (let i = 1; i < c.hist.length; i++) {
+        const h = c.hist[i];
+        const age = (c.t - h.t) / len;
+        if (age <= 0 || age > 1) continue;
+        const a = Math.pow(1 - age, 1.5) * cfg.trail.alpha * 0.65;
+        const r = fh * 0.38 * cfg.trail.width * (1 - age * 0.6);
+        softDot(ctx, h.x, h.y, r, cfg.trail.color, a);
+      }
+    }
+
+    // 环绕光带（先画背后半边）
+    let orbitFront = [];
+    if (cfg.orbit) {
+      const o = cfg.orbit;
+      const rx = fw * 0.62 * o.r;
+      const ry = fh * 0.95 * o.r;
+      softRing(ctx, fx, fy, rx, ry, o.color, o.bandA, 0.16, 0.80);
+      for (let i = 0; i < o.n; i++) {
+        const ang = c.t * o.speed + i * Math.PI * 2 / o.n + c.phase;
+        const px = fx + Math.cos(ang) * rx;
+        const py = fy + Math.sin(ang) * ry;
+        const tw = 0.55 + 0.45 * Math.sin(ang * 2 + c.t * 1.8 + i);
+        const item = { px:px, py:py, tw:tw, size:o.size * (fw / 120), color:o.color, alpha:o.alpha };
+        if (Math.sin(ang) < 0) drawOrbitDot(ctx, item);
+        else orbitFront.push(item);
+      }
+    }
+
+    // 稀有度柔光
+    const grx = fw * 0.62 * cfg.spread;
+    const gry = fh * 0.95 * cfg.spread;
+    softEllipse(ctx, fx, fy, grx, gry, glowRGB, glowAlpha * pulse);
+
+    // 涟漪（鱼身后）
+    if (cfg.ripple) {
+      const rp = cfg.ripple;
+      for (let i = 0; i < c.ripples.length; i++) {
+        const p = c.ripples[i].age / rp.life;
+        if (p < 0 || p > 1) continue;
+        const r = fw * (rp.startR + (rp.endR - rp.startR) * p);
+        const a = Math.pow(1 - p, 1.7) * rp.alpha;
+        softRing(ctx, fx, fy, r, r * 0.62, rp.color, a, 0.09, 0.86);
+      }
+    }
+
+    // FISHTOPIA：贴轮廓 1px 亮边（画在鱼身下层，只露出轮廓外沿）
+    if (isFT && cfg.rimA > 0) {
+      drawRimFrame(ctx, fish, c.frame, fx, fy, fw, cfg.rimA, c.dir);
+    }
+
+    // 鱼本体
+    ctx.globalCompositeOperation = "source-over";
+    drawFishAt(ctx, fish, fx, fy, c.dir, c.frame, fw, 1, false);
+
+    // FISHTOPIA：四点星脉冲（鱼身之上）
+    if (isFT && c.cfg.stars) {
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < c.stars.length; i++) {
+        const s = c.stars[i];
+        const p = s.life / s.max;
+        const curve = Math.sin(Math.PI * p);
+        if (curve <= 0) continue;
+        const a = s.alpha * Math.pow(curve, 1.15);
+        const sc = 0.55 + 0.65 * curve;
+        drawFourPointStar(ctx, s.x, s.y, s.size * sc, fish.star.join(","), a, s.rot);
+      }
+    }
+
+    // 金色柔环（鱼身上层）
+    if (cfg.rim) {
+      const rimPulse = 1 + 0.045 * Math.sin(c.t * 1.6 + c.phase);
+      const rx = fw * 0.70 * rimPulse;
+      const ry = fh * 0.92 * rimPulse;
+      ctx.globalCompositeOperation = "lighter";
+      softRing(ctx, fx, fy, rx, ry, cfg.rim.color, cfg.rim.alpha, 0.13, 0.80);
+      if (cfg.rim.double) {
+        softRing(ctx, fx, fy, rx * 1.10, ry * 1.10, cfg.rim.color, cfg.rim.alpha * 0.5, 0.08, 0.82);
+      }
+    }
+
+    // 环绕光带前半
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < orbitFront.length; i++) drawOrbitDot(ctx, orbitFront[i]);
+
+    // 光点
+    if (cfg.spark) {
+      for (let i = 0; i < c.sparks.length; i++) {
+        const p = c.sparks[i];
+        const k = 1 - p.life / p.max;
+        softDot(ctx, p.x, p.y, p.size * (1.15 - k * 0.25), cfg.spark.color, p.alpha * k);
+      }
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function drawOrbitDot(ctx, item){
+    const tw = Math.max(0.15, item.tw);
+    softDot(ctx, item.px, item.py, item.size * (0.75 + 0.35 * tw), item.color, item.alpha * tw);
+  }
+
+  function drawRimFrame(ctx, fish, idx, x, y, fw, alpha, dir){
+    const rim = fish.rimCanvases && fish.rimCanvases[idx];
+    if (!rim) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.translate(x, y);
+    if (dir > 0) ctx.scale(-1, 1);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(rim.canvas, -rim.w/2, -rim.h/2, rim.w, rim.h);
+    ctx.restore();
+  }
+
+  function drawFourPointStar(ctx, x, y, r, rgb, alpha, rot){
+    if (alpha <= 0.002) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    softDot(ctx, 0, 0, r * 1.9, rgb, alpha * 0.18);
+    const inner = r * 0.24;
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.quadraticCurveTo(inner, -inner, r, 0);
+    ctx.quadraticCurveTo(inner, inner, 0, r);
+    ctx.quadraticCurveTo(-inner, inner, -r, 0);
+    ctx.quadraticCurveTo(-inner, -inner, 0, -r);
+    ctx.closePath();
+    ctx.fillStyle = rgba(rgb, Math.min(1, alpha * 0.95));
+    ctx.fill();
+    softDot(ctx, 0, 0, r * 0.24, "255,255,255", Math.min(1, alpha * 1.1));
+    ctx.restore();
+  }
+
+  // ---------------- 主循环 ----------------
+  function loop(now){
+    const dt = Math.min(0.05, (now - lastTime) / 1000 || 0);
+    lastTime = now;
+    for (let i = 0; i < cards.length; i++) {
+      const c = cards[i];
+      if (c.scheme !== activeScheme) continue;
+      if (playing) updateCard(c, dt);
+      drawCard(c);
+    }
+    requestAnimationFrame(loop);
+  }
+  let lastTime = performance.now();
+
+  // ---------------- 启动 ----------------
+  function start(){
+    const params = new URLSearchParams(location.search);
+    const q = params.get("scheme");
+    if (q && SCHEMES[q]) activeScheme = q;
+    buildTabs();
+    buildSchemes();
+    document.getElementById("pauseBtn").addEventListener("click", function(){
+      playing = !playing;
+      this.textContent = playing ? "暂停动画" : "继续动画";
+    });
+    // 支持 ?t=秒数 快进，便于静态截图/回看某一时刻
+    const seek = parseFloat(params.get("t") || "0");
+    if (seek > 0) {
+      const steps = Math.min(2000, Math.round(seek / 0.016));
+      for (let i = 0; i < cards.length; i++) {
+        const c = cards[i];
+        if (c.scheme !== activeScheme) continue;
+        for (let s = 0; s < steps; s++) updateCard(c, 0.016);
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  loadAllFish().then(start).catch(function(err){
+    console.error(err);
+    document.getElementById("schemes").innerHTML =
+      '<p style="color:#ffb4a8;padding:20px">鱼素材加载失败：' + err.message + '</p>';
+  });
+})();
+</script>
+</body>
+</html>

@@ -187,6 +187,8 @@ public class FishJournalPage : MonoBehaviour
         鱼运动 fish = displayPrefab.GetComponent<鱼运动>();
         if (fish == null) { ClearAll(); return; }
 
+        ApplyReadableStatLayout();
+
         string key = fishPrefab.name;
         bool found = IsFound(key);
 
@@ -273,5 +275,69 @@ public class FishJournalPage : MonoBehaviour
         if (stayTimeText != null)    stayTimeText.text = "";
         if (catchTimeText != null)   catchTimeText.text = "";
         if (dropItemImage != null) { dropItemImage.sprite = null; dropItemImage.enabled = false; dropItemImage.color = Color.white; }
+    }
+
+    Image m_statCard;
+
+    /// <summary>
+    /// 图鉴里的“出现概率 / 停留时间 / 掉宝时间”原本是三个独立小气泡，挂在鱼格正下方。
+    /// 三个气泡的底图是浅色的『气泡框』贴图，而数值文字是白色，叠在一起几乎看不见；
+    /// 而且它们位于图鉴页面的下边缘之外，悬停鱼格时也容易被窗口/页面裁掉。
+    /// 这里在运行时把三块气泡收进鱼格右上方的一张深色卡片里（文字保持白色），
+    /// 已经按美术设计改成“三行共用一张卡片”的格子（鱼格4）保持原样不动。
+    /// 只在运行时生效，不改场景/预制体资产。
+    /// </summary>
+    void ApplyReadableStatLayout()
+    {
+        if (!Application.isPlaying) return;
+
+        Transform pProb  = probabilityText != null ? probabilityText.transform.parent : null;
+        Transform pStay  = stayTimeText    != null ? stayTimeText.transform.parent    : null;
+        Transform pCatch = catchTimeText   != null ? catchTimeText.transform.parent   : null;
+
+        // 三行共用同一个父节点 = 已经是卡片式布局，保留美术设定
+        if (pProb != null && pProb == pStay && pProb == pCatch) return;
+
+        EnsureStatCard();
+
+        LayoutStatGroup(pProb,  new Vector2(118f, 190f));
+        LayoutStatGroup(pStay,  new Vector2(118f, 128f));
+        LayoutStatGroup(pCatch, new Vector2(118f, 66f));
+    }
+
+    void EnsureStatCard()
+    {
+        if (m_statCard != null) return;
+
+        Transform t = transform.Find("数值卡片");
+        if (t != null) m_statCard = t.GetComponent<Image>();
+        if (m_statCard != null) return;
+
+        var go = new GameObject("数值卡片", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.transform.SetParent(transform, false);
+        go.transform.SetAsFirstSibling();   // 画在三块数值文字后面
+
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(168f, 200f);
+        rt.anchoredPosition = new Vector2(118f, 128f);
+
+        m_statCard = go.GetComponent<Image>();
+        m_statCard.sprite = null;
+        m_statCard.color = new Color(0.07f, 0.13f, 0.22f, 0.92f);
+        m_statCard.raycastTarget = false;
+    }
+
+    static void LayoutStatGroup(Transform group, Vector2 position)
+    {
+        if (group == null) return;
+
+        var rt = group as RectTransform;
+        if (rt != null) rt.anchoredPosition = position;
+
+        // 浅色气泡底图会盖住白色文字，统一关掉，改由深色卡片提供背景
+        var bg = group.GetComponent<Image>();
+        if (bg != null) bg.enabled = false;
     }
 }
