@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海洞 · 鱼体 Shader · 银 / 金 / 彩虹</title>
+<style>
+  :root{
+    --bg:#06131a; --line:rgba(140,225,235,.18);
+    --text:#dff2f4; --muted:#8fb2b8; --cyan:#7fe6df; --gold:#ffd479; --silver:#e2f3fb; --rose:#ffd4e6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(1000px 620px at 18% -10%, #12414a 0%, rgba(18,65,74,0) 60%),
+      radial-gradient(900px 600px at 100% 0%, #1b2447 0%, rgba(27,36,71,0) 58%),
+      linear-gradient(180deg,var(--bg) 0%,#071820 55%,#041016 100%);
+    color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:1240px;margin:0 auto;padding:30px 26px 40px}
+  .eyebrow{font-size:12px;letter-spacing:.24em;color:var(--cyan);opacity:.8;font-weight:600}
+  h1{margin:10px 0 8px;font-size:30px;letter-spacing:.01em;font-weight:650}
+  .lead{margin:0;max-width:900px;color:var(--muted);font-size:14px;line-height:1.75}
+  .lead b{color:#c8e6ea;font-weight:600}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+  .chip.silver{border-color:rgba(205,232,245,.5);color:var(--silver)}
+  .chip.gold{border-color:rgba(255,205,115,.55);color:var(--gold)}
+  .chip.rainbow{border-color:rgba(255,150,205,.5);color:var(--rose)}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+  @media(max-width:1040px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    position:relative;border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;
+    background:linear-gradient(180deg,rgba(18,45,52,.72),rgba(8,24,30,.86));
+    box-shadow:0 18px 40px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.04);
+    overflow:hidden;
+  }
+  .card:before{
+    content:"";position:absolute;inset:-40% -20% auto;height:70%;
+    pointer-events:none;opacity:.9;
+  }
+  .card.silver:before{background:radial-gradient(closest-side,rgba(205,232,245,.10),transparent 70%)}
+  .card.gold:before{background:radial-gradient(closest-side,rgba(255,205,115,.10),transparent 70%)}
+  .card.rainbow:before{background:radial-gradient(closest-side,rgba(255,150,205,.10),transparent 70%)}
+  .card.silver{border-color:rgba(205,232,245,.22)}
+  .card.gold{border-color:rgba(255,205,115,.24)}
+  .card.rainbow{border-color:rgba(255,150,205,.24)}
+
+  .card-head{display:flex;align-items:center;gap:11px;margin-bottom:9px;position:relative}
+  .badge{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    font-size:16px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+  .badge.silver{color:var(--silver);border-color:rgba(205,232,245,.5);background:linear-gradient(135deg,rgba(230,246,255,.16),rgba(140,180,200,.08))}
+  .badge.gold{color:var(--gold);border-color:rgba(255,205,115,.55);background:rgba(255,190,90,.10)}
+  .badge.rainbow{color:#ffe2b8;border-color:rgba(255,150,205,.55);
+    background:linear-gradient(135deg,rgba(255,120,170,.16),rgba(120,200,255,.14),rgba(160,255,190,.14))}
+  .card h3{margin:0;font-size:15px;font-weight:600}
+  .card .en{font-size:10px;letter-spacing:.18em;color:var(--muted);margin-left:6px;font-weight:600}
+  .card .sub{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+
+  canvas{display:block;width:100%;aspect-ratio:380/260;image-rendering:pixelated;border-radius:10px;
+    background:radial-gradient(70% 80% at 50% 48%, #0d2a33 0%, #071a21 72%, #051219 100%);
+    border:1px solid rgba(255,255,255,.05)}
+  .species{margin-top:7px;font-size:10.5px;color:#7fa3a9;letter-spacing:.02em}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .tags span{font-size:10.5px;color:#a7c4c9;border:1px solid rgba(150,215,220,.16);padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.025)}
+  .meter{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);
+    font-size:11.5px;color:var(--muted)}
+  .meter b{font-weight:600;font-variant-numeric:tabular-nums}
+
+  .panel{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;background:rgba(8,24,30,.72)}
+  .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .panel h2{margin:0;font-size:16px}
+  .panel .hint{margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  button{border:1px solid rgba(140,225,235,.28);background:rgba(120,225,230,.07);color:#d9f7f7;
+    font-size:12px;padding:7px 12px;border-radius:9px;cursor:pointer;font-family:inherit}
+  button:hover{background:rgba(120,225,230,.14)}
+  button.on{border-color:rgba(255,205,115,.55);color:var(--gold);background:rgba(255,190,90,.10)}
+
+  .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 20px;margin-top:16px}
+  @media(max-width:1000px){.controls{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:620px){.controls{grid-template-columns:1fr}}
+  .ctrl{display:flex;flex-direction:column;gap:6px}
+  .ctrl .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .ctrl label{font-size:12px;color:#c4dde1}
+  .ctrl output{font-size:11.5px;color:var(--cyan);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;height:4px;-webkit-appearance:none;appearance:none;border-radius:99px;background:rgba(160,220,225,.18);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+    background:linear-gradient(180deg,#b9fbf7,#5fd9d6);border:1px solid rgba(255,255,255,.35);cursor:pointer;
+    box-shadow:0 0 10px rgba(95,217,214,.45)}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#8fe9e5;border:none;cursor:pointer}
+
+  footer{margin-top:20px;color:#75979d;font-size:12px;line-height:1.8}
+  footer b{color:#a9c9cd;font-weight:600}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="eyebrow">FISH SPRITE SHADER · SILVER / GOLD / RAINBOW</div>
+    <h1>鱼体 Shader · 银 / 金 / 彩虹</h1>
+    <p class="lead">三种独立效果，全部逐像素作用在鱼贴图上：<b>银＝冷白金属高光</b>，<b>金＝暖金流光</b>，<b>彩虹＝多色相流动 + 虹彩边缘 + 轻微色散</b>。每张卡再叠加<b>四点星闪烁、环境浮游光点和可选拖尾</b>，粒子直接使用工程 <b>Assets\发光和特效</b> 里的 star_* 与 晚上浮游生物 贴图。每个效果同屏展示三种不同体色的鱼，参数均可实时调整。</p>
+    <div class="legend">
+      <span class="chip silver">银色 · 冷白金属高光</span>
+      <span class="chip gold">金色 · 暖金流光</span>
+      <span class="chip rainbow">彩虹 · 多色相 + 虹彩边缘</span>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>效果参数</h2>
+        <p class="hint">shader 与粒子层共用参数面板；三种效果各自有独立强度，调整后实时生效。</p>
+      </div>
+      <div class="btns">
+        <button id="compareBtn">对比原图</button>
+        <button id="pauseBtn">暂停动画</button>
+        <button id="resetBtn">重置参数</button>
+      </div>
+    </div>
+    <div class="controls" id="controls"></div>
+  </section>
+
+  <footer>
+    <b>粒子素材来源：</b>四点星使用工程 <b>Assets\发光和特效\场景特效\特效\star_01.png、star_02.png、star_04.png、star_06.png</b>，环境浮游光点使用 <b>Assets\发光和特效\场景特效\晚上浮游生物.png</b>，均已内嵌进本页；拖尾仍为实时绘制。工程里的 晚上发光.png 是硬边描边图、其余场景粒子图也不适合鱼体贴图，因此未使用。
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const SEEK = parseFloat(new URLSearchParams(location.search).get("t") || "0") || 0;
+  const W = 380, H = 260;
+
+  const SPECIES = [
+    { name:"小丑鱼", fw:100, frames:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAMCAYAAABiDJ37AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAB5SURBVDhPrdGLCYAwDEXR7OAObuJALuCqjlJJIeV5i7UGHwT6Mactmk3k2JbixfVUHDr3tdYvqIIpNJ43KvZ00Y/1NhGOid7mREaYznmJhmZBD3srGotm1m1GKTYNciMadUz005PfwAbwp8SCnkaMYAeMovhTsUdzAV8cekFVSCiPAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAKCAYAAAC5Sw6hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABtSURBVChTnZCBCcAgDASzQ3foJh2oC3TVjtKicPK+QmMfHjTxL2rEh65je4q9vqQCuM+9egnGdDWgFGwWRL5WWAf2qR5UsdehDfYXpOcrjGJEDE0MJAXyhob0RjqkQWZPcwhrQECGz6aQdRcUvVgmNA5huA1OAAAAAElFTkSuQmCC"] },
+    { name:"蓝丝绒雀鲷", fw:100, frames:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAPCAYAAAAVk7TYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAC4SURBVDhPtZKxDYMwFEShSUGTdBkhe6RgiEzFHpmCWTIDdSIXZ50fH8kYctIVxvY93Tdd16Db8PzSPHNIHjy+55UPAyPA/fra9C4gR5MCHFIDqwJyPNNnySEOqQEyO93JC4EYdgbQn6EAXfpHcUkwhnMd2Z+igOkj7c3kGhCdYV7XwyJQqwsYf450oBWW7mta7rCZ3AITKIfyB+HGFojNIxMkrUAS60eOgFGrU6QJeNO/gCS25X6kH1tsv9p1Q6iyAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAANCAYAAABcrsXuAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAC0SURBVDhPnZHBDcJADASTD498wo8S6CMPikhV6YMqqIUaeIMssdZ6Y6MYS6tc7s47tm8YmnGelrdK7xwONYJu98dOLRCbXebVTbC2b6UMZDlhg6vcni9P7kAYxJ0HAJtlIF1n4kk4hAGn8eqXAVFT/f+lAAGZxZ1AHYApjAsjg1EG6AiFp28C/QOxPDbfQbgTUwZBAboPWb6bfSMAENnbAMCVVefqV4a2C/G5dtYCHI2qgCo+dx2G3KCQFWAAAAAASUVORK5CYII="] },
+    { name:"白尾倒吊", fw:100, frames:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAASCAYAAABFGc6jAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACwSURBVEhLxZQxDsMgDEVzpgy9SoeO2XuyXChjr9A1QyoPL7J+INgw9EtPUQD7CYSYpmTWeT4iaF0ovsHr/WmSFkWbl9aEZAi259JFSDYi8PxfYlvVgl6qIs6Uhfv3cSnOgOhwOUUssnn79sq4SLcSBEgIc61/Hbdcjs6LtDBLcUeIdGe9cHTWtyrTohGqN88y+iIotzILQn2/tFGLpojUhCVUYmNhEckIIS3xQRhBa3/xfG7qsY8jNAAAAABJRU5ErkJggg==","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAARCAYAAAAougcOAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACnSURBVDhPtZQxDsIwEATzphR8hYKSnpfxIUq+QEsRtMVE1sbk7hxYaYqc7jx2rGSaCrnP85LB58K0w5fbM6QkyS7c6wlFLP44X4dIiY4I4KsAuw9UQbA0WQXCB0aQZCNAQpM28X6dNsMZuM9dgUBAqEfPXidd0egp4O93wutad+/5hQR2RUc/xJREUYP/JnyRiFCicCKX9XCBaikJqcigJGiDLIPPKh84eyG0NO1bEQAAAABJRU5ErkJggg=="] }
+  ];
+
+  const EFFECTS = [
+    { key:"silver", name:"银色", en:"SILVER", cls:"silver", palette:"silver", strengthKey:"silverStrength",
+      desc:"冷白金属高光 + 工程星点", tags:["冷白高光","银色边缘","工程星点"] },
+    { key:"gold", name:"金色", en:"GOLD", cls:"gold", palette:"gold", strengthKey:"goldStrength",
+      desc:"暖金流光 + 金色星尘", tags:["暖金染色","金色流光","工程星点"] },
+    { key:"rainbow", name:"彩虹", en:"RAINBOW", cls:"rainbow", palette:"rainbow", strengthKey:"rainbowStrength",
+      desc:"多色相流动 + 虹彩 + 工程星点", tags:["多色相流动","虹彩边缘","浮游生物光点"] }
+  ];
+
+  const DEFAULTS = {
+    flowSpeed:0.16, silverStrength:1.0, goldStrength:1.1, rainbowStrength:1.15,
+    edge:0.9, hueRange:0.32, dispersion:3.2, noiseScale:3.2, flicker:0.18, mix:0.8,
+    starRate:1.6, starSize:15, starIntensity:1.15,
+    dotCount:12, dotSize:3.4, dotIntensity:1.0, trail:0.7
+  };
+  const CFG = Object.assign({}, DEFAULTS);
+
+  const PARTICLE_SRC = {
+    star01: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAADCAYAAABWKLW/AAAAHUlEQVR42jXGoQEAAAwCIPT/n10aiWyDIf1g/SAHtxwHA2eQiYIAAAAASUVORK5CYII=",
+    star02: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAATCAYAAAByUDbMAAAA4ElEQVR42q2UMQ7CMAxFX0KFSiWYmBgREwfh/gdAjOwwdKgAs6TIcp2klfDSOLKfv52kQUQA1sAAdEDP1AQI+LYDngAxbQwpwYIO6ZsDATzGRQQalSAm8K6UHWuKI/BK670BtgZ+M74GNQAhzaxUUQeE0gybzByCAxG1585wPICzUeUpre6V2tS2At6O+tFOwLVR/Uum1S3wUb5t+Rc7V1mumDuz2m2vwbsczDupTSWu//s9izNAwWnNm+EEZiuGQmsjsPNegFT+DqWXEqyypaBJXlyaULIIXJTfZuJkDuwLT05HrhlWSDgAAAAASUVORK5CYII=",
+    star04: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAUUlEQVR42pWPwQmAQAwEJ+LbCuReFmD/ZdnA+LnHcpyogZBkWZYM6qES7XBTKm+1TDS/mKZJRoJAxQ7g2kX6PMMI0IBiJAm6/Q/dlo+3B7rrBoHASHmZ1jn6AAAAAElFTkSuQmCC",
+    star06: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAAGCAYAAAAG5SQMAAAAK0lEQVR42k3KwQkAIAzF0NfiAu4/7PegBXNKIJUEgr1cCtrHRCbytvQI6gB3+Agbdsq4OwAAAABJRU5ErkJggg==",
+    plankton: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAABACAYAAADxoezvAAAAAXNSR0IArs4c6QAAAXlJREFUWIXtWFsOhDAIpMbD7ZE9nEn3RxulPAbajX7sJBtNZAc6pQgSEdXMr+6ba7NQAnXfblcNKXIU7yMv66fdW9K8L/Kfkl+luEo0hfyvubjsKZqjxzxFPgqVXFs6KolKniXm8k2TRdqfjjwTtfasHG8N0xhxKDkVyaU/epD2QN3Q09jLCMtmlYi5gyipSu7BI7wGFaotCPH12pGjtRoJQozcirDuW+c0lOeZyKWgWuTZsioRn1zl6PtU74hTbZ/UVERXYu1P03xEltMBV2DhBllI0nbZMnNjzUM0QtzIvbqcISYiKsf4IRpE07B7xvN8Bm61ZTRTOLqqONOBmopaFB6RBKhXzNpA7RwHKmF6bEHeWEPtnOfAbURHHExpRDUHz85EWmZYxU7tWyRDNPV4fwnLgkwS3C40tni2HKYsZq0eOUSZFwdMbhFLK4NPaASWhNNP6DA5qn86csRBmDwyeTz7GSpyWsPk2QEMIiewHGhIfeJGPnN/ARJVI7jcQpVZAAAAAElFTkSuQmCC"
+  };
+  const PARTICLE = { stars: [] };
+  const tintCache = new Map();
+
+  function tinted(img, col){
+    if (!img) return null;
+    const key = (img._key || "") + "|" + Math.round(col[0]) + "," + Math.round(col[1]) + "," + Math.round(col[2]);
+    let c = tintCache.get(key);
+    if (c) return c;
+    c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = "source-in";
+    g.fillStyle = "rgb(" + Math.round(col[0]) + "," + Math.round(col[1]) + "," + Math.round(col[2]) + ")";
+    g.fillRect(0, 0, c.width, c.height);
+    tintCache.set(key, c);
+    return c;
+  }
+
+  function loadParticles(){
+    return Promise.all(Object.keys(PARTICLE_SRC).map(function(k){
+      return loadImage(PARTICLE_SRC[k]).then(function(img){
+        img._key = k;
+        PARTICLE[k] = img;
+        return img;
+      });
+    })).then(function(){
+      PARTICLE.stars = [PARTICLE.star01, PARTICLE.star02, PARTICLE.star04].filter(Boolean);
+    });
+  }
+
+  const NOISE_N = 64;
+  const NOISE = new Float32Array(NOISE_N * NOISE_N);
+  for (let i = 0; i < NOISE.length; i++) NOISE[i] = Math.random();
+
+  let time = SEEK;
+  let lastMs = 0;
+  let paused = false;
+  let compare = false;
+
+  // ---------- 噪声 / 颜色 ----------
+  function noise2(x, y){
+    x = ((x % NOISE_N) + NOISE_N) % NOISE_N;
+    y = ((y % NOISE_N) + NOISE_N) % NOISE_N;
+    const x0 = Math.floor(x), y0 = Math.floor(y);
+    const x1 = (x0 + 1) % NOISE_N, y1 = (y0 + 1) % NOISE_N;
+    const fx = x - x0, fy = y - y0;
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    const a = NOISE[y0 * NOISE_N + x0];
+    const b = NOISE[y0 * NOISE_N + x1];
+    const c = NOISE[y1 * NOISE_N + x0];
+    const d = NOISE[y1 * NOISE_N + x1];
+    const top = a + (b - a) * sx;
+    const bot = c + (d - c) * sx;
+    return top + (bot - top) * sy;
+  }
+
+  function rgb2hsv(r, g, b){
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0;
+    if (d > 1e-6){
+      if (max === r) h = ((g - b) / d) % 6;
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+      if (h < 0) h += 1;
+    }
+    return [h, max <= 1e-6 ? 0 : d / max, max];
+  }
+
+  function hsv2rgb(h, s, v){
+    h = ((h % 1) + 1) % 1;
+    const i = Math.floor(h * 6);
+    const f = h * 6 - i;
+    const p = v * (1 - s);
+    const q = v * (1 - f * s);
+    const t = v * (1 - (1 - f) * s);
+    let r, g, b;
+    switch (i % 6){
+      case 0: r = v; g = t; b = p; break;
+      case 1: r = q; g = v; b = p; break;
+      case 2: r = p; g = v; b = t; break;
+      case 3: r = p; g = q; b = v; break;
+      case 4: r = t; g = p; b = v; break;
+      default: r = v; g = p; b = q; break;
+    }
+    return [r * 255, g * 255, b * 255];
+  }
+
+  function clamp255(v){ return v < 0 ? 0 : (v > 255 ? 255 : v); }
+  function wrap01(v){ return ((v % 1) + 1) % 1; }
+  function shortestHue(from, to){
+    let d = wrap01(to) - wrap01(from);
+    if (d > 0.5) d -= 1;
+    if (d < -0.5) d += 1;
+    return d;
+  }
+  function smoothstep(a, b, x){
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  }
+
+  // ---------- 图片预处理 ----------
+  function loadImage(src){
+    return new Promise(function(resolve, reject){
+      const img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function buildEdge(data, w, h){
+    const edge = new Float32Array(w * h);
+    const A = function(x, y){
+      if (x < 0 || y < 0 || x >= w || y >= h) return 0;
+      return data[(y * w + x) * 4 + 3];
+    };
+    for (let y = 0; y < h; y++){
+      for (let x = 0; x < w; x++){
+        const a = A(x, y);
+        if (a <= 8) continue;
+        const m = Math.max(a - A(x - 1, y), a - A(x + 1, y), a - A(x, y - 1), a - A(x, y + 1)) / 255;
+        edge[y * w + x] = Math.min(1, Math.max(0, m) * 1.9);
+      }
+    }
+    return edge;
+  }
+
+  function prepareSpecies(sp, imgs){
+    sp.imgs = imgs;
+    sp.fh = Math.max(1, Math.round(sp.fw * imgs[0].height / imgs[0].width));
+    sp.src = imgs.map(function(img){
+      const c = document.createElement("canvas");
+      c.width = sp.fw; c.height = sp.fh;
+      const g = c.getContext("2d", { willReadFrequently:true });
+      g.imageSmoothingEnabled = false;
+      g.drawImage(img, 0, 0, sp.fw, sp.fh);
+      const d = g.getImageData(0, 0, sp.fw, sp.fh);
+      return { data:d.data, edge:buildEdge(d.data, sp.fw, sp.fh) };
+    });
+  }
+
+  // ---------- 卡片 ----------
+  function buildCards(){
+    const grid = document.getElementById("grid");
+    EFFECTS.forEach(function(e, ei){
+      const card = document.createElement("article");
+      card.className = "card " + e.cls;
+      card.innerHTML =
+        '<div class="card-head">' +
+          '<span class="badge ' + e.cls + '">' + e.name.charAt(0) + '</span>' +
+          '<div><h3>' + e.name + '<span class="en">' + e.en + '</span></h3>' +
+          '<p class="sub">' + e.desc + '</p></div>' +
+        '</div>' +
+        '<canvas width="' + W + '" height="' + H + '"></canvas>' +
+        '<div class="species">' + SPECIES.map(function(s){ return s.name; }).join(" · ") + '</div>' +
+        '<div class="tags">' + e.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div>' +
+        '<div class="meter"><span>效果强度</span><b data-role="strength">0.00×</b></div>';
+      grid.appendChild(card);
+
+      e.canvas = card.querySelector("canvas");
+      e.ctx = e.canvas.getContext("2d");
+      e.ctx.imageSmoothingEnabled = false;
+      e.strengthEl = card.querySelector('[data-role="strength"]');
+      e.stars = [];
+      e.nextStar = 0;
+      e.dots = [];
+
+      e.fish = SPECIES.map(function(sp, i){
+        const off = document.createElement("canvas");
+        off.width = sp.fw; off.height = sp.fh;
+        const offCtx = off.getContext("2d");
+        return {
+          sp: sp,
+          laneY: [62, 132, 202][i],
+          basePhase: i * 2.05 + ei * 0.75,
+          speed: 0.42 + i * 0.07,
+          amp: 92 - i * 6,
+          frame: 0,
+          cx: W * 0.5,
+          cy: [62, 132, 202][i],
+          trail: [],
+          off: off,
+          offCtx: offCtx,
+          out: offCtx.createImageData(sp.fw, sp.fh)
+        };
+      });
+    });
+  }
+
+  // ---------- 逐像素模拟 ----------
+  function sampleChannel(data, w, h, x, y, ch, fallback){
+    const xi = Math.round(x), yi = Math.round(y);
+    if (xi < 0 || yi < 0 || xi >= w || yi >= h) return fallback;
+    const i = (yi * w + xi) * 4;
+    if (data[i + 3] < 24) return fallback;
+    return data[i + ch];
+  }
+
+  function processFrame(inst, palette, t, strength){
+    const sp = inst.sp;
+    const src = sp.src[inst.frame].data;
+    const edge = sp.src[inst.frame].edge;
+    const out = inst.out.data;
+    const w = sp.fw, h = sp.fh;
+    const phase = inst.basePhase * 6.2831853;
+    const flow = t * CFG.flowSpeed;
+    const mix = CFG.mix * strength;
+    const flickAmt = CFG.flicker * strength;
+    const edgeAmt = CFG.edge * strength;
+
+    for (let y = 0; y < h; y++){
+      for (let x = 0; x < w; x++){
+        const i = (y * w + x) * 4;
+        const a = src[i + 3];
+        if (a <= 8){ out[i + 3] = 0; continue; }
+
+        const br = src[i], bg = src[i + 1], bb = src[i + 2];
+        const lum = (0.299 * br + 0.587 * bg + 0.114 * bb) / 255;
+        const n = noise2(
+          (x / w) * CFG.noiseScale + flow * 0.9 + phase,
+          (y / h) * CFG.noiseScale - flow * 0.7 + phase * 0.6
+        );
+        const e = edge[y * w + x];
+        let r = br, g = bg, b = bb;
+
+        if (palette === "silver"){
+          // 冷白金属 + 镀膜：大面积银化，强高光允许局部过曝，边缘冰蓝镀膜
+          const band = 0.5 + 0.5 * Math.sin((x / w) * 3.6 - t * CFG.flowSpeed * 6.2831853 + n * 2.1);
+          const spec = Math.pow(band, 2.2);
+          const tint = (0.14 + 0.42 * lum) * mix;
+          r += (205 - r) * tint;
+          g += (228 - g) * tint;
+          b += (248 - b) * tint;
+
+          const hi = smoothstep(0.30, 0.88, lum) * (0.35 + 0.65 * spec) * mix * 0.95;
+          r += (255 - r) * hi;
+          g += (255 - g) * hi;
+          b += (255 - b) * hi;
+
+          const film = smoothstep(0.20, 0.72, n) * (0.10 + 0.26 * lum) * mix;
+          const filmCol = hsv2rgb(0.55 + 0.07 * Math.sin(t * 0.5 + n * 3.0), 0.45, 1);
+          r += (filmCol[0] - r) * film;
+          g += (filmCol[1] - g) * film;
+          b += (filmCol[2] - b) * film;
+
+          if (e > 0.001){
+            const k = e * edgeAmt * 1.5;
+            r += (255 - r) * k;
+            g += (255 - g) * k;
+            b += (255 - b) * k;
+
+            const coat = hsv2rgb(0.58 + 0.08 * Math.sin(t * 0.4 + n * 2.4), 0.35, 1);
+            const kk = e * edgeAmt * 0.55;
+            r += (coat[0] - r) * kk;
+            g += (coat[1] - g) * kk;
+            b += (coat[2] - b) * kk;
+          }
+        } else if (palette === "gold"){
+          // 暖金：强色相收拢 + 高饱和 + 双层流动光带 + 金色边缘
+          const hsv = rgb2hsv(br, bg, bb);
+          const dh = shortestHue(hsv[0], 0.105);
+          const pull = Math.min(0.98, 1.9 * mix);
+          hsv[0] = wrap01(hsv[0] + dh * pull);
+          hsv[1] = Math.min(1, hsv[1] * 1.25 + 0.18);
+
+          const band = Math.pow(0.5 + 0.5 * Math.sin((x / w) * 4.6 - t * CFG.flowSpeed * 6.2831853 + n * 1.9), 3);
+          const band2 = Math.pow(0.5 + 0.5 * Math.sin((x / w) * 9.0 + (y / h) * 3.0 - t * CFG.flowSpeed * 8.0 + n * 1.2), 6);
+          hsv[2] = Math.min(1, hsv[2] * (1 + 0.35 * band * strength) + 0.06 * band * strength + 0.04 * band2 * strength);
+
+          const gc = hsv2rgb(hsv[0], hsv[1], hsv[2]);
+          const k = mix * (0.45 + 0.55 * lum);
+          r += (gc[0] - r) * k;
+          g += (gc[1] - g) * k;
+          b += (gc[2] - b) * k;
+
+          const hi = (0.35 * band + 0.25 * band2) * (0.40 + 0.60 * lum) * mix * 1.1;
+          r += (255 - r) * hi;
+          g += (238 - g) * hi;
+          b += (140 - b) * hi;
+
+          if (e > 0.001){
+            const k2 = e * edgeAmt * 1.4;
+            r += (255 - r) * k2;
+            g += (225 - g) * k2;
+            b += (140 - b) * k2;
+          }
+        } else {
+          // 彩虹：高饱和多色相 + 色带 + 强虹彩边缘 + 更明显色散
+          const disp = CFG.dispersion * strength * 1.2;
+          let nx = (x - w * 0.5) / w;
+          let ny = (y - h * 0.5) / h;
+          const len = Math.sqrt(nx * nx + ny * ny) || 1;
+          nx /= len; ny /= len;
+
+          const rr = sampleChannel(src, w, h, x + nx * disp, y + ny * disp, 0, br);
+          const bb2 = sampleChannel(src, w, h, x - nx * disp, y - ny * disp, 2, bb);
+
+          const shift = ((n - 0.5) * 1.2 + Math.sin(t * CFG.flowSpeed * 6.2831853 + phase) * 0.9) * CFG.hueRange * strength;
+          const hsv = rgb2hsv(rr, bg, bb2);
+          hsv[1] = Math.min(1, hsv[1] * 1.35 + 0.12);
+          hsv[2] = Math.min(1, hsv[2] * (1 + 0.10 * strength));
+          const hueRgb = hsv2rgb(hsv[0] + shift, hsv[1], hsv[2]);
+
+          r = br + (hueRgb[0] - br) * mix;
+          g = bg + (hueRgb[1] - bg) * mix;
+          b = bb + (hueRgb[2] - bb) * mix;
+
+          const bandHue = wrap01((x / w) * 1.4 + (y / h) * 0.6 + t * 0.22 + n * 0.4);
+          const bc = hsv2rgb(bandHue, 0.95, 1);
+          const bk = (0.08 + 0.20 * smoothstep(0.35, 0.8, n)) * mix * strength;
+          r += (bc[0] - r) * bk;
+          g += (bc[1] - g) * bk;
+          b += (bc[2] - b) * bk;
+
+          if (e > 0.001){
+            const ih = wrap01(t * 0.06 + (x / w) * 1.3 + (y / h) * 0.9 + n * 0.35 + phase * 0.1);
+            const ir = hsv2rgb(ih, 0.95, 1);
+            const k = e * edgeAmt * 1.5;
+            r += (ir[0] - r) * k;
+            g += (ir[1] - g) * k;
+            b += (ir[2] - b) * k;
+
+            const kGlint = e * edgeAmt * 0.4;
+            r += (255 - r) * kGlint;
+            g += (255 - g) * kGlint;
+            b += (255 - b) * kGlint;
+          }
+        }
+
+        const flick = 1 + Math.sin(t * 6.2 + phase + n * 4) * 0.05 * flickAmt;
+        out[i] = clamp255(r * flick);
+        out[i + 1] = clamp255(g * flick);
+        out[i + 2] = clamp255(b * flick);
+        out[i + 3] = a;
+      }
+    }
+    inst.offCtx.putImageData(inst.out, 0, 0);
+  }
+
+  // ---------- 粒子层 ----------
+  function rgba(col, a){
+    return "rgba(" + Math.round(col[0]) + "," + Math.round(col[1]) + "," + Math.round(col[2]) + "," + Math.max(0, Math.min(1, a)).toFixed(3) + ")";
+  }
+
+  function softDot(ctx, x, y, r, col, alpha){
+    if (r <= 0.2 || alpha <= 0.002) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rgba(col, alpha));
+    g.addColorStop(0.35, rgba(col, alpha * 0.55));
+    g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function particleColor(e, t, i, star){
+    if (e.palette === "silver") return star ? [246,252,255] : [208,234,248];
+    if (e.palette === "gold") return star ? [255,231,170] : [255,209,122];
+    const hue = Math.round(((t * 0.035 + i * 0.17) % 1) * 12) / 12;
+    return hsv2rgb(hue, 0.55, 1);
+  }
+
+  function drawTrails(e, t){
+    if (CFG.trail <= 0.01 || compare) return;
+    const ctx = e.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    for (let fi = 0; fi < e.fish.length; fi++){
+      const inst = e.fish[fi];
+      const pts = inst.trail;
+      if (!pts || pts.length < 2) continue;
+
+      for (let i = 0; i < pts.length - 1; i++){
+        const k = 1 - i / (pts.length - 1);
+        const a = (0.08 + 0.30 * CFG.trail) * Math.pow(k, 1.4);
+        let col;
+        if (e.palette === "silver") col = [205,232,245];
+        else if (e.palette === "gold") col = [255,205,115];
+        else col = hsv2rgb((t * 0.05 + fi * 0.18 + i * 0.05) % 1, 0.55, 1);
+
+        ctx.strokeStyle = rgba(col, a);
+        ctx.lineWidth = (2.5 + 18 * CFG.trail) * k;
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function spawnStar(e, t){
+    const inst = e.fish[Math.floor(Math.random() * e.fish.length)];
+    const ang = Math.random() * Math.PI * 2;
+    const rad = 16 + Math.random() * 46;
+    e.stars.push({
+      x: Math.max(14, Math.min(W - 14, inst.cx + Math.cos(ang) * rad)),
+      y: Math.max(14, Math.min(H - 14, inst.cy + Math.sin(ang) * rad * 0.7)),
+      born: t,
+      life: 0.8 + Math.random() * 0.4,
+      size: CFG.starSize * (0.7 + Math.random() * 0.5),
+      tex: PARTICLE.stars[Math.floor(Math.random() * PARTICLE.stars.length)],
+      col: particleColor(e, t, e.stars.length, true)
+    });
+  }
+
+  function updateStars(e, t){
+    if (compare || CFG.starRate <= 0.01){
+      e.stars.length = 0;
+      return;
+    }
+    if (t >= e.nextStar){
+      spawnStar(e, t);
+      const interval = 1 / Math.max(0.08, CFG.starRate);
+      e.nextStar = t + interval * (0.7 + Math.random() * 0.6);
+    }
+    for (let i = e.stars.length - 1; i >= 0; i--){
+      if (t - e.stars[i].born > e.stars[i].life) e.stars.splice(i, 1);
+    }
+  }
+
+  function drawStars(e, t){
+    const ctx = e.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < e.stars.length; i++){
+      const s = e.stars[i];
+      const p = Math.max(0, Math.min(1, (t - s.born) / s.life));
+      const fade = Math.sin(Math.PI * p);
+      const a = fade * CFG.starIntensity;
+      if (a <= 0.01) continue;
+
+      let col;
+      if (e.palette === "silver") col = [255,255,255];
+      else if (e.palette === "gold") col = [255,226,156];
+      else col = s.col;
+
+      const size = s.size * (0.55 + 0.5 * fade) * 3.0;
+      softDot(ctx, s.x, s.y, size * 0.75, col, Math.min(1, a) * 0.32);
+
+      const tex = tinted(s.tex, col);
+      if (!tex) continue;
+
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.globalAlpha = Math.min(1, a);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(tex, -size * 0.5, -size * 0.5, size, size);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function ensureDots(e){
+    const n = Math.round(CFG.dotCount);
+    while (e.dots.length < n){
+      e.dots.push({
+        bx: 24 + Math.random() * (W - 48),
+        by: 24 + Math.random() * (H - 48),
+        ph: Math.random() * Math.PI * 2,
+        r: 0.7 + Math.random() * 0.7,
+        tint: Math.random(),
+        tex: (Math.random() < 0.62 ? PARTICLE.plankton : PARTICLE.star06) || PARTICLE.plankton
+      });
+    }
+    if (e.dots.length > n) e.dots.length = n;
+  }
+
+  function drawDots(e, t){
+    const ctx = e.ctx;
+    ensureDots(e);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < e.dots.length; i++){
+      const d = e.dots[i];
+      const x = d.bx + Math.sin(t * 0.22 + d.ph) * 9;
+      const y = d.by + Math.cos(t * 0.18 + d.ph * 1.3) * 7;
+      const tw = 0.55 + 0.45 * Math.sin(t * 1.6 + d.ph);
+      const a = CFG.dotIntensity * 0.60 * tw;
+
+      let glowCol, tintCol;
+      if (e.palette === "silver"){
+        glowCol = [210,235,250];
+        tintCol = [228,244,255];
+      } else if (e.palette === "gold"){
+        glowCol = [255,210,130];
+        tintCol = [255,226,160];
+      } else {
+        glowCol = hsv2rgb((t * 0.03 + d.tint) % 1, 0.55, 1);
+        tintCol = glowCol;
+      }
+
+      const height = CFG.dotSize * d.r * 7.5;
+      softDot(ctx, x, y, height * 0.55, glowCol, a * 0.45);
+
+      if (!d.tex) continue;
+      const width = Math.max(2, height * d.tex.width / d.tex.height);
+      const tex = (d.tex === PARTICLE.plankton) ? tinted(d.tex, [255,240,196]) : tinted(d.tex, tintCol);
+      if (!tex) continue;
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, a * 1.3);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(tex, x - width * 0.5, y - height * 0.5, width, height);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ---------- 绘制 ----------
+  function drawCard(e, t){
+    const ctx = e.ctx;
+    ctx.clearRect(0, 0, W, H);
+    const strength = CFG[e.strengthKey];
+
+    // 1. 计算位置并写入拖尾历史
+    for (let i = 0; i < e.fish.length; i++){
+      const inst = e.fish[i];
+      const ph = inst.basePhase;
+      inst.cx = W * 0.5 + Math.sin(t * inst.speed + ph) * inst.amp;
+      inst.cy = inst.laneY + Math.sin(t * 0.8 + ph * 1.3) * 4;
+      inst.dir = Math.cos(t * inst.speed + ph) > 0 ? 1 : -1;
+      inst.frame = Math.floor(t * 2.6 + ph * 3) % 2;
+
+      if (!compare && CFG.trail > 0.01){
+        inst.trail.unshift({ x: inst.cx, y: inst.cy });
+        const maxPts = 4 + Math.round(CFG.trail * 14);
+        if (inst.trail.length > maxPts) inst.trail.length = maxPts;
+      } else if (inst.trail.length){
+        inst.trail.length = 0;
+      }
+    }
+
+    // 2. 拖尾在鱼身后
+    drawTrails(e, t);
+
+    // 3. 鱼体
+    for (let i = 0; i < e.fish.length; i++){
+      const inst = e.fish[i];
+      const sp = inst.sp;
+      ctx.save();
+      ctx.translate(inst.cx, inst.cy);
+      if (inst.dir > 0) ctx.scale(-1, 1);
+      ctx.imageSmoothingEnabled = false;
+
+      if (compare || strength <= 0.001){
+        ctx.drawImage(sp.imgs[inst.frame], -sp.fw * 0.5, -sp.fh * 0.5, sp.fw, sp.fh);
+      } else {
+        processFrame(inst, e.palette, t, strength);
+        ctx.drawImage(inst.off, -sp.fw * 0.5, -sp.fh * 0.5, sp.fw, sp.fh);
+      }
+      ctx.restore();
+    }
+
+    // 4. 星点与光尘在鱼身前
+    if (!compare){
+      updateStars(e, t);
+      drawStars(e, t);
+      drawDots(e, t);
+    } else {
+      e.stars.length = 0;
+    }
+
+    if (e.strengthEl){
+      e.strengthEl.textContent = strength.toFixed(2) + "×" + (compare ? " · 原图" : "");
+      e.strengthEl.style.color = e.cls === "rainbow" ? "#ffd4e6" : (e.cls === "gold" ? "#ffd479" : "#e2f3fb");
+    }
+  }
+
+  function drawAll(t){
+    EFFECTS.forEach(function(e){ drawCard(e, t); });
+  }
+
+  // ---------- 控件 ----------
+  const CTRLS = [
+    ["flowSpeed", "流动速度", 0, 0.4, 0.01, 2],
+    ["silverStrength", "银色强度", 0, 1.5, 0.01, 2],
+    ["goldStrength", "金色强度", 0, 1.5, 0.01, 2],
+    ["rainbowStrength", "彩虹强度", 0, 1.5, 0.01, 2],
+    ["edge", "边缘高光强度", 0, 1.5, 0.01, 2],
+    ["hueRange", "彩虹色相范围", 0, 0.5, 0.01, 2],
+    ["dispersion", "色散偏移（彩虹）", 0, 5, 0.1, 1],
+    ["noiseScale", "噪波尺度", 0.5, 10, 0.1, 1],
+    ["flicker", "闪烁", 0, 1, 0.01, 2],
+    ["mix", "效果混合（保辨识度）", 0, 1, 0.01, 2],
+    ["starRate", "粒子 · 星点频率", 0, 4, 0.05, 2],
+    ["starSize", "粒子 · 星点大小", 3, 24, 0.5, 1],
+    ["starIntensity", "粒子 · 星点亮度", 0, 1.5, 0.01, 2],
+    ["dotCount", "粒子 · 光点数量", 0, 20, 1, 0],
+    ["dotSize", "粒子 · 光点大小", 0.5, 8, 0.1, 1],
+    ["dotIntensity", "粒子 · 光点亮度", 0, 1.5, 0.01, 2],
+    ["trail", "粒子 · 拖尾（0=关）", 0, 1, 0.01, 2]
+  ];
+
+  function buildControls(){
+    const box = document.getElementById("controls");
+    CTRLS.forEach(function(c){
+      const key = c[0], label = c[1], min = c[2], max = c[3], step = c[4], digits = c[5];
+      const wrap = document.createElement("div");
+      wrap.className = "ctrl";
+      wrap.innerHTML =
+        '<div class="row"><label for="c_' + key + '">' + label + '</label><output id="o_' + key + '"></output></div>' +
+        '<input id="c_' + key + '" type="range" min="' + min + '" max="' + max + '" step="' + step + '">';
+      box.appendChild(wrap);
+      const input = wrap.querySelector("input");
+      const out = wrap.querySelector("output");
+      input.value = CFG[key];
+      out.textContent = Number(CFG[key]).toFixed(digits);
+      input.addEventListener("input", function(){
+        CFG[key] = parseFloat(input.value);
+        out.textContent = CFG[key].toFixed(digits);
+        if (paused) drawAll(time);
+      });
+      c._input = input; c._out = out; c._digits = digits;
+    });
+  }
+
+  function syncControls(){
+    CTRLS.forEach(function(c){
+      if (c._input){
+        c._input.value = CFG[c[0]];
+        c._out.textContent = Number(CFG[c[0]]).toFixed(c._digits);
+      }
+    });
+  }
+
+  // ---------- 主循环 ----------
+  function loop(ms){
+    if (!lastMs) lastMs = ms;
+    const dt = Math.min(0.05, Math.max(0, (ms - lastMs) / 1000));
+    lastMs = ms;
+    if (!paused) time += dt;
+    drawAll(time);
+    requestAnimationFrame(loop);
+  }
+
+  Promise.all([
+    Promise.all(SPECIES.map(function(sp){
+      return Promise.all(sp.frames.map(loadImage)).then(function(imgs){
+        prepareSpecies(sp, imgs);
+        return sp;
+      });
+    })),
+    loadParticles()
+  ]).then(function(){
+    buildCards();
+    buildControls();
+
+    document.getElementById("pauseBtn").addEventListener("click", function(){
+      paused = !paused;
+      this.textContent = paused ? "继续动画" : "暂停动画";
+      this.classList.toggle("on", paused);
+    });
+    document.getElementById("compareBtn").addEventListener("click", function(){
+      compare = !compare;
+      this.textContent = compare ? "恢复效果" : "对比原图";
+      this.classList.toggle("on", compare);
+      drawAll(time);
+    });
+    document.getElementById("resetBtn").addEventListener("click", function(){
+      Object.assign(CFG, DEFAULTS);
+      syncControls();
+      drawAll(time);
+    });
+
+    drawAll(time);
+    requestAnimationFrame(loop);
+  }).catch(function(err){
+    console.error(err);
+    document.querySelector(".lead").textContent = "鱼图加载失败：" + err;
+  });
+})();
+</script>
+</body>
+</html>

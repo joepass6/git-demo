@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海洞 · 鱼体 Shader 实验 · 8 种效果</title>
+<style>
+  :root{
+    --bg:#050f15; --panel:rgba(8,24,30,.78); --line:rgba(140,225,235,.16);
+    --text:#dff2f4; --muted:#8fb2b8; --cyan:#7fe6df;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(1100px 700px at 15% -10%, #123b44 0%, rgba(18,59,68,0) 62%),
+      radial-gradient(900px 650px at 100% 0%, #1a2344 0%, rgba(26,35,68,0) 60%),
+      linear-gradient(180deg,var(--bg) 0%,#071820 55%,#030d13 100%);
+    color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:1420px;margin:0 auto;padding:28px 22px 36px}
+  .eyebrow{font-size:12px;letter-spacing:.24em;color:var(--cyan);opacity:.8;font-weight:600}
+  h1{margin:9px 0 7px;font-size:29px;letter-spacing:.01em;font-weight:650}
+  .lead{margin:0;max-width:980px;color:var(--muted);font-size:13.5px;line-height:1.75}
+  .lead b{color:#c8e6ea;font-weight:600}
+
+  .toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+  button{border:1px solid rgba(140,225,235,.26);background:rgba(120,225,230,.07);color:#d9f7f7;
+    font-size:12px;padding:7px 12px;border-radius:9px;cursor:pointer;font-family:inherit}
+  button:hover{background:rgba(120,225,230,.14)}
+  button.on{border-color:rgba(255,205,115,.55);color:#ffd479;background:rgba(255,190,90,.10)}
+  .note{font-size:11.5px;color:#7fa3a9}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+  @media(max-width:1180px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:620px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    position:relative;border:1px solid var(--line);border-radius:14px;padding:11px 11px 10px;
+    background:linear-gradient(180deg,rgba(16,42,50,.72),rgba(7,22,28,.88));
+    box-shadow:0 14px 32px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035);
+    overflow:hidden;
+  }
+  .card:before{
+    content:"";position:absolute;inset:-45% -20% auto;height:70%;pointer-events:none;
+    background:radial-gradient(closest-side,var(--accent-soft,rgba(127,230,223,.09)),transparent 72%);
+  }
+  .card-head{display:flex;align-items:center;gap:9px;margin-bottom:8px;position:relative}
+  .idx{
+    width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;color:var(--accent,#7fe6df);
+    border:1px solid color-mix(in srgb,var(--accent,#7fe6df) 55%,transparent);
+    background:color-mix(in srgb,var(--accent,#7fe6df) 12%,transparent);
+    font-variant-numeric:tabular-nums;
+  }
+  .card h2{margin:0;font-size:13.5px;font-weight:600;line-height:1.25}
+  .card .en{display:block;font-size:9px;letter-spacing:.16em;color:var(--muted);margin-top:2px;font-weight:600}
+
+  canvas{display:block;width:100%;aspect-ratio:360/230;image-rendering:pixelated;border-radius:9px;
+    background:radial-gradient(70% 80% at 50% 48%, #0d2a33 0%, #071a21 72%, #041016 100%);
+    border:1px solid rgba(255,255,255,.05)}
+  .desc{margin:6px 0 7px;font-size:10.5px;line-height:1.55;color:#86a9af;min-height:32px}
+
+  .ctrls{display:grid;gap:5px}
+  .ctrl{display:grid;grid-template-columns:64px 1fr 34px;gap:6px;align-items:center}
+  .ctrl span{font-size:10px;color:#a9c6ca;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ctrl output{font-size:10px;color:var(--accent,#7fe6df);text-align:right;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;height:3px;-webkit-appearance:none;appearance:none;border-radius:99px;
+    background:rgba(160,220,225,.18);outline:none;accent-color:var(--accent,#7fe6df)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;
+    background:var(--accent,#7fe6df);border:1px solid rgba(255,255,255,.35);cursor:pointer;
+    box-shadow:0 0 8px color-mix(in srgb,var(--accent,#7fe6df) 55%,transparent)}
+  input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--accent,#7fe6df);border:none;cursor:pointer}
+
+  footer{margin-top:18px;color:#75979d;font-size:11.5px;line-height:1.8}
+  footer b{color:#a9c9cd;font-weight:600}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="eyebrow">FISH SPRITE SHADER LAB · 8 EFFECTS</div>
+    <h1>鱼体 Shader 实验 · 8 种效果</h1>
+    <p class="lead">全部使用工程里的实际鱼图逐像素模拟，每张卡一种独立 shader，参数单独可调：<b>水下折射、焦散光斑、菲涅尔边缘、溶解浮现、薄膜虹彩、全息幽灵、能量脉冲、故障撕裂</b>。本页只展示 shader 本体，不含星点或浮游光点粒子层；可随时切原图对比。</p>
+    <div class="toolbar">
+      <button id="compareBtn">对比原图</button>
+      <button id="pauseBtn">暂停动画</button>
+      <button id="resetBtn">重置全部参数</button>
+      <span class="note">八种效果共用小丑鱼 / 蓝丝绒雀鲷 / 白尾倒吊三种鱼体。</span>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <b>说明：</b>本页为 shader 观感实验，鱼图与效果全部在浏览器内实时计算，自包含单页，不依赖后台服务。所有效果只作用在鱼体像素上，不修改工程资源；选定方向后再落到 Unity shader。
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const SEEK = parseFloat(new URLSearchParams(location.search).get("t") || "0") || 0;
+  const W = 360, H = 230;
+
+  const SPECIES = [
+    { name:"小丑鱼", fw:150, frames:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAMCAYAAABiDJ37AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAB5SURBVDhPrdGLCYAwDEXR7OAObuJALuCqjlJJIeV5i7UGHwT6Mactmk3k2JbixfVUHDr3tdYvqIIpNJ43KvZ00Y/1NhGOid7mREaYznmJhmZBD3srGotm1m1GKTYNciMadUz005PfwAbwp8SCnkaMYAeMovhTsUdzAV8cekFVSCiPAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAKCAYAAAC5Sw6hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABtSURBVChTnZCBCcAgDASzQ3foJh2oC3TVjtKicPK+QmMfHjTxL2rEh65je4q9vqQCuM+9egnGdDWgFGwWRL5WWAf2qR5UsdehDfYXpOcrjGJEDE0MJAXyhob0RjqkQWZPcwhrQECGz6aQdRcUvVgmNA5huA1OAAAAAElFTkSuQmCC"] },
+    { name:"蓝丝绒雀鲷", fw:150, frames:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAPCAYAAAAVk7TYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAC4SURBVDhPtZKxDYMwFEShSUGTdBkhe6RgiEzFHpmCWTIDdSIXZ50fH8kYctIVxvY93Tdd16Db8PzSPHNIHjy+55UPAyPA/fra9C4gR5MCHFIDqwJyPNNnySEOqQEyO93JC4EYdgbQn6EAXfpHcUkwhnMd2Z+igOkj7c3kGhCdYV7XwyJQqwsYf450oBWW7mta7rCZ3AITKIfyB+HGFojNIxMkrUAS60eOgFGrU6QJeNO/gCS25X6kH1tsv9p1Q6iyAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAANCAYAAABcrsXuAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAC0SURBVDhPnZHBDcJADASTD498wo8S6CMPikhV6YMqqIUaeIMssdZ6Y6MYS6tc7s47tm8YmnGelrdK7xwONYJu98dOLRCbXebVTbC2b6UMZDlhg6vcni9P7kAYxJ0HAJtlIF1n4kk4hAGn8eqXAVFT/f+lAAGZxZ1AHYApjAsjg1EG6AiFp28C/QOxPDbfQbgTUwZBAboPWb6bfSMAENnbAMCVVefqV4a2C/G5dtYCHI2qgCo+dx2G3KCQFWAAAAAASUVORK5CYII="] },
+    { name:"白尾倒吊", fw:150, frames:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAASCAYAAABFGc6jAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACwSURBVEhLxZQxDsMgDEVzpgy9SoeO2XuyXChjr9A1QyoPL7J+INgw9EtPUQD7CYSYpmTWeT4iaF0ovsHr/WmSFkWbl9aEZAi259JFSDYi8PxfYlvVgl6qIs6Uhfv3cSnOgOhwOUUssnn79sq4SLcSBEgIc61/Hbdcjs6LtDBLcUeIdGe9cHTWtyrTohGqN88y+iIotzILQn2/tFGLpojUhCVUYmNhEckIIS3xQRhBa3/xfG7qsY8jNAAAAABJRU5ErkJggg==","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAARCAYAAAAougcOAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACnSURBVDhPtZQxDsIwEATzphR8hYKSnpfxIUq+QEsRtMVE1sbk7hxYaYqc7jx2rGSaCrnP85LB58K0w5fbM6QkyS7c6wlFLP44X4dIiY4I4KsAuw9UQbA0WQXCB0aQZCNAQpM28X6dNsMZuM9dgUBAqEfPXidd0egp4O93wutad+/5hQR2RUc/xJREUYP/JnyRiFCicCKX9XCBaikJqcigJGiDLIPPKh84eyG0NO1bEQAAAABJRU5ErkJggg=="] }
+  ];
+
+  const EFFECTS = [
+    {
+      id:"refract", name:"水下折射", en:"UNDERWATER REFRACTION", accent:"#7fd8ff", species:0,
+      desc:"鱼体像素随水波轻微错位，边缘带一点冷色色散。",
+      params:[
+        ["amp","扭曲强度",0,6,0.1,3.4,1],
+        ["speed","流动速度",0,3,0.05,1.1,2],
+        ["scale","波纹尺度",0.3,3,0.05,1.0,2]
+      ]
+    },
+    {
+      id:"caustic", name:"焦散光斑", en:"CAUSTICS", accent:"#6ff0e0", species:2,
+      desc:"水下焦散光斑在鱼身上流动，亮部局部提亮。",
+      params:[
+        ["strength","焦散强度",0,1.5,0.01,0.75,2],
+        ["scale","光斑尺度",0.04,0.4,0.005,0.16,3],
+        ["speed","流动速度",0,3,0.05,1.0,2]
+      ]
+    },
+    {
+      id:"fresnel", name:"菲涅尔边缘", en:"FRESNEL RIM", accent:"#8ff5d2", species:1,
+      desc:"沿鱼体轮廓叠加朝外的冷色边缘光，内部保持原色。",
+      params:[
+        ["strength","边缘强度",0,2,0.01,1.2,2],
+        ["width","边缘锐度",0.2,3,0.05,1.1,2],
+        ["hue","边缘色相",0,1,0.01,0.52,2]
+      ]
+    },
+    {
+      id:"dissolve", name:"溶解浮现", en:"DISSOLVE", accent:"#9dffd9", species:0,
+      desc:"噪波阈值溶解，鱼体逐渐消失，交界处留下发亮边缘。",
+      params:[
+        ["progress","溶解进度",0,1,0.01,0.32,2],
+        ["edge","亮边宽度",0.02,0.4,0.005,0.10,3],
+        ["glow","亮边强度",0,2,0.01,1.3,2]
+      ]
+    },
+    {
+      id:"film", name:"薄膜虹彩", en:"THIN FILM", accent:"#d9a6ff", species:1,
+      desc:"油膜式色相在鱼体表面缓慢流动，边缘出现虹彩。",
+      params:[
+        ["strength","薄膜强度",0,1,0.01,0.80,2],
+        ["speed","流动速度",0,2,0.02,0.60,2],
+        ["rim","虹彩边缘",0,1.5,0.01,1.0,2]
+      ]
+    },
+    {
+      id:"holo", name:"全息幽灵", en:"HOLOGRAM", accent:"#87f6ff", species:0,
+      desc:"半透明青色鱼体、移动扫描线与轻微闪烁，像投影。",
+      params:[
+        ["transparency","透明度",0,0.9,0.01,0.30,2],
+        ["density","扫描线密度",0.02,0.5,0.005,0.28,3],
+        ["rim","边缘光",0,1.5,0.01,1.1,2]
+      ]
+    },
+    {
+      id:"pulse", name:"能量脉冲", en:"ENERGY PULSE", accent:"#ffd479", species:0,
+      desc:"鱼体边缘持续脉冲，并有光环从身体向外扩散。",
+      params:[
+        ["strength","脉冲强度",0,1.5,0.01,1.0,2],
+        ["speed","脉冲速度",0.2,3,0.05,1.0,2],
+        ["width","光环宽度",0.5,6,0.1,2.2,1]
+      ]
+    },
+    {
+      id:"glitch", name:"故障撕裂", en:"GLITCH", accent:"#ff8fbf", species:1,
+      desc:"RGB 通道分离与块状横向错位，间歇出现数字撕裂。",
+      params:[
+        ["rgb","RGB 分离",0,8,0.1,2.4,1],
+        ["blocks","块错位比例",0,1,0.01,0.35,2],
+        ["freq","故障频率",0.1,3,0.05,1.0,2]
+      ]
+    }
+  ];
+
+  const NOISE_N = 64;
+  const NOISE = new Float32Array(NOISE_N * NOISE_N);
+  for (let i = 0; i < NOISE.length; i++) NOISE[i] = Math.random();
+
+  let time = SEEK;
+  let lastMs = 0;
+  let paused = false;
+  let compare = false;
+
+  // ---------- 工具 ----------
+  function noise2(x, y){
+    x = ((x % NOISE_N) + NOISE_N) % NOISE_N;
+    y = ((y % NOISE_N) + NOISE_N) % NOISE_N;
+    const x0 = Math.floor(x), y0 = Math.floor(y);
+    const x1 = (x0 + 1) % NOISE_N, y1 = (y0 + 1) % NOISE_N;
+    const fx = x - x0, fy = y - y0;
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    const a = NOISE[y0 * NOISE_N + x0];
+    const b = NOISE[y0 * NOISE_N + x1];
+    const c = NOISE[y1 * NOISE_N + x0];
+    const d = NOISE[y1 * NOISE_N + x1];
+    const top = a + (b - a) * sx;
+    const bot = c + (d - c) * sx;
+    return top + (bot - top) * sy;
+  }
+
+  function hash(n){
+    const s = Math.sin(n) * 43758.5453;
+    return s - Math.floor(s);
+  }
+
+  function rgb2hsv(r, g, b){
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0;
+    if (d > 1e-6){
+      if (max === r) h = ((g - b) / d) % 6;
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+      if (h < 0) h += 1;
+    }
+    return [h, max <= 1e-6 ? 0 : d / max, max];
+  }
+
+  function hsv2rgb(h, s, v){
+    h = ((h % 1) + 1) % 1;
+    const i = Math.floor(h * 6);
+    const f = h * 6 - i;
+    const p = v * (1 - s);
+    const q = v * (1 - f * s);
+    const t = v * (1 - (1 - f) * s);
+    let r, g, b;
+    switch (i % 6){
+      case 0: r = v; g = t; b = p; break;
+      case 1: r = q; g = v; b = p; break;
+      case 2: r = p; g = v; b = t; break;
+      case 3: r = p; g = q; b = v; break;
+      case 4: r = t; g = p; b = v; break;
+      default: r = v; g = p; b = q; break;
+    }
+    return [r * 255, g * 255, b * 255];
+  }
+
+  function clamp255(v){ return v < 0 ? 0 : (v > 255 ? 255 : v); }
+  function wrap01(v){ return ((v % 1) + 1) % 1; }
+  function clamp01(v){ return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+  function rgba(col, a){
+    return "rgba(" + Math.round(col[0]) + "," + Math.round(col[1]) + "," + Math.round(col[2]) + "," + Math.max(0, Math.min(1, a)).toFixed(3) + ")";
+  }
+
+  function softDot(ctx, x, y, r, col, alpha){
+    if (r <= 0.2 || alpha <= 0.002) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rgba(col, alpha));
+    g.addColorStop(0.35, rgba(col, alpha * 0.55));
+    g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function sampleRGBA(src, w, h, x, y, fr, fg, fb, fa){
+    const xi = Math.round(x), yi = Math.round(y);
+    if (xi < 0 || yi < 0 || xi >= w || yi >= h) return [fr, fg, fb, fa];
+    const i = (yi * w + xi) * 4;
+    if (src[i + 3] < 16) return [fr, fg, fb, fa];
+    return [src[i], src[i + 1], src[i + 2], src[i + 3]];
+  }
+
+  // ---------- 图片预处理 ----------
+  function loadImage(src){
+    return new Promise(function(resolve, reject){
+      const img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function buildEdge(data, w, h){
+    const edge = new Float32Array(w * h);
+    const A = function(x, y){
+      if (x < 0 || y < 0 || x >= w || y >= h) return 0;
+      return data[(y * w + x) * 4 + 3];
+    };
+    for (let y = 0; y < h; y++){
+      for (let x = 0; x < w; x++){
+        const a = A(x, y);
+        if (a <= 8) continue;
+        const m = Math.max(a - A(x - 1, y), a - A(x + 1, y), a - A(x, y - 1), a - A(x, y + 1)) / 255;
+        edge[y * w + x] = Math.min(1, Math.max(0, m) * 1.9);
+      }
+    }
+    return edge;
+  }
+
+  function prepareSpecies(sp, imgs){
+    sp.imgs = imgs;
+    sp.fh = Math.max(1, Math.round(sp.fw * imgs[0].height / imgs[0].width));
+    sp.src = imgs.map(function(img){
+      const c = document.createElement("canvas");
+      c.width = sp.fw; c.height = sp.fh;
+      const g = c.getContext("2d", { willReadFrequently:true });
+      g.imageSmoothingEnabled = false;
+      g.drawImage(img, 0, 0, sp.fw, sp.fh);
+      const d = g.getImageData(0, 0, sp.fw, sp.fh);
+      return { data:d.data, edge:buildEdge(d.data, sp.fw, sp.fh) };
+    });
+  }
+
+  // ---------- 每像素效果 ----------
+  function processEffect(e, inst, t){
+    const sp = inst.sp;
+    const src = sp.src[inst.frame].data;
+    const edge = sp.src[inst.frame].edge;
+    const out = inst.out.data;
+    const w = sp.fw, h = sp.fh;
+    const p = e.p;
+    const phase = inst.phase * 6.2831853;
+    const mode = e.id;
+
+    for (let y = 0; y < h; y++){
+      for (let x = 0; x < w; x++){
+        const i = (y * w + x) * 4;
+        const a = src[i + 3];
+        if (a <= 8){ out[i + 3] = 0; continue; }
+
+        const br = src[i], bg = src[i + 1], bb = src[i + 2];
+        const lum = (0.299 * br + 0.587 * bg + 0.114 * bb) / 255;
+        const n = noise2((x / w) * 3.2 + phase, (y / h) * 3.2 + t * 0.08 + phase * 0.4);
+        const ev = edge[y * w + x];
+
+        let r = br, g = bg, b = bb;
+        let outA = a;
+
+        switch (mode){
+          case "refract": {
+            const amp = p.amp * (0.85 + 0.15 * Math.sin(t * 0.7 + phase));
+            const dx = Math.sin(y * 0.12 * p.scale + t * p.speed * 2.2 + n * 1.6) * amp;
+            const dy = Math.cos(x * 0.10 * p.scale + t * p.speed * 1.8 + n * 1.2) * amp * 0.45;
+            const sG = sampleRGBA(src, w, h, x + dx, y + dy, br, bg, bb, a);
+            const sR = sampleRGBA(src, w, h, x + dx + 1.2, y + dy, br, bg, bb, a);
+            const sB = sampleRGBA(src, w, h, x + dx - 1.2, y + dy, br, bg, bb, a);
+            r = sR[0]; g = sG[1]; b = sB[2]; outA = sG[3];
+            break;
+          }
+          case "caustic": {
+            const c1 = Math.sin((x * p.scale + y * p.scale * 0.6) + t * p.speed * 3.2 + n * 2.2);
+            const c2 = Math.sin((x * p.scale * 0.7 - y * p.scale * 1.2) - t * p.speed * 2.6 + n * 1.4);
+            const caus = Math.pow(Math.max(0, 0.5 + 0.5 * c1 * c2), 3);
+            const add = caus * p.strength;
+            r = clamp255(r + 85 * add);
+            g = clamp255(g + 175 * add);
+            b = clamp255(b + 205 * add);
+            break;
+          }
+          case "fresnel": {
+            const rim = Math.min(1, Math.pow(ev, Math.max(0.2, p.width)) * p.strength);
+            const col = hsv2rgb(p.hue, 0.55, 1);
+            r *= 0.93; g *= 0.95; b *= 0.97;
+            r += (col[0] - r) * rim;
+            g += (col[1] - g) * rim;
+            b += (col[2] - b) * rim;
+            break;
+          }
+          case "dissolve": {
+            const prog = clamp01(p.progress + 0.06 * Math.sin(t * 0.9 + phase));
+            const nv = noise2((x / w) * 4.2 + phase, (y / h) * 4.2 + n * 0.6);
+            if (nv < prog){
+              out[i] = 0; out[i + 1] = 0; out[i + 2] = 0; out[i + 3] = 0;
+              continue;
+            }
+            if (nv < prog + Math.max(0.002, p.edge)){
+              const k = 1 - (nv - prog) / Math.max(0.002, p.edge);
+              const col = [165, 255, 236];
+              r = clamp255(r + (col[0] - r) * k * p.glow);
+              g = clamp255(g + (col[1] - g) * k * p.glow);
+              b = clamp255(b + (col[2] - b) * k * p.glow);
+            } else {
+              r *= 0.95; g *= 0.98; b = clamp255(b * 1.03);
+            }
+            break;
+          }
+          case "film": {
+            const hue = wrap01(n * 1.6 + t * p.speed * 0.15 + (x / w) * 0.9 + (y / h) * 0.5);
+            const film = hsv2rgb(hue, 0.9, 1);
+            const k = p.strength * (0.20 + 0.55 * lum);
+            r += (film[0] - r) * k;
+            g += (film[1] - g) * k;
+            b += (film[2] - b) * k;
+
+            const rimCol = hsv2rgb(wrap01(hue + 0.35), 0.95, 1);
+            const kr = Math.min(1, ev * p.rim);
+            r += (rimCol[0] - r) * kr;
+            g += (rimCol[1] - g) * kr;
+            b += (rimCol[2] - b) * kr;
+            break;
+          }
+          case "holo": {
+            // 用亮度重建青色全息体，保证深色鱼也有可见的内部细节
+            const scan = 0.5 + 0.5 * Math.sin((y * 1.15 + t * 62) * p.density);
+            const detail = lum;
+            const scanMul = 0.72 + 0.38 * scan;
+            r = (18 + 55 * detail + 40 * scan) * scanMul + ev * 175 * p.rim;
+            g = (120 + 110 * detail + 55 * scan) * scanMul + ev * 125 * p.rim;
+            b = (150 + 105 * detail + 60 * scan) * scanMul + ev * 125 * p.rim;
+            r = clamp255(r + 55 * ev * p.rim);
+            g = clamp255(g + 35 * ev * p.rim);
+            b = clamp255(b + 35 * ev * p.rim);
+            outA = a * (1 - p.transparency * 0.7) * (0.90 + 0.10 * Math.sin(t * 18 + phase + n * 3));
+            break;
+          }
+          case "pulse": {
+            const beat = 0.5 + 0.5 * Math.sin(t * p.speed * 3 + phase);
+            const rim = Math.min(1, ev * p.strength * (0.55 + 0.75 * beat));
+            r += (150 - r) * rim;
+            g += (255 - g) * rim;
+            b += (255 - b) * rim;
+            const lift = 0.05 * p.strength * beat;
+            r = clamp255(r * (1 + lift));
+            g = clamp255(g * (1 + lift));
+            b = clamp255(b * (1 + lift));
+            break;
+          }
+          case "glitch": {
+            const tick = Math.floor(t * p.freq * 6);
+            const block = Math.floor(y / 7);
+            const seed = hash(block * 12.9898 + tick * 78.233);
+            const active = seed > 1 - p.blocks;
+            const off = active ? (hash(seed * 37.7 + block) - 0.5) * 2 * p.rgb * 2 : 0;
+            const sR = sampleRGBA(src, w, h, x + off + p.rgb, y, br, bg, bb, a);
+            const sG = sampleRGBA(src, w, h, x + off, y, br, bg, bb, a);
+            const sB = sampleRGBA(src, w, h, x + off - p.rgb, y, br, bg, bb, a);
+            r = sR[0]; g = sG[1]; b = sB[2]; outA = sG[3];
+            if (active && hash(seed * 91.7 + tick) > 0.45){
+              r = clamp255(r + 28);
+              b = clamp255(b + 22);
+            }
+            break;
+          }
+        }
+
+        out[i] = clamp255(r);
+        out[i + 1] = clamp255(g);
+        out[i + 2] = clamp255(b);
+        out[i + 3] = outA;
+      }
+    }
+    inst.offCtx.putImageData(inst.out, 0, 0);
+  }
+
+  // ---------- 卡片绘制 ----------
+  function drawBackground(ctx){
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.5, 12, W * 0.5, H * 0.5, W * 0.62);
+    bg.addColorStop(0, "#0f2d36");
+    bg.addColorStop(0.62, "#081c24");
+    bg.addColorStop(1, "#041017");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawOverlay(e, inst, t){
+    const ctx = e.ctx;
+    const cx = inst.cx, cy = inst.cy;
+    const hw = inst.sp.fw * 0.5, hh = inst.sp.fh * 0.5;
+
+    if (e.id === "pulse"){
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const basePhase = (t * e.p.speed * 0.45) % 1;
+      for (let k = 0; k < 2; k++){
+        const ph = (basePhase + k * 0.5) % 1;
+        const rx = hw * (0.9 + ph * 0.9);
+        const ry = hh * (0.9 + ph * 0.9);
+        const alpha = Math.pow(1 - ph, 2) * e.p.strength * 0.5;
+        ctx.strokeStyle = "rgba(160,255,246," + alpha.toFixed(3) + ")";
+        ctx.lineWidth = Math.max(0.6, e.p.width * (1 - ph * 0.6));
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255,235,160," + (alpha * 0.35).toFixed(3) + ")";
+        ctx.lineWidth = Math.max(0.4, e.p.width * 0.4 * (1 - ph));
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (e.id === "holo"){
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const top = cy - hh, span = hh * 2;
+      const barY = top + ((t * 48) % span);
+      const grad = ctx.createLinearGradient(0, barY - 7, 0, barY + 7);
+      grad.addColorStop(0, "rgba(120,250,255,0)");
+      grad.addColorStop(0.5, "rgba(150,255,255,0.20)");
+      grad.addColorStop(1, "rgba(120,250,255,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(cx - hw, barY - 7, hw * 2, 14);
+      ctx.restore();
+    } else if (e.id === "glitch"){
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const tick = Math.floor(t * e.p.freq * 6);
+      for (let k = 0; k < 3; k++){
+        const s = hash(tick * 3.1 + k * 17.7);
+        if (s < 0.45) continue;
+        const y = cy - hh + hash(tick * 7.3 + k) * hh * 2;
+        const h = 2 + hash(tick * 5.1 + k) * 5;
+        ctx.fillStyle = k % 2 === 0 ? "rgba(120,240,255,0.16)" : "rgba(255,110,190,0.14)";
+        ctx.fillRect(cx - hw - 12, y, hw * 2 + 24, h);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawCard(e, t){
+    const ctx = e.ctx;
+    const inst = e.inst;
+    drawBackground(ctx);
+
+    const ph = inst.phase;
+    inst.cx = W * 0.5 + Math.sin(t * 0.48 + ph) * 18;
+    inst.cy = H * 0.52 + Math.sin(t * 0.8 + ph * 1.3) * 5;
+    inst.dir = Math.sin(t * 0.33 + ph) > 0 ? 1 : -1;
+    inst.frame = Math.floor(t * 2.5 + ph * 2.7) % 2;
+
+    if (!compare){
+      if (e.id === "pulse"){
+        // 光环画在鱼身后面
+        drawOverlay(e, inst, t);
+      }
+    }
+
+    ctx.save();
+    ctx.translate(inst.cx, inst.cy);
+    if (inst.dir > 0) ctx.scale(-1, 1);
+    ctx.imageSmoothingEnabled = false;
+
+    if (compare){
+      ctx.drawImage(inst.sp.imgs[inst.frame], -inst.sp.fw * 0.5, -inst.sp.fh * 0.5, inst.sp.fw, inst.sp.fh);
+    } else {
+      processEffect(e, inst, t);
+      ctx.drawImage(inst.off, -inst.sp.fw * 0.5, -inst.sp.fh * 0.5, inst.sp.fw, inst.sp.fh);
+    }
+    ctx.restore();
+
+    if (!compare){
+      if (e.id === "holo" || e.id === "glitch"){
+        drawOverlay(e, inst, t);
+      }
+    }
+  }
+
+  function drawAll(t){
+    EFFECTS.forEach(function(e){ drawCard(e, t); });
+  }
+
+  // ---------- 构建界面 ----------
+  function buildCard(e, index){
+    const card = document.createElement("article");
+    card.className = "card";
+    card.style.setProperty("--accent", e.accent);
+    card.style.setProperty("--accent-soft", "color-mix(in srgb, " + e.accent + " 10%, transparent)");
+
+    card.innerHTML =
+      '<div class="card-head">' +
+        '<span class="idx">0' + (index + 1) + '</span>' +
+        '<div><h2>' + e.name + '<span class="en">' + e.en + '</span></h2></div>' +
+      '</div>' +
+      '<canvas width="' + W + '" height="' + H + '"></canvas>' +
+      '<p class="desc">' + e.desc + '</p>' +
+      '<div class="ctrls"></div>';
+    document.getElementById("grid").appendChild(card);
+
+    e.canvas = card.querySelector("canvas");
+    e.ctx = e.canvas.getContext("2d");
+    e.ctx.imageSmoothingEnabled = false;
+    e.p = {};
+    e.defaults = {};
+
+    const ctrls = card.querySelector(".ctrls");
+    e.params.forEach(function(def){
+      const key = def[0], label = def[1], min = def[2], max = def[3], step = def[4], val = def[5], digits = def[6];
+      e.p[key] = val;
+      e.defaults[key] = val;
+
+      const row = document.createElement("div");
+      row.className = "ctrl";
+      row.innerHTML =
+        '<span title="' + label + '">' + label + '</span>' +
+        '<input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '">' +
+        '<output>' + Number(val).toFixed(digits) + '</output>';
+      ctrls.appendChild(row);
+
+      const input = row.querySelector("input");
+      const out = row.querySelector("output");
+      input.addEventListener("input", function(){
+        e.p[key] = parseFloat(input.value);
+        out.textContent = e.p[key].toFixed(digits);
+        if (paused) drawCard(e, time);
+      });
+      def._input = input;
+      def._out = out;
+      def._digits = digits;
+    });
+
+    const sp = SPECIES[e.species];
+    const off = document.createElement("canvas");
+    off.width = sp.fw;
+    off.height = sp.fh;
+    const offCtx = off.getContext("2d");
+    e.inst = {
+      sp: sp,
+      off: off,
+      offCtx: offCtx,
+      out: offCtx.createImageData(sp.fw, sp.fh),
+      phase: index * 0.87 + 0.4,
+      frame: 0,
+      cx: W * 0.5,
+      cy: H * 0.5,
+      dir: 1
+    };
+  }
+
+  function resetAll(){
+    EFFECTS.forEach(function(e){
+      e.params.forEach(function(def){
+        const key = def[0];
+        e.p[key] = e.defaults[key];
+        if (def._input){
+          def._input.value = e.defaults[key];
+          def._out.textContent = Number(e.defaults[key]).toFixed(def._digits);
+        }
+      });
+    });
+    drawAll(time);
+  }
+
+  // ---------- 主循环 ----------
+  function loop(ms){
+    if (!lastMs) lastMs = ms;
+    const dt = Math.min(0.05, Math.max(0, (ms - lastMs) / 1000));
+    lastMs = ms;
+    if (!paused) time += dt;
+    drawAll(time);
+    requestAnimationFrame(loop);
+  }
+
+  Promise.all(SPECIES.map(function(sp){
+    return Promise.all(sp.frames.map(loadImage)).then(function(imgs){
+      prepareSpecies(sp, imgs);
+      return sp;
+    });
+  })).then(function(){
+    EFFECTS.forEach(buildCard);
+
+    document.getElementById("pauseBtn").addEventListener("click", function(){
+      paused = !paused;
+      this.textContent = paused ? "继续动画" : "暂停动画";
+      this.classList.toggle("on", paused);
+    });
+    document.getElementById("compareBtn").addEventListener("click", function(){
+      compare = !compare;
+      this.textContent = compare ? "恢复效果" : "对比原图";
+      this.classList.toggle("on", compare);
+      drawAll(time);
+    });
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+    drawAll(time);
+    requestAnimationFrame(loop);
+  }).catch(function(err){
+    console.error(err);
+    document.querySelector(".lead").textContent = "鱼图加载失败：" + err;
+  });
+})();
+</script>
+</body>
+</html>
