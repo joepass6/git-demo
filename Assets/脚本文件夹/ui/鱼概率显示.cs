@@ -43,6 +43,13 @@ public class FishJournalPage : MonoBehaviour
     }
     public static bool IsFound(string key) { return string.IsNullOrEmpty(key) ? false : PlayerPrefs.GetInt(FoundPrefix + key, 0) == 1; }
 
+    /// <summary>技能/热更改完权重后，刷新所有鱼格的概率显示。</summary>
+    public static void RefreshAll()
+    {
+        foreach (var page in FindObjectsOfType<FishJournalPage>(true))
+            if (page != null) page.Refresh();
+    }
+
     /// <summary>
     /// 清除所有 FishFound_* 图鉴标记。
     /// 不能只删运行时登记的 key：重启后 s_registeredKeys 是空的，旧会话写下的标记会残留。

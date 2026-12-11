@@ -152,6 +152,18 @@ public class DropItem : MonoBehaviour
     static void OnLanguageChanged(LocalizationManager.Language lang)
     {
         foreach (var type in new List<string>(_counters.Keys)) UpdateUIText(type);
+
+        // 头顶堆叠数字（x2 这类）也立刻换成新语言字体
+        var inst = LocalizationManager.Instance;
+        if (inst == null) return;
+        TMP_FontAsset font = inst.GetFont(inst.CurrentLanguage);
+        if (font == null) return;
+        for (int i = _allDrops.Count - 1; i >= 0; i--)
+        {
+            DropItem d = _allDrops[i];
+            if (d == null) { _allDrops.RemoveAt(i); continue; }
+            if (d.countText != null && d.countText.font != font) d.countText.font = font;
+        }
     }
 
     /// <summary>
@@ -394,13 +406,19 @@ public class DropItem : MonoBehaviour
         }
     }
 
-    // 头顶堆叠数字字体：VonwaonBitmap SDF（资源不在 Resources 下，
-    // 但场景中收集计数器已大量引用它、运行时必然已加载，按名查找一次后缓存）
+    // 头顶堆叠数字字体：优先用多语言管理器给当前语言配置的字体（9 种语言字形齐全）；
+    // 管理器不存在时才退回场景里的 VonwaonBitmap SDF，最后才用 TMP 默认字体
     private static TMP_FontAsset _stackCountFont;
     private static TMP_FontAsset StackCountFont
     {
         get
         {
+            var inst = LocalizationManager.Instance;
+            if (inst != null)
+            {
+                TMP_FontAsset current = inst.GetFont(inst.CurrentLanguage);
+                if (current != null) return current;
+            }
             if (_stackCountFont == null)
             {
                 foreach (TMP_Text t in Resources.FindObjectsOfTypeAll<TMP_Text>())
@@ -632,7 +650,17 @@ public class DropItem : MonoBehaviour
 
     private void UpdateCount()
     {
-        if (countText != null) countText.text = stackCount > 1 ? $"x{stackCount}" : "";
+        if (countText != null)
+        {
+            // 用当前语言字体显示堆叠数字，切语言时数字不变但字形跟着变
+            var inst = LocalizationManager.Instance;
+            if (inst != null)
+            {
+                TMP_FontAsset font = inst.GetFont(inst.CurrentLanguage);
+                if (font != null && countText.font != font) countText.font = font;
+            }
+            countText.text = stackCount > 1 ? $"x{stackCount}" : "";
+        }
         UpdateGlowColor();
     }
 

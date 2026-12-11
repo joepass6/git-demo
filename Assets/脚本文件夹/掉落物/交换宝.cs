@@ -55,6 +55,10 @@ public class 交换宝 : MonoBehaviour
     [Tooltip("每次转换换得新掉落物的数量")]
     public int 换得数量 = 1;
 
+    // 技能会永久修改上面两个值；记录场景初始值，读旧档重放技能前用来复位
+    int 基础消耗数量 = -1;
+    int 基础换得数量 = -1;
+
     [Header("特效设置")]
     public float 放大时长 = 0.5f;
     [Tooltip("换到宝物放大发光展示多少秒后，结果槽自动切回原始图")]
@@ -145,6 +149,17 @@ public class 交换宝 : MonoBehaviour
 
     // ========== 外部调用接口（父级按钮点一下就用这个开/关面板） ==========
 
+    /// <summary>把技能改过的转化数值复位到场景初始值（旧存档读档重放技能前调用）。</summary>
+    public static void ResetSkillModifiers()
+    {
+        foreach (var b in FindObjectsOfType<交换宝>(true))
+        {
+            if (b == null) continue;
+            if (b.基础消耗数量 >= 0) b.消耗数量 = b.基础消耗数量;
+            if (b.基础换得数量 >= 0) b.换得数量 = b.基础换得数量;
+        }
+    }
+
     /// <summary>打开面板（给外部按钮 OnClick 用）</summary>
     public void Show() { gameObject.SetActive(true); }
 
@@ -204,6 +219,8 @@ public class 交换宝 : MonoBehaviour
 
     void Awake()
     {
+        if (基础消耗数量 < 0) 基础消耗数量 = 消耗数量;
+        if (基础换得数量 < 0) 基础换得数量 = 换得数量;
         // ⚠️ 强制默认隐藏！不管场景文件/Prefab override/其他脚本怎么设，Awake 一进来就关掉！
         gameObject.SetActive(false);
         Debug.Log("====== [交换宝 Awake] 强制 SetActive(false) ======");

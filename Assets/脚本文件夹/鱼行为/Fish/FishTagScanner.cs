@@ -698,12 +698,13 @@ public class FishTagScanner : MonoBehaviour
             }
             #endif
 
-            coralText.text = spawnerName;
+            // 珊瑚名按「珊瑚」表 key 翻译；表里没有该名字时原样显示，行为不变
+            LocalizationManager.ApplyLabel(coralText, "珊瑚", spawnerName);
             Debug.Log($"[FishTagScanner] 鱼来自珊瑚: {spawnerName}");
         }
         else
         {
-            coralText.text = "未知珊瑚";
+            LocalizationManager.ApplyLabel(coralText, "ui", "未知珊瑚");
             Debug.LogWarning($"[FishTagScanner] 找不到鱼 {fish.fishName} 所属的 ObjectSpawner");
         }
     }

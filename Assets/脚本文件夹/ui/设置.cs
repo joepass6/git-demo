@@ -91,10 +91,10 @@
      }
  }
 
- // 这三个开关标签是 legacy Text（LocalizedText 组件只支持 TMP），
+ // 这些开关标签是 legacy Text（LocalizedText 组件只支持 TMP），
  // 按父节点名显式绑定到 ui 表的 key：不依赖"当前文字是否正好等于 key"，也不依赖 Start 协程时序。
- static readonly string[] 兜底文本父节点 = { "开机自启动", "是否置顶", "神明显示开关" };
- static readonly string[] 兜底文本Key = { "开机自启动", "是否置顶", "是否显示神明" };
+ static readonly string[] 兜底文本父节点 = { "开机自启动", "是否置顶", "神明显示开关", "缩小窗挂件开关" };
+ static readonly string[] 兜底文本Key = { "开机自启动", "是否置顶", "是否显示神明", "是否变成挂件？" };
 
  void OnEnable()
  {

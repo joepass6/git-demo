@@ -11,7 +11,7 @@ public class DropItemCounterUI : MonoBehaviour
     public string itemType = "珊瑚";
 
     [Tooltip("游戏开始时的初始数量")]
-    public int initialCount = 100;
+    public int initialCount = 0;
 
     [Tooltip("是否每次进入场景都重置为initialCount（勾选会每次重置，不勾选只首次设置）")]
     public bool resetEveryTime = false;

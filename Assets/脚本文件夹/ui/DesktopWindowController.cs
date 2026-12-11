@@ -104,12 +104,6 @@ public class DesktopWindowController : MonoBehaviour
     bool minimizeWasIconic = false;
     // 任务栏最小化状态（用于暂停/恢复 BGM）：与按钮两段式状态无关，Win+D / 标题栏最小化也算
     bool 上次任务栏最小化 = false;
-    // 「一键缩放」按钮的补偿容器：最小档时整层反向放大，避免 10% 缩放下按钮小到点不到。
-    // 放在按钮的父级，不动按钮自己的 localScale —— HoverTooltip 悬停放大用的是按钮自身，互不覆盖。
-    RectTransform minimizeButtonWrapper;
-    RectTransform minimizeButtonRect;
-    RectTransform minimizeCanvasRect;
-    Vector2 minimizeButtonBaseAnchoredPos;
     // 进入缩小窗（最小档）前的真实窗口位置：回到正常态时还原。
     // 只在「点缩到后台进入最小档」时写入，外部最小化（Win+D / 任务栏）不经过这里，不会写进 -32000 之类的脏坐标。
     Vector2 缩小前窗口位置;
@@ -118,10 +112,25 @@ public class DesktopWindowController : MonoBehaviour
 #endif
 
     [Header("缩小窗（缩小态显示）")]
-    [Tooltip("最小档时把「缩小窗组」整层反向放大；关掉就按最小档原样显示")]
+    [Tooltip("缩小窗显示时把「缩小窗组」整层反向放大；关掉就按当前档位原样显示")]
     public bool 缩小窗最小档放大 = true;
-    [Tooltip("缩小窗屏幕宽度 ≈「0.9 档正常大小」× 本占比（0.35 = 35%，1.0 = 和正常面板一样大）。实际放大 = 占比 × 最高档scaleFactor / 当前档scaleFactor")]
+    [Tooltip("缩小窗屏幕宽度 ≈「最高档正常大小」× 本占比（0.35 = 35%，1.0 = 和正常面板一样大）。实际放大 = 占比 × 最高档scaleFactor / 当前档scaleFactor")]
     [Range(0.15f, 1.2f)] public float 缩小窗目标宽度占比 = 0.35f;
+
+    [Header("缩小窗自动切换（滚轮缩到阈值自动进入，放大自动恢复）")]
+    [Tooltip("开启后不再需要点按钮：窗口缩放档位缩小到「进入档位」及以下自动进入缩小窗，放大到「退出档位」及以上自动恢复")]
+    public bool 自动切换缩小窗 = true;
+    [Tooltip("进入阈值（窗口缩放档位：0.9=最大，最小档以 Inspector 的 minWindowScale 为准）。建议略大于最小档")]
+    [Range(0.05f, 1f)] public float 自动进入缩小窗档位 = 0.25f;
+    [Tooltip("退出阈值（窗口缩放档位）。必须大于进入阈值，形成回差；放大到该档位才恢复普通界面，避免在阈值附近反复切换")]
+    [Range(0.05f, 1f)] public float 自动退出缩小窗档位 = 0.32f;
+    [Tooltip("进入判定延迟（秒）：档位进入阈值后保持这么久才切换；0 = 滚到阈值立刻切换")]
+    [Range(0f, 1f)] public float 自动进入判定延迟 = 0f;
+    [Tooltip("退出判定延迟（秒）：档位回到退出阈值后保持这么久才恢复；0 = 放大到阈值立刻恢复")]
+    [Range(0f, 1f)] public float 自动退出判定延迟 = 0f;
+
+    bool 自动缩小窗已进入;
+    float 自动判定计时;
     RectTransform 缩小窗Rect;   // 缩小窗本体（背景板），鱼的尺寸/游动范围以它为准
     RectTransform 缩小窗组;     // 缩小窗组根（当前场景是「框」）：显示/隐藏、最小档放大都作用在这一层
     Transform 缩小窗框;         // 缩小窗自己那个「框」（挂坠里还有一个同名框，不能拿错）
@@ -138,7 +147,7 @@ public class DesktopWindowController : MonoBehaviour
     bool 正常面板底图状态;
     bool 正常内容已隐藏;
     Transform 一键缩放Trans;      // 按钮本体
-    Transform 一键缩放顶层;        // 按钮在「面板根」下的直接子级（打包版是补偿容器，编辑器里就是按钮自己）
+    Transform 一键缩放顶层;        // 按钮在「面板根」下的直接子级（现在就是按钮自己，随 UI 一起缩放）
     int 一键缩放顶层原层级;
 #if !UNITY_EDITOR
     Vector2 缩小窗基准位置;        // 组根的原始 anchoredPosition
@@ -530,8 +539,7 @@ public class DesktopWindowController : MonoBehaviour
         {
             minimizeBtn.onClick = new Button.ButtonClickedEvent();
             minimizeBtn.onClick.AddListener(MinimizeStageClick);
-            // 给按钮套一层只用于“最小档反向放大”的容器，不影响按钮自身的 localScale（悬停放大）
-            SetupMinimizeButtonCompensator(minimizeBtn);
+            // 「一键缩放」跟随场景/窗口缩放：不再套反向放大容器，尺寸和位置都随 UI 一起缩
             Debug.Log($"[桌面窗口] 缩到后台按钮已绑定: {minimizeBtn.gameObject.name}（两段式：先缩小，再进任务栏）");
         }
         else
@@ -574,15 +582,11 @@ public class DesktopWindowController : MonoBehaviour
             return;
         }
 
-        // 先确定「一键缩放」按钮，以及它在「面板根」下的直接子级：
-        // 打包版按钮被套进运行时补偿容器，编辑器里没有容器，直接就是按钮本身。
+        // 先确定「一键缩放」按钮，以及它在「面板根」下的直接子级（现在就是按钮本身，不再套补偿容器）。
         if (minimizeButton != null)
         {
             一键缩放Trans = minimizeButton.transform;
             一键缩放顶层 = 一键缩放Trans;
-#if !UNITY_EDITOR
-            if (minimizeButtonWrapper != null) 一键缩放顶层 = minimizeButtonWrapper;
-#endif
             一键缩放顶层原层级 = 一键缩放顶层.GetSiblingIndex();
         }
 
@@ -1095,7 +1099,7 @@ public class DesktopWindowController : MonoBehaviour
             激活缩小窗视觉链();
             SetNormalSceneVisible(false);
             // 缩小态里已经有操作按钮（缩至任务栏 / 回到游戏场景 / 声音关闭 / 关闭游戏），
-            // 「一键缩放」整层（打包版含补偿容器）直接隐藏，不再需要置顶保证第二下能点到。
+            // 「一键缩放」整层直接隐藏，不再需要置顶保证第二下能点到。
             设置一键缩放可见(false);
             if (缩小窗鱼 != null) 缩小窗鱼.刷新();
             刷新缩小窗按钮文字();
@@ -1103,9 +1107,8 @@ public class DesktopWindowController : MonoBehaviour
         else
         {
             SetNormalSceneVisible(true);
-            // 任何回到正常态的路径都从这里恢复「一键缩放」：显示 + 原层级 + 补偿值复位
+            // 任何回到正常态的路径都从这里恢复「一键缩放」：显示 + 原层级
             设置一键缩放可见(true);
-            UpdateMinimizeButtonCompensation();
             // 缩小态里可能拖过窗口：回到场景时放回进入缩小窗前的位置
             还原缩小前窗口位置();
         }
@@ -1114,7 +1117,7 @@ public class DesktopWindowController : MonoBehaviour
 
     /// <summary>
     /// 显示/隐藏「一键缩放」整层。隐藏时用 SetActive(false)，层级不动；
-    /// 恢复时兜底校正回启动时记录的 sibling index（编辑器里是没有补偿容器的按钮本身）。
+    /// 恢复时兜底校正回启动时记录的 sibling index。
     /// </summary>
     void 设置一键缩放可见(bool visible)
     {
@@ -1307,7 +1310,8 @@ public class DesktopWindowController : MonoBehaviour
         float cur = Mathf.Max(0.01f, windowScale);
         bool atMin = cur <= EffectiveMinWindowScale + 0.0001f;
         float factor = 1f;
-        if (缩小窗最小档放大 && atMin)
+        // 手动最小档和自动缩小窗都按同一套反向放大，保证缩到阈值后小窗仍然看得清、点得到
+        if (缩小窗最小档放大 && (atMin || 自动缩小窗已进入))
         {
             // 屏幕像素 = 本地尺寸 × scaleFactor × 缩放倍数，
             // 所以 倍数 = 占比 × (最高档 scaleFactor / 当前档 scaleFactor)
@@ -1350,98 +1354,6 @@ public class DesktopWindowController : MonoBehaviour
         }
         if (缩小窗组.anchoredPosition != pos)
             缩小窗组.anchoredPosition = pos;
-#endif
-    }
-
-    /// <summary>
-    /// 给「缩到后台」按钮套一层补偿容器（运行时新建，不改场景）。
-    /// 容器复制按钮原来的 anchors / 位置 / 尺寸，按钮被拉伸填满容器，
-    /// 之后只改容器 localScale —— 按钮自身的 localScale 留给 HoverTooltip，互不覆盖。
-    /// </summary>
-    void SetupMinimizeButtonCompensator(Button btn)
-    {
-#if !UNITY_EDITOR
-        if (btn == null || minimizeButtonWrapper != null) return;
-        RectTransform rt = btn.transform as RectTransform;
-        if (rt == null) return;
-
-        var go = new GameObject("缩到后台_最小档补偿", typeof(RectTransform));
-        var wrt = (RectTransform)go.transform;
-        wrt.SetParent(rt.parent, false);
-        wrt.anchorMin = rt.anchorMin;
-        wrt.anchorMax = rt.anchorMax;
-        wrt.pivot = rt.pivot;
-        wrt.sizeDelta = rt.sizeDelta;
-        wrt.anchoredPosition = rt.anchoredPosition;
-        wrt.localRotation = rt.localRotation;
-        wrt.localScale = Vector3.one;
-        wrt.SetSiblingIndex(rt.GetSiblingIndex());
-
-        rt.SetParent(wrt, false);
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
-
-        minimizeButtonWrapper = wrt;
-        minimizeButtonRect = rt;
-        minimizeButtonBaseAnchoredPos = wrt.anchoredPosition;
-        Canvas root = rt.GetComponentInParent<Canvas>();
-        if (root != null) minimizeCanvasRect = root.rootCanvas.transform as RectTransform;
-
-        UpdateMinimizeButtonCompensation();
-        Debug.Log("[桌面窗口] 缩到后台按钮已加补偿容器（最小档反向放大，悬停放大仍走按钮自身 localScale）");
-#endif
-    }
-
-    /// <summary>
-    /// 最小档时把「缩到后台」按钮反向放大到“0.9 档时的屏幕大小”，
-    /// 并把整块按钮夹进窗口（根 Canvas）可视范围；恢复放大后还原原始尺寸和位置。
-    /// 补偿系数 = 0.9 / 当前档位（0.1 档 = 9 倍）。
-    /// </summary>
-    void UpdateMinimizeButtonCompensation()
-    {
-#if !UNITY_EDITOR
-        if (minimizeButtonWrapper == null || minimizeButtonRect == null) return;
-        // 缩小态里整层已隐藏：不对隐藏节点做缩放/钳制，恢复显示时再由 SetShrinkWindowVisible(false) 调一次
-        if (一键缩放顶层 != null && !一键缩放顶层.gameObject.activeSelf) return;
-
-        float cur = Mathf.Max(0.01f, windowScale);
-        bool atMin = cur <= EffectiveMinWindowScale + 0.0001f;
-        float factor = atMin ? Mathf.Clamp(SavedWindowScaleMax / cur, 1f, 20f) : 1f;
-
-        Vector3 s = minimizeButtonWrapper.localScale;
-        if (!Mathf.Approximately(s.x, factor))
-            minimizeButtonWrapper.localScale = new Vector3(factor, factor, 1f);
-
-        // 位置：放大后整块按钮不能飞出窗口可视范围（用根 Canvas 的 rect 当窗口范围）
-        Vector2 pos = minimizeButtonBaseAnchoredPos;
-        if (factor > 1.0001f && minimizeCanvasRect != null)
-        {
-            Vector3[] corners = new Vector3[4];
-            minimizeButtonRect.GetWorldCorners(corners);
-            Vector2 cMin = minimizeCanvasRect.InverseTransformPoint(corners[0]);
-            Vector2 cMax = minimizeCanvasRect.InverseTransformPoint(corners[2]);
-            Rect cr = minimizeCanvasRect.rect;
-            float margin = Mathf.Min(cr.width, cr.height) * 0.02f;
-
-            float dx = 0f, dy = 0f;
-            if (cMin.x < cr.xMin + margin) dx = cr.xMin + margin - cMin.x;
-            else if (cMax.x > cr.xMax - margin) dx = cr.xMax - margin - cMax.x;
-            if (cMin.y < cr.yMin + margin) dy = cr.yMin + margin - cMin.y;
-            else if (cMax.y > cr.yMax - margin) dy = cr.yMax - margin - cMax.y;
-
-            if (Mathf.Abs(dx) > 0.01f || Mathf.Abs(dy) > 0.01f)
-            {
-                // 根 Canvas 局部位移 → 世界 → 容器父级局部（父级相对根 Canvas 只有均匀缩放）
-                Vector3 world = minimizeCanvasRect.TransformVector(new Vector3(dx, dy, 0f));
-                Vector3 parentLocal = minimizeButtonWrapper.parent.InverseTransformVector(world);
-                pos += new Vector2(parentLocal.x, parentLocal.y);
-            }
-        }
-        if (minimizeButtonWrapper.anchoredPosition != pos)
-            minimizeButtonWrapper.anchoredPosition = pos;
 #endif
     }
 
@@ -2229,6 +2141,7 @@ public class DesktopWindowController : MonoBehaviour
         HandleWindowDrag();
         HandleWheelZoom();
         ApplyZoomDebounce();
+        UpdateAutoShrinkWindow();
 
         // Shift+Space 贴底缩小切换
         if (Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.RightShift))
@@ -3830,6 +3743,71 @@ public class DesktopWindowController : MonoBehaviour
     }
 
     /// <summary>
+    /// 自动缩小窗：窗口物理尺寸固定，这里按滚轮缩放档位（=画面缩小后的可见大小）判定。
+    /// 档位缩到「进入阈值」及以下 → 自动进入缩小窗；放大到「退出阈值」及以上 → 自动恢复普通界面。
+    /// 两个阈值形成回差，避免在阈值附近来回抖动；判定延迟可调，0 表示立刻切换。
+    /// 手动「一键缩放」按钮逻辑保持不变，自动逻辑只复用 minimizeStage / SetShrinkWindowVisible。
+    /// </summary>
+    void UpdateAutoShrinkWindow()
+    {
+        if (!自动切换缩小窗)
+        {
+            if (自动缩小窗已进入) 退出自动缩小窗(false);
+            自动判定计时 = 0f;
+            return;
+        }
+        // 挂坠模式 / 任务栏最小化有自己的窗口状态，不参与自动判定
+        if (挂坠模式 || minimizeStage == 2 || 缩小窗组 == null)
+        {
+            自动判定计时 = 0f;
+            return;
+        }
+
+        float 进入阈值 = 自动进入缩小窗档位;
+        float 退出阈值 = Mathf.Max(进入阈值 + 0.0001f, 自动退出缩小窗档位);
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+
+        if (!自动缩小窗已进入)
+        {
+            if (windowScale <= 进入阈值 + 0.0001f)
+            {
+                自动判定计时 += dt;
+                if (自动判定计时 >= 自动进入判定延迟)
+                {
+                    自动判定计时 = 0f;
+                    自动缩小窗已进入 = true;
+                    if (minimizeStage == 0) { 记录缩小前窗口位置(); minimizeStage = 1; }
+                    SetShrinkWindowVisible(true);
+                    Debug.Log($"[缩小窗] 自动进入：档位={windowScale:F2} <= 阈值 {进入阈值:F2}");
+                }
+            }
+            else 自动判定计时 = 0f;
+            return;
+        }
+
+        if (windowScale >= 退出阈值 - 0.0001f)
+        {
+            自动判定计时 += dt;
+            if (自动判定计时 >= 自动退出判定延迟)
+            {
+                自动判定计时 = 0f;
+                退出自动缩小窗(true);
+            }
+        }
+        else 自动判定计时 = 0f;
+    }
+
+    void 退出自动缩小窗(bool 恢复普通界面)
+    {
+        if (!自动缩小窗已进入) return;
+        自动缩小窗已进入 = false;
+        自动判定计时 = 0f;
+        if (minimizeStage == 1) minimizeStage = 0;
+        if (恢复普通界面) SetShrinkWindowVisible(false);
+        Debug.Log($"[缩小窗] 自动退出：档位={windowScale:F2} >= 阈值 {Mathf.Max(自动进入缩小窗档位 + 0.0001f, 自动退出缩小窗档位):F2}");
+    }
+
+    /// <summary>
     /// 缩放的唯一写入口：相机正交尺寸和所有 CanvasScaler 在同一个函数、同一帧里一起改。
     /// 之前 SetWindowScale / ApplyZoomDebounce / EnsureCanvasesOnTop 三处各写一遍，
     /// 时序错开一帧就会出现「场景没变、UI 先变大」的闪动。
@@ -3841,7 +3819,8 @@ public class DesktopWindowController : MonoBehaviour
 
         // 只要比最小档大（滚轮放大 / 贴底缩小恢复），「缩到后台」按钮就回到第一段：
         // 下一次点击重新是“先缩到最小”，而不是直接跳任务栏。
-        if (windowScale > EffectiveMinWindowScale + 0.0001f) minimizeStage = 0;
+        // 自动缩小窗激活时档位可能高于最小档，此时不能复位，否则缩小窗里的「缩至任务栏」会失效。
+        if (!自动缩小窗已进入 && windowScale > EffectiveMinWindowScale + 0.0001f) minimizeStage = 0;
 #if !UNITY_EDITOR
         Camera cam = zoomCamera != null ? zoomCamera : Camera.main;
         if (cam == null || baseOrthoSize <= 0f) return false;
@@ -3859,12 +3838,12 @@ public class DesktopWindowController : MonoBehaviour
                 scaler.scaleFactor = targetSF;
         }
 #endif
-        // 最小档时把「缩到后台」按钮反向放大，保证 10% 缩放下仍然点得到
-        UpdateMinimizeButtonCompensation();
-
-        // 「缩小窗」只在最小档显示：滚轮放大 / 从任务栏恢复都要收起，并同步它的补偿倍数
-        if (windowScale > EffectiveMinWindowScale + 0.0001f) SetShrinkWindowVisible(false);
-        else UpdateShrinkWindowCompensation();
+        // 「缩小窗」显示条件：最小档 / 自动缩小窗已激活 / 自动判定延迟期间仍处在进入阈值内。
+        // 自动激活时档位可能高于最小档，不能按“>最小档就隐藏”处理。
+        bool 自动区间内 = 自动切换缩小窗 && windowScale <= Mathf.Max(自动进入缩小窗档位, EffectiveMinWindowScale) + 0.0001f;
+        bool 应显示缩小窗 = 自动缩小窗已进入 || windowScale <= EffectiveMinWindowScale + 0.0001f || 自动区间内;
+        if (应显示缩小窗) UpdateShrinkWindowCompensation();
+        else if (缩小窗组 != null && 缩小窗组.gameObject.activeSelf) SetShrinkWindowVisible(false);
 
         // 一次性定位的 UI（珊瑚详情面板等）在 scaleFactor 变化后不会自己回到场景物体上方，
         // 这里通知它们重新贴一次。放在最后：此时相机/scaleFactor 都已是新值。

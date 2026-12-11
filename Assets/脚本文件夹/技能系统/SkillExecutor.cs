@@ -19,8 +19,9 @@ namespace SkillSystem
                 {
                     int v = Mathf.RoundToInt(entry.amount);
                     int before = target.spawnCount;
-                    target.spawnCount = Mathf.Max(0, before + v);
-                    Log(skillName, entry, target, $"鱼数量 {before} → {target.spawnCount}");
+                    target.AddSkillSpawnDelta(v);
+                    target.ApplySkillModifiers();
+                    Log(skillName, entry, target, $"鱼数量 {before} → {target.spawnCount}（技能增量 {target.skillSpawnDelta}）");
                     break;
                 }
 
@@ -37,8 +38,9 @@ namespace SkillSystem
                         return;
                     }
                     float beforeW = spawnEntry.weight;
-                    spawnEntry.weight = Mathf.Max(0f, beforeW + entry.amount);
-                    Log(skillName, entry, target, $"{kindId}号鱼权重 {beforeW} → {spawnEntry.weight}");
+                    target.AddSkillWeightDelta(kindId, entry.amount);
+                    target.ApplySkillModifiers();
+                    Log(skillName, entry, target, $"{kindId}号鱼权重 {beforeW} → {spawnEntry.weight}（技能增量已记录）");
                     break;
                 }
 

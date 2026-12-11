@@ -82,3 +82,15 @@ fz,放置,放置,Place,Platzieren,Placer,Colocar,Разместить,配置,배
 任务栏,任务栏,工作列,Taskbar,Taskleiste,Barre des tâches,Barra de tareas,Панель задач,タスクバー,작업 표시줄
 返回,返回,返回,Back,Zurück,Retour,Volver,Назад,戻る,뒤로
 游戏,游戏,遊戲,Game,Spiel,Jeu,Juego,Игра,ゲーム,게임
+返回游戏,返回游戏,返回遊戲,Back to Game,Zurück zum Spiel,Retour au jeu,Volver al juego,Вернуться в игру,ゲームに戻る,게임으로 돌아가기
+我知道了,我知道了,我知道了,Got it,Verstanden,Compris,Entendido,Понятно,わかりました,알겠습니다
+等到小鱼产生宝物，把宝物收集起来就可以解锁更多珊瑚了,等到小鱼产生宝物，把宝物收集起来就可以解锁更多珊瑚了,等到小魚產生寶物，把寶物收集起來就可以解鎖更多珊瑚了,"Wait for the fish to produce treasures, then collect them to unlock more corals.","Warte, bis die Fische Schätze produzieren, und sammle sie, um mehr Korallen freizuschalten.","Attendez que les poissons produisent des trésors, puis récoltez-les pour débloquer plus de coraux.",Espera a que los peces produzcan tesoros y recógelos para desbloquear más corales.,"Дождитесь, пока рыбы создадут сокровища, и соберите их, чтобы открыть больше кораллов.",小魚が宝物を生み出すのを待ち、宝物を集めるとより多くのサンゴを解放できます。,물고기가 보물을 만들 때까지 기다렸다가 보물을 모으면 더 많은 산호를 잠금 해제할 수 있습니다.
+将珊瑚拖到石头上,将珊瑚拖到石头上,將珊瑚拖到石頭上,Drag the coral onto the rock,Ziehe die Koralle auf den Stein,Faites glisser le corail sur la roche,Arrastra el coral a la roca,Перетащите коралл на камень,サンゴを岩の上にドラッグ,산호를 돌 위로 드래그하세요
+添加愿望单,添加愿望单,加入願望清單,Add to Wishlist,Zur Wunschliste hinzufügen,Ajouter à la liste de souhaits,Añadir a la lista de deseos,Добавить в список желаемого,ウィッシュリストに追加,위시리스트에 추가
+是否变成挂件？,是否变成挂件？,是否變成掛件？,Become a pendant?,Als Anhänger anzeigen?,Devenir un pendentif ?,¿Convertir en colgante?,Сделать подвеской?,ペンダントにしますか？,펜던트로 만들까요?
+西班牙,西班牙,西班牙,Spanish,Spanisch,Espagnol,Español,Испанский,スペイン語,스페인어
+点击珊瑚界面按钮,点击珊瑚界面按钮,點擊珊瑚介面按鈕,Tap the Coral button,Tippe auf die Korallen-Schaltfläche,Appuyez sur le bouton Corail,Toca el botón Coral,Нажмите кнопку «Коралл»,サンゴボタンをタップ,산호 버튼을 탭하세요
+未知珊瑚,未知珊瑚,未知珊瑚,Unknown Coral,Unbekannte Koralle,Corail inconnu,Coral desconocido,Неизвестный коралл,不明なサンゴ,알 수 없는 산호
+coral_desc_澳大利亚沙群海葵,"珊瑚简介：
+游戏中每增加一个“澳大利亚沙群海葵”时，游戏中的“珊瑚”产生的鱼产出的“掉落物”翻倍","珊瑚簡介：
+遊戲中每增加一個「澳大利亞沙群海葵」時，遊戲中的「珊瑚」產生的魚產出的「掉落物」翻倍","Coral Info: For each additional ""Australian Sand Anemone"" in the game, the ""drop items"" produced by fish from ""Coral"" are doubled.",Korallen-Info: Für jede weitere „Australische Sandanemone“ im Spiel verdoppeln sich die von Fischen aus „Koralle“ erzeugten „Drops“.,"Infos corail : pour chaque « Anémone de sable australienne » supplémentaire dans le jeu, les « objets lâchés » produits par les poissons de « Corail » sont doublés.","Información del coral: por cada ""Anémona de arena australiana"" adicional en el juego, los ""objetos caídos"" que producen los peces de ""Coral"" se duplican.","О коралле: за каждую дополнительную «Австралийскую песчаную актинию» в игре «дроп» от рыб, создаваемых «Кораллом», удваивается.",サンゴ紹介：ゲーム内に「オーストラリアサンドアネモネ」が1つ増えるごとに、「サンゴ」から生まれる魚が落とす「ドロップ品」が2倍になります。,"산호 소개: 게임에 ""호주 모래 말미잘""이 하나 추가될 때마다 ""산호""에서 나오는 물고기가 생성하는 ""드롭 아이템""이 2배가 됩니다."

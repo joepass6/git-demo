@@ -15,8 +15,7 @@ public class ObjectSpawner : MonoBehaviour
     void Awake()
     {
         s_all.Add(this);
-        // 珊瑚柔光：ObjectSpawner 只挂在珊瑚预制体根上，这里即时补上光晕层
-        if (CompareTag("coral")) SpriteSoftGlow.EnsureOn(gameObject);
+        CaptureBaseSpawnValues();
     }
     void OnDestroy() { s_all.Remove(this); }
 
@@ -54,6 +53,89 @@ public class ObjectSpawner : MonoBehaviour
 
     [Tooltip("读档恢复的珊瑚在首次补鱼时跳过「鱼首次出现」成就统计。由 SaveSystem 在 Start 前设置，运行时不要手改")]
     public bool suppressInitialAchievements = false;
+
+    // ===== 珊瑚技能永久修正（增量）=====
+    // 技能只记录“相对基础值的变化量”，基础值由预制体/热更数值表提供。
+    // 这样热更在 Start 后再套一次基础值时，不会把技能加的鱼数量/权重覆盖掉。
+    [Header("珊瑚技能的永久修正（运行时自动记录，不要手填）")]
+    [HideInInspector] public int skillSpawnDelta;
+    [HideInInspector] public List<int> skillWeightKindIds = new List<int>();
+    [HideInInspector] public List<float> skillWeightDeltas = new List<float>();
+
+    int baseSpawnCount;
+    float[] baseWeights;
+
+    void CaptureBaseSpawnValues()
+    {
+        baseSpawnCount = spawnCount;
+        if (spawnEntries == null) { baseWeights = null; return; }
+        baseWeights = new float[spawnEntries.Count];
+        for (int i = 0; i < spawnEntries.Count; i++)
+            baseWeights[i] = spawnEntries[i] != null ? spawnEntries[i].weight : 0f;
+    }
+
+    public void SetBaseSpawnCount(int value) { baseSpawnCount = value; }
+
+    public void SetBaseWeight(SpawnEntry entry, float value)
+    {
+        if (spawnEntries == null || entry == null) return;
+        if (baseWeights == null || baseWeights.Length != spawnEntries.Count)
+            CaptureBaseSpawnValues();
+        int idx = spawnEntries.IndexOf(entry);
+        if (idx >= 0 && idx < baseWeights.Length) baseWeights[idx] = value;
+    }
+
+    public void AddSkillSpawnDelta(int delta) { skillSpawnDelta += delta; }
+
+    public void AddSkillWeightDelta(int kindId, float delta)
+    {
+        for (int i = 0; i < skillWeightKindIds.Count; i++)
+        {
+            if (skillWeightKindIds[i] != kindId) continue;
+            skillWeightDeltas[i] += delta;
+            return;
+        }
+        skillWeightKindIds.Add(kindId);
+        skillWeightDeltas.Add(delta);
+    }
+
+    /// <summary>按 基础值 + 技能增量 重新计算最终值；可重复调用。</summary>
+    public void ApplySkillModifiers()
+    {
+        spawnCount = Mathf.Max(0, baseSpawnCount + skillSpawnDelta);
+        if (spawnEntries == null) return;
+        if (baseWeights == null || baseWeights.Length != spawnEntries.Count)
+            CaptureBaseSpawnValues();
+
+        // 先还原所有条目的热更/预制体基础权重
+        for (int i = 0; i < spawnEntries.Count; i++)
+        {
+            var e = spawnEntries[i];
+            if (e != null) e.weight = Mathf.Max(0f, baseWeights[i]);
+        }
+        // 再把技能增量叠到对应鱼种（与 SkillExecutor 一样，只作用于该 kindId 的第一个条目）
+        for (int i = 0; i < skillWeightKindIds.Count && i < skillWeightDeltas.Count; i++)
+        {
+            var entry = GetSpawnEntryById(skillWeightKindIds[i]);
+            if (entry == null) continue;
+            int idx = spawnEntries.IndexOf(entry);
+            float baseWeight = (idx >= 0 && idx < baseWeights.Length) ? baseWeights[idx] : entry.weight;
+            entry.weight = Mathf.Max(0f, baseWeight + skillWeightDeltas[i]);
+        }
+
+        if (skillSpawnDelta != 0 || skillWeightDeltas.Count > 0)
+        {
+            string weightText = "";
+            for (int i = 0; i < spawnEntries.Count; i++)
+            {
+                var e = spawnEntries[i];
+                if (e == null) continue;
+                if (weightText.Length > 0) weightText += ", ";
+                weightText += $"{e.kindId}号={e.weight:0.##}";
+            }
+            Debug.Log($"[技能修正] {gameObject.name}: 最终鱼数量={spawnCount}，权重 [{weightText}]（技能数量增量 {skillSpawnDelta}）");
+        }
+    }
 
     [Header("珊瑚技能的永久修正（运行时由技能系统累加，不要手动填）")]
     [Tooltip("鱼存在时间的永久加成（秒）。每次在此珊瑚上放置有'存在时间±'技能的珊瑚时累加；之后新生成/复用的鱼都用 预制体基础值+此修正")]
@@ -130,7 +212,10 @@ public class ObjectSpawner : MonoBehaviour
         AutoFindMissingReferences();
 
         // 后放置/读档恢复的珊瑚也套用远端数值表
+        // 后放置/读档恢复的珊瑚也套用远端数值表；ApplyToSpawner 内部会在基础值后重新叠加技能增量
         HotUpdateManager.ApplyToSpawner(this);
+        if (skillSpawnDelta != 0 || skillWeightDeltas.Count > 0)
+            FishJournalPage.RefreshAll();
 
         SpawnInitialObjects();
     }

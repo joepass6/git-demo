@@ -589,21 +589,12 @@ public class 鱼运动 : MonoBehaviour
     }
 
     /// <summary>
-    /// 收集该鱼的本体渲染器和所有特效渲染器，并关掉 12 套粒子的自动播放。
-    /// </summary>
-    /// <summary>
-    /// 收集鱼自带的点击/掉落粒子，跳过 FishEffects 追加的环境光点/涟漪，
-    /// 避免它们被点击特效逻辑停掉或随机抽中。
+    /// 收集鱼自带的点击/掉落粒子。
     /// </summary>
     void 收集鱼自身粒子()
     {
         allParticles.Clear();
         GetComponentsInChildren<ParticleSystem>(true, allParticles);
-        for (int i = allParticles.Count - 1; i >= 0; i--)
-        {
-            if (allParticles[i] == null || allParticles[i].GetComponent<FishAmbientEffect>() != null)
-                allParticles.RemoveAt(i);
-        }
     }
 
     void 初始化特效()

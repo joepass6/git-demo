@@ -495,6 +495,7 @@ public class DragAndPlaceSystem : MonoBehaviour
         // 一条需求都没有（老场景没配文本）时默认允许放置
         var reqs = EffectiveRequirements();
         bool newCanPlace = true;
+        string 拒绝原因 = "";
         for (int i = 0; i < reqs.Count; i++)
         {
             var r = reqs[i];
@@ -503,6 +504,10 @@ public class DragAndPlaceSystem : MonoBehaviour
             if (测试版检查数量 && ResolveCount(r) < ResolveCost(r))
             {
                 newCanPlace = false;
+                string 类型 = ResolveItemType(r);
+                拒绝原因 = string.IsNullOrEmpty(类型)
+                    ? $"（现有文本 {ResolveCount(r):0}/{ResolveCost(r):0}）"
+                    : $"（缺少 {类型}：现有 {ResolveCount(r):0} / 需要 {ResolveCost(r):0}）";
                 break;
             }
         }
@@ -510,7 +515,7 @@ public class DragAndPlaceSystem : MonoBehaviour
         if (newCanPlace != canPlace)
         {
             canPlace = newCanPlace;
-            Debug.Log($"[DragAndPlace] {gameObject.name}: 需求 {reqs.Count} 条, 可放置={canPlace}");
+            Debug.Log($"[DragAndPlace] {gameObject.name}: 需求 {reqs.Count} 条, 可放置={canPlace}{拒绝原因}");
         }
     }
 
@@ -1052,8 +1057,10 @@ public class DragAndPlaceSystem : MonoBehaviour
 
             触发放置事件(currentDragObject);
             BringToFront(currentDragObject, baseSortingOrder);
-            PlayPlaceEffect(currentDragObject);
+            // 技能先执行：技能只改数值，不依赖粒子/材质；表现特效放在后面，
+            // 避免任何表现层异常（缺失材质/粒子等）把技能执行挡掉。
             TriggerCoralSkill(currentDragObject, primaryRock);
+            PlayPlaceEffect(currentDragObject);
             SpawnBubbleBurst(currentDragObject);
 
             // 6. 逐条目扣减：必须写回 DropItem 库存（存档的唯一真源），不能只改文本。
@@ -1230,7 +1237,7 @@ public class DragAndPlaceSystem : MonoBehaviour
     /// <summary>
     /// 放置成功播放特效：遍历所有粒子系统，先 Clear+Stop 清干净 playOnAwake 自动播的残留，
     /// 再 Play() 一次（loop=false 的粒子自然播完就停；loop=true 的也只触发一次 burst）。
-    /// 顺序在 TriggerCoralSkill 之前：放置特效和技能特效可能是同一粒子，先播放置、技能再管持续。
+    /// 现在技能在表现之前执行，表现层出问题不会影响技能数值。
     /// </summary>
     void PlayPlaceEffect(GameObject obj)
     {

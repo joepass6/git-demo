@@ -2,6 +2,7 @@ using UnityEngine;
 using System.IO;
 using System.Collections;
 using System.Collections.Generic;
+using SkillSystem;
 
 /// <summary>
 /// 保存系统：保存/加载游戏数据、窗口状态
@@ -267,6 +268,18 @@ public class SaveSystem : MonoBehaviour
         public int totalCoralsSold;
         // 玩家运行时放置的珊瑚（ObjectSpawner）
         public List<PlacedObjectData> placedObjects = new List<PlacedObjectData>();
+        // 技能改过的场景级数值（石头容量、交换宝转化数量）。旧存档没有这个标记 → 用旧逻辑重放技能。
+        public bool hasWorldSkillState;
+        public List<RockCapacityData> rockCapacities = new List<RockCapacityData>();
+        public int exchangeCost;
+        public int exchangeGain;
+    }
+
+    [System.Serializable]
+    public class RockCapacityData
+    {
+        public string path;
+        public int maxCapacity;
     }
 
     [System.Serializable]
@@ -297,6 +310,11 @@ public class SaveSystem : MonoBehaviour
         public float rotZ;
         public float bonusDestroyTime;
         public int bonusDropCount;
+        // 技能的永久修正增量（鱼数量 + 各鱼种权重）。旧存档没有 hasSkillDeltaState → 读档时重放技能。
+        public bool hasSkillDeltaState;
+        public int skillSpawnDelta;
+        public List<int> skillWeightKindIds = new List<int>();
+        public List<float> skillWeightDeltas = new List<float>();
     }
 
     // ==================== 保存 ====================
@@ -396,6 +414,7 @@ public class SaveSystem : MonoBehaviour
                     bonusDropCount = sp.bonusDropCount,
                 };
                 data.placedObjects.Add(entry);
+                CaptureSkillState(sp, entry);
                 scanPass++;
             }
             // 再扫 AllSpawners 兜底（处理没走主动登记路径的情况）
@@ -416,10 +435,12 @@ public class SaveSystem : MonoBehaviour
                     bonusDropCount = sp.bonusDropCount,
                 };
                 data.placedObjects.Add(entry);
+                CaptureSkillState(sp, entry);
                 scanFromAll++;
                 scanPass++;
             }
             Debug.Log($"[保存系统] 🪸 扫描完成: 主动登记 {scanFromRegistry} + AllSpawners兜底 {scanFromAll} = 玩家珊瑚 {scanPass} 个");
+            CaptureWorldSkillState(data);
 
             string json = JsonUtility.ToJson(data, true);
             // 原子写入：先写临时文件再替换，退出被强制结束时也不会留下半截 save.json
@@ -656,12 +677,93 @@ public class SaveSystem : MonoBehaviour
 
     // ==================== 放置物恢复 ====================
 
+    static void CaptureSkillState(ObjectSpawner sp, PlacedObjectData entry)
+    {
+        if (sp == null || entry == null) return;
+        entry.hasSkillDeltaState = true;
+        entry.skillSpawnDelta = sp.skillSpawnDelta;
+        entry.skillWeightKindIds.Clear();
+        entry.skillWeightDeltas.Clear();
+        for (int i = 0; i < sp.skillWeightKindIds.Count && i < sp.skillWeightDeltas.Count; i++)
+        {
+            entry.skillWeightKindIds.Add(sp.skillWeightKindIds[i]);
+            entry.skillWeightDeltas.Add(sp.skillWeightDeltas[i]);
+        }
+    }
+
+    static void CaptureWorldSkillState(SaveData data)
+    {
+        if (data == null) return;
+        data.hasWorldSkillState = true;
+        data.rockCapacities.Clear();
+        foreach (var cap in FindObjectsOfType<RockCapacity>())
+        {
+            if (cap == null) continue;
+            data.rockCapacities.Add(new RockCapacityData
+            {
+                path = GetTransformPath(cap.transform),
+                maxCapacity = cap.maxCapacity
+            });
+        }
+        var ex = FindObjectOfType<交换宝>(true);
+        if (ex != null)
+        {
+            data.exchangeCost = ex.消耗数量;
+            data.exchangeGain = ex.换得数量;
+        }
+    }
+
+    static void RestoreWorldSkillState(SaveData data)
+    {
+        if (data == null || !data.hasWorldSkillState) return;
+        foreach (var rc in data.rockCapacities)
+        {
+            if (rc == null || string.IsNullOrEmpty(rc.path)) continue;
+            var go = GameObject.Find(rc.path);
+            var cap = go != null ? go.GetComponent<RockCapacity>() : null;
+            if (cap != null) cap.maxCapacity = rc.maxCapacity;
+        }
+        var ex = FindObjectOfType<交换宝>(true);
+        if (ex != null)
+        {
+            ex.消耗数量 = data.exchangeCost;
+            ex.换得数量 = data.exchangeGain;
+        }
+    }
+
+    static string GetTransformPath(Transform t)
+    {
+        if (t == null) return "";
+        var names = new List<string>();
+        while (t != null)
+        {
+            names.Add(t.name);
+            t = t.parent;
+        }
+        names.Reverse();
+        return string.Join("/", names);
+    }
+
+    /// <summary>旧存档没有保存技能数值：按珊瑚逐个重放技能，尽量恢复技能效果。</summary>
+    static bool ReplayLegacySkill(GameObject coral, string placementTag)
+    {
+        if (coral == null || string.IsNullOrEmpty(placementTag)) return false;
+        var caster = coral.GetComponent<SkillCaster>();
+        if (caster == null || caster.skill == null) return false;
+        var rocks = DragAndPlaceSystem.FindSupportRocks(coral, placementTag, SkillCaster.RockTouchTolerance);
+        var rock = DragAndPlaceSystem.FindPrimaryRock(rocks);
+        if (rock == null) return false;
+        caster.Cast(rock);
+        return true;
+    }
+
     /// <summary>
     /// 清场当前玩家放置的珊瑚 → 按存档数据重建 → 重算 RockCapacity。
     /// 
     /// 时序细节：Instantiate 后 Unity 只会同步执行 Awake，Start 要等到下一帧。
-    /// 所以 bonusDestroyTime/bonusDropCount 在 Instantiate 之后、Start 之前写入，
+    /// 所以技能修正（鱼数量/权重/bonus）在 Instantiate 之后、Start 之前写入，
     /// 等到 Start 执行 SpawnInitialObjects 时，鱼就已经吃到正确的永久修正了。
+    /// 新存档直接还原技能最终值；旧存档没有这些字段，则复位石头/交换宝后逐个重放技能。
     /// </summary>
     void ClearAndRestorePlacedObjects(SaveData data)
     {
@@ -677,7 +779,11 @@ public class SaveSystem : MonoBehaviour
         }
         foreach (var sp in toDestroy)
         {
-            if (sp != null) Destroy(sp.gameObject);
+            if (sp == null) continue;
+            // Destroy 到帧末才真正移除：先禁用，避免旧珊瑚在本帧重放技能/重算容量时被当成仍在场
+            sp.enabled = false;
+            sp.gameObject.SetActive(false);
+            Destroy(sp.gameObject);
         }
         if (toDestroy.Count > 0)
         {
@@ -685,6 +791,23 @@ public class SaveSystem : MonoBehaviour
         }
 
         // --- 恢复：按存档逐个 Instantiate ---
+        string placementTag = FindPlacementTag();
+        // 旧存档没有技能数值 → 整份存档走“重置后重放技能”的兼容路径
+        bool legacySkillSave = false;
+        if (data.placedObjects != null)
+        {
+            foreach (var e in data.placedObjects)
+            {
+                if (e != null && !e.hasSkillDeltaState) { legacySkillSave = true; break; }
+            }
+        }
+        // 即使单珊瑚字段齐全，只要场景级技能数值缺失，也统一走重放，避免石头/交换宝只复位不恢复
+        if (!data.hasWorldSkillState) legacySkillSave = true;
+        if (legacySkillSave || !data.hasWorldSkillState)
+        {
+            RockCapacity.ResetAllMax();
+            交换宝.ResetSkillModifiers();
+        }
         if (data.placedObjects == null || data.placedObjects.Count == 0)
         {
             Debug.Log("[保存系统] 🪸 存档中没有玩家珊瑚（跳过恢复）");
@@ -720,12 +843,36 @@ public class SaveSystem : MonoBehaviour
                 //    之前只有"现场放置"会抬排序，读档后珊瑚就被窗口压住了。
                 DragAndPlaceSystem.BringToFront(obj);
 
-                // 关键：在 Start 执行之前把 bonus 写入 + 立即登记到玩家集合
+                // 关键：在 Start 执行之前把技能修正写入 + 立即登记到玩家集合
                 var spawner = obj.GetComponent<ObjectSpawner>();
                 if (spawner != null)
                 {
-                    spawner.bonusDestroyTime = entry.bonusDestroyTime;
-                    spawner.bonusDropCount = entry.bonusDropCount;
+                    if (!legacySkillSave && entry.hasSkillDeltaState)
+                    {
+                        // 新存档：只还原技能增量；Start 里会用 热更基础值 + 增量 重新算出最终值
+                        spawner.skillSpawnDelta = entry.skillSpawnDelta;
+                        spawner.skillWeightKindIds.Clear();
+                        spawner.skillWeightDeltas.Clear();
+                        if (entry.skillWeightKindIds != null && entry.skillWeightDeltas != null)
+                        {
+                            for (int i = 0; i < entry.skillWeightKindIds.Count && i < entry.skillWeightDeltas.Count; i++)
+                            {
+                                spawner.skillWeightKindIds.Add(entry.skillWeightKindIds[i]);
+                                spawner.skillWeightDeltas.Add(entry.skillWeightDeltas[i]);
+                            }
+                        }
+                        spawner.bonusDestroyTime = entry.bonusDestroyTime;
+                        spawner.bonusDropCount = entry.bonusDropCount;
+                    }
+                    else
+                    {
+                        // 旧存档：没有保存技能数值，按放置顺序重放技能；只有石头找不到时才用存档 bonus 兜底
+                        if (!ReplayLegacySkill(obj, placementTag))
+                        {
+                            spawner.bonusDestroyTime = entry.bonusDestroyTime;
+                            spawner.bonusDropCount = entry.bonusDropCount;
+                        }
+                    }
                     // 读档恢复出来的珊瑚会在下一帧 Start 时补鱼，这些鱼不是"首次出现"，不计成就
                     spawner.suppressInitialAchievements = true;
                     RegisterPlacedSpawner(spawner); // ← 恢复出来的珊瑚立刻登记，让玩家再存档能存到
@@ -736,12 +883,17 @@ public class SaveSystem : MonoBehaviour
             Debug.Log($"[保存系统] 🪸 恢复了 {restored} 个玩家珊瑚（预制体缺失 {missing} 个）");
         }
 
+        // --- 新存档：还原石头容量 / 交换宝转化数量（旧存档已在上面重置并靠重放技能恢复）---
+        if (data.hasWorldSkillState && !legacySkillSave)
+        {
+            RestoreWorldSkillState(data);
+        }
+
         // --- RockCapacity 重算 ---
         // 读档时所有石头还是场景初始状态（没被 RestoreAllMax 重置过），
         // 但我们新恢复的珊瑚已经 Instantiate 好了，Start 执行后会生成鱼——
         // 等鱼生成完再 RefreshAll 就能拿到正确的"已放置数量"。
         // 注意：这里调的是静态方法，会遍历所有 RockCapacity 组件。
-        string placementTag = FindPlacementTag();
         if (!string.IsNullOrEmpty(placementTag))
         {
             RockCapacity.RefreshAll(placementTag, CoralTag);
@@ -754,7 +906,7 @@ public class SaveSystem : MonoBehaviour
     /// </summary>
     static string FindPlacementTag()
     {
-        foreach (var dps in FindObjectsOfType<DragAndPlaceSystem>())
+        foreach (var dps in FindObjectsOfType<DragAndPlaceSystem>(true))
         {
             if (dps != null && !string.IsNullOrEmpty(dps.placementTag))
             {

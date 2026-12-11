@@ -347,6 +347,10 @@ public class LocalizationManager : MonoBehaviour
     {
         if (tmp == null) return;
 
+        // 按语言统一字距：拉丁/西里尔留一点空隙更易读，中日韩保持紧凑
+        float spacing = Instance != null ? GetCharacterSpacing(Instance.CurrentLanguage) : 0f;
+        if (!Mathf.Approximately(tmp.characterSpacing, spacing)) tmp.characterSpacing = spacing;
+
         // 宝物需求文本（『现有宝物』『需要的宝物』及其同框数值）：
         // 中文（简/繁）严格保持场景设定字号，放不下也不缩；切到其它语言才走自动缩小。
         // 设计字号在第一次见到时记下，切回中文时按它精确还原，不会保留上一语言缩过的小字号。
@@ -420,11 +424,27 @@ public class LocalizationManager : MonoBehaviour
             return;
         }
 
-        // 放不下才开启自动缩小，上限=设计字号
+        // 放不下才开启自动缩小，上限=设计字号；下限不宜过低，避免逐条越缩越小
         tmp.fontSizeMax = baseSize;
-        tmp.fontSizeMin = Mathf.Max(4f, baseSize * 0.45f);
+        tmp.fontSizeMin = Mathf.Max(4f, baseSize * 0.75f);
         tmp.enableAutoSizing = true;
         tmp.ForceMeshUpdate();
+    }
+
+    /// <summary>每种语言的统一字距（TMP 字距单位，会随字号缩放）：拉丁/西里尔加一点，中日韩不加</summary>
+    public static float GetCharacterSpacing(Language lang)
+    {
+        switch (lang)
+        {
+            case Language.English:
+            case Language.German:
+            case Language.French:
+            case Language.Spanish:
+            case Language.Russian:
+                return 6f;
+            default:
+                return 0f;
+        }
     }
 
     // FitToBox 的基准字号（仅运行时缓存，不写回场景）
@@ -597,6 +617,37 @@ public class LocalizationManager : MonoBehaviour
         ApplyAutoTexts();
     }
 
+    // ---- legacy UI.Text 字体统一 ----
+    static Font legacyUnifiedFont;
+
+    /// <summary>legacy UI.Text 用的统一字体（Resources/Fonts/TerrarumSansBitmap.otf，不含 TMP 的 SDF 处理）</summary>
+    static Font GetLegacyUnifiedFont()
+    {
+        if (legacyUnifiedFont == null) legacyUnifiedFont = Resources.Load<Font>("Fonts/TerrarumSansBitmap");
+        return legacyUnifiedFont;
+    }
+
+    /// <summary>
+    /// 把原本用 Vonwaon/凤凰点阵字体的 legacy UI.Text 换成统一像素字体。
+    /// 那些字体只有中英文/少量符号，切到韩文等语言会整块方块；只改这两类字体，不动其它刻意使用的字体。
+    /// </summary>
+    void RefreshLegacyTextFonts()
+    {
+        Font unified = GetLegacyUnifiedFont();
+        if (unified == null) return;
+
+        foreach (Text text in FindObjectsOfType<Text>(true))
+        {
+            if (text == null || text.font == null || text.font == unified) continue;
+            string fontName = text.font.name;
+            if (!string.IsNullOrEmpty(fontName) &&
+                (fontName.IndexOf("Vonwaon", StringComparison.OrdinalIgnoreCase) >= 0 || fontName.Contains("凤凰")))
+            {
+                text.font = unified;
+            }
+        }
+    }
+
     // ==================== CSV 表格加载 ====================
 
     void BuildFontDictionary()
@@ -638,15 +689,33 @@ public class LocalizationManager : MonoBehaviour
     TMP_FontAsset fontKoreanFallback;
     TMP_FontAsset fontChineseFallback;
 
+    /// <summary>Editor 预烘焙的字体资产（9 种语言全字符集已写入图集），优先加载它，运行时不再生成</summary>
+    const string PrebakedFontPath = "Fonts/TerrarumSansBitmap SDF";
+
     TMP_FontAsset GetBuiltinFont(Language lang)
     {
         // —— 所有语言统一先走 TerrarumSansBitmap 动态像素字体 ——
         if (fontUnifiedPixel == null)
         {
-            // Resources/Fonts/TerrarumSansBitmap.otf 已有一份
-            fontUnifiedPixel = LoadDynamicFont("Fonts/TerrarumSansBitmap");
+            // 首选 Editor 预烘焙资产：9 种语言的字符已全部进图集，启动即可显示
+            fontUnifiedPixel = Resources.Load<TMP_FontAsset>(PrebakedFontPath);
             if (fontUnifiedPixel != null)
-                Debug.Log($"[多语言] 统一像素字体加载成功：TerrarumSansBitmap（{lang} 等 9 种语言共享，48945 字形）");
+            {
+                AttachLiberationFallback(fontUnifiedPixel);
+                int atlasCount = 0;
+                if (fontUnifiedPixel.atlasTextures != null)
+                    foreach (Texture2D t in fontUnifiedPixel.atlasTextures)
+                        if (t != null) atlasCount++;
+                Debug.Log($"[多语言] 预烘焙字体加载成功：{PrebakedFontPath}（图集 {atlasCount}，" +
+                          $"字表 {fontUnifiedPixel.characterTable?.Count ?? 0}）");
+            }
+            else
+            {
+                // 预烘焙资产缺失时兜底：用 Resources 里的 otf 运行时生成动态字体
+                fontUnifiedPixel = LoadDynamicFont("Fonts/TerrarumSansBitmap");
+                if (fontUnifiedPixel != null)
+                    Debug.Log($"[多语言] 预烘焙字体缺失，已运行时生成：TerrarumSansBitmap（{lang} 等 9 种语言共享）");
+            }
         }
         if (fontUnifiedPixel != null) return fontUnifiedPixel;
 
@@ -816,6 +885,28 @@ public class LocalizationManager : MonoBehaviour
 
         Debug.Log($"[多语言] 动态字体加载成功：{resourcesPath} -> {fa.name}（atlas={fa.atlasWidth}x{fa.atlasHeight}）");
         return fa;
+    }
+
+    /// <summary>
+    /// 给字体挂 LiberationSans SDF 作为缺字兜底（仅运行时内存操作，不写回字体资产）。
+    /// 预烘焙字体的字符已覆盖 9 种语言，这里只是多一层保险。
+    /// </summary>
+    static void AttachLiberationFallback(TMP_FontAsset fa)
+    {
+        if (fa == null) return;
+        try
+        {
+            TMP_FontAsset fallback = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF - Fallback");
+            if (fallback == null || fallback == fa) return;
+            if (fa.fallbackFontAssetTable == null)
+                fa.fallbackFontAssetTable = new List<TMP_FontAsset>();
+            if (fa.fallbackFontAssetTable.Contains(fallback)) return;
+            fa.fallbackFontAssetTable.Add(fallback);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[多语言] 挂 fallback 失败：{e.Message}（不影响主字体，只是缺字时无法回退）");
+        }
     }
 
     /// <summary>读取 Assets/Resources/Localization/ 下的全部 CSV（含子文件夹）</summary>
@@ -1010,6 +1101,9 @@ public class LocalizationManager : MonoBehaviour
 
         // 运行期兜底认领的文本（没挂 LocalizedText 的）
         ApplyAutoTexts();
+
+        // legacy UI.Text 统一换到同一套像素字体（只替换原本用 Vonwaon/凤凰 的文本）
+        RefreshLegacyTextFonts();
 
         // 额外范围：只换字体（这些文本不翻译）
         if (fontRoots != null)

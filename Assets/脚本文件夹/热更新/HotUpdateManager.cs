@@ -447,15 +447,19 @@ public class HotUpdateManager : MonoBehaviour
     /// <summary>ObjectSpawner 在开始生成鱼之前调用，保证后加载/后放置的珊瑚也吃到数值表。</summary>
     public static void ApplyToSpawner(ObjectSpawner spawner)
     {
-        if (spawner == null || s_config == null || s_coralByName.Count == 0) return;
+        if (spawner == null) return;
+        if (s_config == null || s_coralByName.Count == 0) { spawner.ApplySkillModifiers(); return; }
 
         if (!s_coralByName.TryGetValue(NormalizeSpawnerName(spawner.gameObject.name), out var cfg) || cfg == null)
+        {
+            spawner.ApplySkillModifiers();
             return;
+        }
 
-        if (cfg.spawnCount >= 0) spawner.spawnCount = cfg.spawnCount;
+        if (cfg.spawnCount >= 0) spawner.SetBaseSpawnCount(cfg.spawnCount);
         if (cfg.respawnInterval >= 0f) spawner.respawnInterval = cfg.respawnInterval;
 
-        if (cfg.entries == null || spawner.spawnEntries == null) return;
+        if (cfg.entries == null || spawner.spawnEntries == null) { spawner.ApplySkillModifiers(); return; }
         foreach (var cfgEntry in cfg.entries)
         {
             if (cfgEntry == null) continue;
@@ -482,8 +486,11 @@ public class HotUpdateManager : MonoBehaviour
                 target = spawner.GetSpawnEntryById(cfgEntry.kindId);
 
             if (target != null && cfgEntry.weight >= 0f)
-                target.weight = cfgEntry.weight;
+                spawner.SetBaseWeight(target, cfgEntry.weight);
         }
+
+        // 基础值套完后重新叠加技能永久修正，避免数值表把技能加的鱼数量/权重冲掉
+        spawner.ApplySkillModifiers();
     }
 
     static void BuildCoralMap()

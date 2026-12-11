@@ -147,8 +147,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19212cf6ef1d21f44bf653ea2d6f148c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  tableName: 
-  key: 
+  tableName: ui
+  key: coral_desc_澳大利亚沙群海葵
   useLanguageFont: 1
 --- !u!1 &5541285838910238432
 GameObject:
