@@ -31,17 +31,27 @@ public class FishJournalPage : MonoBehaviour
         if (string.IsNullOrEmpty(key)) return;
         string fullKey = FoundPrefix + key;
         s_registeredKeys.Add(fullKey);   // 先登记，保证 ClearAllFound 仍能删到（与写盘无关）
-        if (PlayerPrefs.GetInt(fullKey, 0) == 1) return; // 已发现：不再写盘、不再全场景扫描、不再刷 UI
-        PlayerPrefs.SetInt(fullKey, 1);
-        PlayerPrefs.Save();
-        // 自动刷新所有 FishJournalPage（图鉴页面跟着变色）
+        if (PlayerPrefs.GetInt(fullKey, 0) != 1)   // 旧的 PlayerPrefs 标记继续维护，清档时一并删除
+        {
+            PlayerPrefs.SetInt(fullKey, 1);
+            PlayerPrefs.Save();
+        }
+        // 自动刷新所有 FishJournalPage（图鉴页面跟着变色）。
+        // 不能因为"旧标记已存在"就跳过刷新：标记可能和当前存档进度不一致，
+        // 跳过会让本局新出现的鱼在图鉴里不当场点亮。
         foreach (var page in FindObjectsOfType<FishJournalPage>(true))
         {
             if (page != null && page.fishPrefab != null && page.fishPrefab.name == key)
                 page.Refresh();
         }
     }
-    public static bool IsFound(string key) { return string.IsNullOrEmpty(key) ? false : PlayerPrefs.GetInt(FoundPrefix + key, 0) == 1; }
+
+    /// <summary>
+    /// 是否已解锁。以存档进度（GameStats 的 seenFish，随 save.json/云存档保存和回滚）为准，
+    /// 不能只看 PlayerPrefs 的 FishFound_*：该标记不随存档重置/云存档回滚同步，
+    /// 旧标记残留时会把从未发现的鱼也判成已发现，图鉴就不变黑了。
+    /// </summary>
+    public static bool IsFound(string key) { return GameStats.HasSeenFish(key); }
 
     /// <summary>技能/热更改完权重后，刷新所有鱼格的概率显示。</summary>
     public static void RefreshAll()

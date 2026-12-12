@@ -22,6 +22,12 @@ public static class GameStats
 
     public static int SeenFishCount => s_seenFish.Count;
 
+    /// <summary>某种鱼（按预制体名登记，随存档/云存档一起保存）是否已在当前进度里出现过。</summary>
+    public static bool HasSeenFish(string name)
+    {
+        return !string.IsNullOrEmpty(name) && s_seenFish.Contains(name);
+    }
+
     /// <summary>
     /// 图鉴/统计数据发生真实变化时触发（发现新鱼、新掉宝、旧档补登）。
     /// SaveSystem 订阅后做防抖立即写盘，保证图鉴点亮后不依赖 60 秒定时/正常退出也不丢。

@@ -23,6 +23,15 @@ public static class 自定义光标
 
 public class 自定义光标运行 : MonoBehaviour
 {
+    /// <summary>当前实例：跨缩放不同的显示器后，由 DesktopWindowController 调它重建一次硬件光标。</summary>
+    static 自定义光标运行 实例;
+
+    /// <summary>按当前显示器 DPI 重新应用一次光标（硬件光标不会自己跟着 DPI 变）。</summary>
+    public static void 重新应用()
+    {
+        if (实例 != null) 实例.Apply();
+    }
+
     Texture2D 原图;
     Texture2D 输出图;
     Vector2 热点原图 = new Vector2(287f, 288f); // 640x640 原图左上角像素坐标
@@ -38,6 +47,8 @@ public class 自定义光标运行 : MonoBehaviour
 
     void Start()
     {
+        实例 = this;
+
         图片路径 = Path.Combine(Application.streamingAssetsPath, "光标", "cursor.png");
         配置路径 = Path.Combine(Application.streamingAssetsPath, "光标", "光标配置.txt");
 

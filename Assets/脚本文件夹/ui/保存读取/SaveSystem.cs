@@ -139,7 +139,16 @@ public class SaveSystem : MonoBehaviour
     public static void ClearPlacedSpawnersRegistry()
     {
         _playerPlacedSpawners.Clear();
+        已恢复珊瑚数量 = 0;
     }
+
+    /// <summary>
+    /// 最近一次读档实际恢复出来的玩家珊瑚数量（存档 placedObjects 里恢复成功的个数）。
+    /// 无存档 / 存档没有珊瑚 / 清档后为 0。
+    /// 初始教程用它判断“这个存档里到底有没有珊瑚”：缩小窗/挂坠会把世界根整层失活，
+    /// 只看场景物体的 activeInHierarchy 会被误判成“没有珊瑚”。
+    /// </summary>
+    public static int 已恢复珊瑚数量 { get; private set; }
 
     /// <summary>
     /// 获取所有当前活跃的玩家放置 ObjectSpawner（自动清理已销毁的 null 引用）。
@@ -507,6 +516,7 @@ public class SaveSystem : MonoBehaviour
             if (!File.Exists(savePath))
             {
                 Debug.LogWarning("[保存系统] ⚠️ 找不到存档文件（新游戏/首次运行）");
+                已恢复珊瑚数量 = 0;
                 OnLoadComplete?.Invoke(0);
                 return;
             }
@@ -810,6 +820,7 @@ public class SaveSystem : MonoBehaviour
         }
         if (data.placedObjects == null || data.placedObjects.Count == 0)
         {
+            已恢复珊瑚数量 = 0;
             Debug.Log("[保存系统] 🪸 存档中没有玩家珊瑚（跳过恢复）");
         }
         else
@@ -880,6 +891,7 @@ public class SaveSystem : MonoBehaviour
 
                 restored++;
             }
+            已恢复珊瑚数量 = restored;
             Debug.Log($"[保存系统] 🪸 恢复了 {restored} 个玩家珊瑚（预制体缺失 {missing} 个）");
         }
 

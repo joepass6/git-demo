@@ -71,6 +71,15 @@ public class LocalTimeManager : MonoBehaviour
     [Header("按钮 - 打开指定物体（4个）")]
     public ButtonPanelPair[] buttonPairs = new ButtonPanelPair[4];
 
+    // ==================== 面板整体放大 ====================
+    [Header("面板整体放大 - 统一基准系数")]
+    [Tooltip("拱门面板 UI 的统一放大倍数：小时/分钟/年月日文字 + 四枚圆形徽章（银环与本体内图标）。\n" +
+             "只写 localScale / sizeDelta，不动 anchoredPosition，所以排布关系不变；也不改 fontSize。1=原始大小。")]
+    [Range(0.8f, 1.5f)] public float 面板放大系数 = 1.08f;
+
+    [Tooltip("参与统一放大的圆形徽章节点名（只放大徽章自身的银环与图标；徽章下的页面保持原样）")]
+    public string[] 面板徽章名 = { "珊瑚界面", "鱼图鉴", "一键缩放", "设置" };
+
     // 内部状态记录：当前是否处于夜晚模式
     private bool isNighttime = false;
 
@@ -138,6 +147,48 @@ public class LocalTimeManager : MonoBehaviour
 
         // 4. 初始化按钮绑定
         InitializeButtons();
+
+        // 5. 按统一基准系数放大面板 UI（时间/日期文字 + 四枚圆形徽章）
+        ApplyPanelScale();
+    }
+
+    /// <summary>
+    /// 按「面板放大系数」统一放大拱门面板上的 UI：小时/分钟/年月日文字、四枚圆形徽章。
+    /// 只写 localScale / sizeDelta，不动 anchoredPosition，所以按钮排布、数字与日期的相对位置完全不变。
+    /// 徽章下的页面（珊瑚UI / 设置页面 / 鱼图鉴容器）属于独立界面，这里不碰。
+    /// </summary>
+    void ApplyPanelScale()
+    {
+        float k = 面板放大系数;
+        if (k <= 0f || Mathf.Abs(k - 1f) < 0.0001f) return;
+
+        // 文字：整块矩形连同字形一起缩放。TMP 不会重新排版，所以不会因为矩形变化而换行或裁切
+        ScaleTextRect(hourText);
+        ScaleTextRect(minuteText);
+        ScaleTextRect(timeText);
+
+        // 徽章：银环用尺寸放大（点击热区一起变大），本体图标按同一系数放大
+        if (面板徽章名 == null) return;
+        for (int i = 0; i < 面板徽章名.Length; i++)
+        {
+            string name = 面板徽章名[i];
+            if (string.IsNullOrEmpty(name)) continue;
+
+            Transform badge = transform.Find(name);
+            if (badge == null) continue;
+
+            var rt = badge as RectTransform;
+            if (rt != null) rt.sizeDelta *= k;
+
+            Transform icon = badge.Find("Image");
+            if (icon != null) icon.localScale *= k;
+        }
+    }
+
+    void ScaleTextRect(TMP_Text text)
+    {
+        if (text == null) return;
+        text.transform.localScale *= 面板放大系数;
     }
 
     /// <summary>

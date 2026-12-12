@@ -27,6 +27,27 @@ public class 交换宝 : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void 启动时打标记() { Debug.Log("🚀 [交换宝] RuntimeInitialize 触发！脚本已加载进 DLL"); }
 
+    /// <summary>
+    /// 场景加载后统一处理每个交换宝：补绑入口按钮 + 默认隐藏面板。
+    /// Unity 只对【已激活】的物体调用 Awake：面板在场景里是以 inactive 保存的，
+    /// 它的 Awake 根本不会执行，里面的 绑定入口按钮() 也就一次都没跑过，
+    /// 「交换」按钮的 onClick 自然是空的 → 点击没反应、面板打不开。
+    /// 这里在场景 Awake 之后、Start 之前兜底绑一次，与面板是否激活无关；
+    /// 旧流程（面板存成激活）已经绑过的不会重复绑（见 已绑定入口按钮 守卫）。
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void 场景加载后补绑入口按钮()
+    {
+        foreach (var b in FindObjectsOfType<交换宝>(true))
+        {
+            if (b == null) continue;
+            // 面板 inactive 时它自己的 Awake 不会执行，入口按钮只能在这里绑
+            b.绑定入口按钮();
+            // 进游戏一律默认隐藏（原来放在 Awake 里，但那会在“点开面板”时把自己关掉）
+            if (b.gameObject.activeSelf) b.gameObject.SetActive(false);
+        }
+    }
+
     [Header("按钮（可留空，自动查找）")]
     [Tooltip("执行交换。查找名字含 转换 的按钮")]
     public Button 转换按钮;
@@ -221,9 +242,11 @@ public class 交换宝 : MonoBehaviour
     {
         if (基础消耗数量 < 0) 基础消耗数量 = 消耗数量;
         if (基础换得数量 < 0) 基础换得数量 = 换得数量;
-        // ⚠️ 强制默认隐藏！不管场景文件/Prefab override/其他脚本怎么设，Awake 一进来就关掉！
-        gameObject.SetActive(false);
-        Debug.Log("====== [交换宝 Awake] 强制 SetActive(false) ======");
+        // ⚠️ 这里不能再无条件下 gameObject.SetActive(false)：
+        // 面板在场景里以 inactive 保存时，Awake 只在玩家点入口按钮打开它的那一刻才执行，
+        // 自己把自己关掉 → 点一下没反应、永远打不开。
+        // “进游戏默认隐藏”统一放到 场景加载后补绑入口按钮()（场景加载后执行，与激活状态无关）。
+        Debug.Log($"====== [交换宝 Awake] 开始（activeSelf={gameObject.activeSelf}）======");
         Debug.Log($"初始挂在: {name} / activeSelf={gameObject.activeSelf} / activeInHierarchy={gameObject.activeInHierarchy}");
         Debug.Log($"transform.childCount = {transform.childCount}");
         for(int i=0; i<transform.childCount; i++){
@@ -292,15 +315,20 @@ public class 交换宝 : MonoBehaviour
         if (结果图标 != null) 原始结果图 = 结果图标.sprite;
         创建光晕(结果槽);
 
-        // ========== 入口按钮绑定必须在 Awake 里！==========
-        // 面板默认 inactive → Start 不会执行 → 入口按钮永远绑不上 → 面板永远打不开！
-        // Awake 不管 active 与否都会执行，所以入口按钮必须在这绑
+        // ========== 入口按钮绑定 ==========
+        // 面板默认 inactive → Start 不会执行，所以入口按钮在这里（Awake）绑；
+        // 但面板存成 inactive 时 Awake 本身也不会执行，另有 场景加载后补绑入口按钮() 兜底，两处都只绑一次。
         绑定入口按钮();
     }
 
-    /// <summary>绑定打开/关闭面板的外部入口按钮。必须在 Awake 里调用（面板默认 inactive 时 Start 不会执行）</summary>
+    /// <summary>入口按钮是否已经绑过（Awake 与场景加载后补绑可能都会调用，避免重复监听导致“开一下就关”）</summary>
+    bool 已绑定入口按钮;
+
+    /// <summary>绑定打开/关闭面板的外部入口按钮。Awake 与场景加载后补绑都会调用，内部保证只绑一次。</summary>
     void 绑定入口按钮()
     {
+        if (已绑定入口按钮) return;
+
         Transform 面板根 = 缓存面板根 != null ? 缓存面板根 : transform;
 
         Button 入口按钮 = null;
@@ -316,7 +344,8 @@ public class 交换宝 : MonoBehaviour
         }
         if(入口按钮 != null)
         {
-            Debug.Log($"[交换宝] ✅ Awake 绑定入口按钮: {入口按钮.name} → Toggle 面板显隐");
+            已绑定入口按钮 = true;
+            Debug.Log($"[交换宝] ✅ 绑定入口按钮: {入口按钮.name} → Toggle 面板显隐（面板 active={gameObject.activeInHierarchy}）");
             var btnImg = 入口按钮.GetComponent<Image>();
             var btnRaycast = btnImg != null && btnImg.raycastTarget;
             Debug.Log($"[交换宝] 入口按钮诊断: activeSelf={入口按钮.gameObject.activeSelf} interactable={入口按钮.interactable} raycastTarget={btnRaycast}");
@@ -325,12 +354,13 @@ public class 交换宝 : MonoBehaviour
                 bool nowActive = 面板根.gameObject.activeSelf;
                 面板根.gameObject.SetActive(!nowActive);
                 Debug.Log($"[交换宝] 🖱️ 入口点击！面板 active={!nowActive}");
-                if(!nowActive) 刷新选择显示();
+                // 首次打开时 Start 还没跑（全部类型为空），这时刷新会把选择图标清成空，等 Start 自己刷新
+                if(!nowActive && 全部类型.Count > 0) 刷新选择显示();
             });
         }
         else
         {
-            Debug.LogWarning("[交换宝] ⚠️ Awake 没找到入口按钮！请检查场景里有没有名字含'交换'/'换宝'/'多余鱼宝转换'的外部按钮");
+            Debug.LogWarning("[交换宝] ⚠️ 没找到入口按钮！请检查场景里有没有名字含'交换'/'换宝'/'多余鱼宝转换'的外部按钮");
         }
     }
 

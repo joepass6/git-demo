@@ -178,6 +178,9 @@ public class DesktopWindowController : MonoBehaviour
     const string 挂坠画布名 = "[挂坠画布]";
     Canvas 挂坠画布;
     bool 挂坠模式;
+    // 滚轮缩到最小档后只尝试一次进入挂坠（失败保持降级后的缩小窗，不每帧重试）；
+    // 按钮路径置真，保证「点缩小窗按钮」这一次不会被自动路径抢成挂坠。
+    bool 挂坠自动已尝试;
     float 挂坠进入时刻;
     bool 挂坠可点击;
     Vector2 挂坠挂点;              // 链条顶端屏幕坐标
@@ -295,6 +298,12 @@ public class DesktopWindowController : MonoBehaviour
     // 滚轮防抖：累积滚动量，停转 150ms 后才真正改 orthographicSize
     float pendingZoomScroll;
     float zoomDebounceDeadline;
+    // 缩放连续插值的目标档位（<0 表示无目标）：滚轮停止累计后把档位收到这里，
+    // 再由 ApplyZoomDebounce 每帧逼近，避免 0.05 档硬跳。到达后置 -1 即彻底停写。
+    float 目标windowScale = -1f;
+    // 插值上一次写入的档位：用于发现「插值期间别人改了档位」（按钮 / 读档 / 贴底缩小都直接调
+    // ApplyWindowScale），发现后立刻放弃本次插值，避免两份写入互相拉扯。
+    float 插值上次写入 = -1f;
     // Windows 每格滚轮 = 0.1，ZoomStep=0.5 → 每格 0.05 档；
     // 0.1 ~ 0.9 正好 16 档（旧值 0.05 时每格只有 0.005，走完 0.1→0.9 要 160 格，实际不可用）
     const float ZoomStep = 0.5f;
@@ -308,6 +317,10 @@ public class DesktopWindowController : MonoBehaviour
     UIFollower clockFollower;
     Bounds lastFitBounds;
     bool hasFitBounds;
+    // 塔主体（洞口那个最细最高的主 Sprite）的中心 x：世界锚定的水平基准。
+    // 总包围盒含两侧钟乳石/装饰，其 center.x 不等于洞口中心，直接用会让拱门与洞口错开。
+    float 塔主体中心x;
+    bool 有塔主体中心x;
     const string ClockNudgeXKey = "ClockNudgeOffsetX";
     const string ClockNudgeYKey = "ClockNudgeOffsetY";
 
@@ -962,16 +975,23 @@ public class DesktopWindowController : MonoBehaviour
     }
 
     /// <summary>
-    /// 「显示面板」跟随「ui锚定点」：世界点 → 屏幕 → RT（复用 ScreenToRenderTexturePoint）
-    /// → 画布局部坐标。本方法是「显示面板 anchoredPosition」的唯一写入者。
-    /// 每帧重算期望值（相机/正交尺寸/画布空间/Screen 尺寸任何一个变化都会立刻反映），
-    /// 只有差异超过 0.05 画布单位才写，避免浮点噪声触发布局重建。
+    /// 「显示面板」跟随「拱门世界锚点」：锚点 = 塔主体中心 x + 取景包围盒顶边 y，再叠加
+    /// 「面板世界微调」（用户手调余量的世界等价量），投影成画布坐标后写入 anchoredPosition。
+    /// 本方法仍是「显示面板 anchoredPosition」的唯一写入者。
+    ///
+    /// 为什么改成世界投影（2026-12-12 用户拍板「钉在拱门上」，不采用固定窗口百分比）：
+    ///   画布单位 ↔ 世界单位的换算比例 = scaleFactor ÷ 每世界单位像素，两者都 ∝ windowScale，
+    ///   比值恒定 —— 所以「世界锁定」在画布单位下天然是常量；反过来，常量只在当前取景成立，
+    ///   一旦包围盒/相机/基准变化就失效。世界投影每帧用当前相机重算，任何档位都钉在同一世界点。
+    /// 为什么不抖动：只差分写入（> 0.05 画布单位）；稳态下投影结果恒定 → 一帧都不写。
     /// </summary>
     void UpdateUiAnchorFollow()
     {
         if (!uiAnchorResolved) ResolveUiAnchor();
         if (!uiAnchorResolved) return;
         if (uiAnchorTarget == null || uiAnchorPanel == null) return;
+        if (!hasFitBounds) return;
+        if (RTWidth <= 0 || RTHeight <= 0) return;   // RT 还没建好，像素基准不存在（编辑器分支永远走这里）
 
         RectTransform parent = uiAnchorPanel.parent as RectTransform;
         if (parent == null) return;
@@ -979,73 +999,35 @@ public class DesktopWindowController : MonoBehaviour
         Canvas rootCanvas = parent.GetComponentInParent<Canvas>();
         if (rootCanvas == null) rootCanvas = parent.GetComponent<Canvas>();
         float sf = rootCanvas != null ? rootCanvas.scaleFactor : 1f;
+        if (sf <= 0.0001f) return;
 
-        bool overlay = rootCanvas != null && rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay;
-        Camera projCam = (!overlay && rootCanvas != null && rootCanvas.worldCamera != null)
-            ? rootCanvas.worldCamera : Camera.main;
-        if (projCam == null) return;
-        if (RTWidth <= 0 || RTHeight <= 0) return;   // RT 还没建好，换算基准不存在，等下一帧
+        Camera cam = zoomCamera != null ? zoomCamera : Camera.main;
+        if (cam == null) return;
 
-        Vector3 wp = uiAnchorTarget.position;
-        Vector3 视口 = projCam.WorldToViewportPoint(wp);
-        if (视口.z < 0f) return; // 锚点在相机背面，保持上一帧位置
+        // 拱门世界锚点：横向取塔主体（洞口）中心，纵向取取景包围盒顶边，再叠加手调余量。
+        float 锚x = 有塔主体中心x ? 塔主体中心x : lastFitBounds.center.x;
+        Vector3 世界 = new Vector3(
+            锚x + 面板世界微调.x,
+            lastFitBounds.center.y + lastFitBounds.extents.y + 面板世界微调.y,
+            0f);
 
-        Vector2 local;
-        // 窗口刚起时引擎可能报 Screen≠RT（本局实测 Screen=1344x1321、tex=1360x1360）。
-        // 这种状态下「屏幕像素 → 画布空间」的换算不成立：同一个锚点算出 (225.73, 2834.60)，
-        // 而 Screen 与 RT 一致后是 (13.17, 474.01)，相差 5.98 倍 —— 写下去就是把面板甩出窗口。
-        // 所以改成「相机视口比例 × 父级 rect」换算，它与 Screen 无关，开局第一帧就是对的；
-        // 仅当父级正好铺满整块画布时才走这条路，否则退回原来的屏幕点换算。
-        float 画布宽 = rootCanvas != null ? rootCanvas.pixelRect.width : Screen.width;
-        float 画布高 = rootCanvas != null ? rootCanvas.pixelRect.height : Screen.height;
-        bool 父级铺满画布 = 画布宽 > 1f && 画布高 > 1f && parent.rect.width > 1f && parent.rect.height > 1f &&
-                            Mathf.Abs(parent.rect.width * sf - 画布宽) <= 画布宽 * 0.01f &&
-                            Mathf.Abs(parent.rect.height * sf - 画布高) <= 画布高 * 0.01f;
-        if (父级铺满画布)
-        {
-            local = new Vector2(parent.rect.xMin + 视口.x * parent.rect.width,
-                                parent.rect.yMin + 视口.y * parent.rect.height);
-        }
-        else
-        {
-            Vector3 sp = projCam.WorldToScreenPoint(wp);
-            if (sp.z < 0f) return;
-            Vector2 rt = ScreenToRenderTexturePoint(new Vector2(sp.x, sp.y));
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, rt, overlay ? null : projCam, out local))
-                return;
-        }
+        // 相机渲到 RT，WorldToScreenPoint 的返回值就是 RT 像素；画布根矩形中心 = RT 中心。
+        Vector3 sp = cam.WorldToScreenPoint(世界);
+        Vector2 anchored = new Vector2(
+            (sp.x - RTWidth * 0.5f) / sf,
+            (sp.y - RTHeight * 0.5f) / sf);
 
-        Vector2 anchored = UIFollower.LocalPointToAnchoredPosition(parent, uiAnchorPanel, local);
         Vector2 实际 = uiAnchorPanel.anchoredPosition;
+        if ((实际 - anchored).sqrMagnitude > 0.0025f)   // 0.05 画布单位
+            uiAnchorPanel.anchoredPosition = anchored;
 
-        // 启动后前 30 秒每秒打一条完整输入（之后自动停，不刷屏）：
-        // 用来对比「开局（开场视频期间）」与「稳态」的 Screen/tex/相机/ortho/父rect，
-        // 并确认面板是否真的每帧都在被重算（差>0.05 才写，差=0 说明被锁在某个值上）。
+        // 启动后前 30 秒每秒一条心跳（沿用原诊断格式，便于和旧日志逐行对比）
         if (Time.realtimeSinceStartup < 30f && Time.unscaledTime - uiAnchorHeartbeatTime > 1f)
         {
             uiAnchorHeartbeatTime = Time.unscaledTime;
             Debug.Log($"[桌面窗口][锚定][心跳] 帧={Time.frameCount} Screen={Screen.width}x{Screen.height} tex={RTWidth}x{RTHeight} " +
-                      $"sf={sf:F3} 相机=({projCam.transform.position.x:F2},{projCam.transform.position.y:F2}) " +
-                      $"ortho={(projCam.orthographic ? projCam.orthographicSize : projCam.fieldOfView):F2} " +
-                      $"父rect={parent.rect.size} 父scale={parent.lossyScale.x:F3} " +
-                      $"面板anchored={实际} 面板scale={uiAnchorPanel.localScale.x:F3} 期望={anchored} 差Y={Mathf.Abs(实际.y - anchored.y):F2}");
-        }
-        // 每帧都用「锚定点世界坐标 + 当前相机 + 当前 RT + 当前画布」重算期望值，只有差异超过
-        // 0.05 画布单位才写，避免浮点噪声触发布局重建。
-        // 不再用“上次期望”做早退：开局那次标定发生在开场视频期间，相机/画布空间还没稳定，
-        // 而 sf / RT / 锚点世界都没变，旧写法于是把一笔错值（比稳态高 204.7 画布单位 ≈195px）
-        // 一直留在面板上，直到进挂坠 sf 变了才被纠正 —— 就是“刚进游戏 UI 整体上移”。
-        if ((实际 - anchored).sqrMagnitude > 0.0025f)
-        {
-            uiAnchorPanel.anchoredPosition = anchored;
-            if (Time.unscaledTime - uiAnchorLastLogTime > 0.25f)
-            {
-                Debug.Log($"[桌面窗口][锚定] 锚定点世界={wp} tex={RTWidth}x{RTHeight} Screen={Screen.width}x{Screen.height} " +
-                          $"sf={sf:F3} 相机=({projCam.transform.position.x:F2},{projCam.transform.position.y:F2}) " +
-                          $"ortho={(projCam.orthographic ? projCam.orthographicSize : projCam.fieldOfView):F2} " +
-                          $"父rect={parent.rect.size} 期望anchored={anchored} 实际anchored={实际} → 已写入");
-                uiAnchorLastLogTime = Time.unscaledTime;
-            }
+                      $"sf={sf:F3} ortho={cam.orthographicSize:F2} 锚点世界=({世界.x:F3},{世界.y:F3}) sp=({sp.x:F1},{sp.y:F1}) " +
+                      $"父rect={parent.rect.size} 面板anchored={实际} 期望={anchored} 差Y={Mathf.Abs(实际.y - anchored.y):F2}");
         }
     }
 
@@ -1428,10 +1410,48 @@ public class DesktopWindowController : MonoBehaviour
         LockClockToTower();
     }
 
+    /// <summary>世界锚定 UI（拱门面板/时钟）顶端距客户区上沿的留白比例。</summary>
+    const float 顶部留白比例 = 0.05f;
+
+    // ==================== 显示面板：世界锚定（2026-12-12 用户拍板「钉在拱门上」） ====================
+    // 锚点 = (塔主体 bounds.center.x, 取景包围盒顶边 y) + 本微调量；纯世界单位，与档位/分辨率无关。
+    // 微调量由「用户确认的 anchored=(13.17, 495.0)」反解（构建版日志观测态：ws=0.75、
+    // ortho=5.9733、baseOrtho=4.48、相机=(-0.171,-0.260)、塔主体 center.x=0.043、
+    // 包围盒顶边 y=-0.260+4.48=4.220、sf=0.954、每世界单位像素=1360/(2×5.9733)=113.84）：
+    //   面板世界点 = 相机 + anchored×sf÷113.84 = (-0.0606, 3.8881)
+    //   微调量     = 面板世界点 − 锚点 (0.043, 4.220) = (-0.1036, -0.3320)
+    // 校验：ws=0.75 投回画布 = (13.17, 495.0) 零位移；ws=0.90 → (13.17, 494.9)；
+    //       ws=0.20 仍是同一个世界点（窗口里看着更靠下，因为塔本身也缩到 20%）。
+    static readonly Vector2 面板世界微调 = new Vector2(-0.1036f, -0.3320f);
+
+    /// <summary>
+    /// 时钟想钉到的世界点：塔主体中心 x + 取景包围盒顶边 y − 顶部留白，返回值相对 centerTarget。
+    /// 注意这里的留白取客户区高的 5% 换算成世界单位（= 0.1×orthoSize），所以是「距窗口上沿固定
+    /// 5%」的口径，与上面「面板世界微调」的世界固定口径不同 —— 面板不再用这个函数。
+    /// </summary>
     Vector2 ClockTargetWorldOffset()
     {
         if (!hasFitBounds || centerTarget == null) return Vector2.zero;
-        return new Vector2(lastFitBounds.center.x, lastFitBounds.center.y + lastFitBounds.extents.y)
+
+        // 取景包围盒顶边在数学上等于窗口最上一行（ortho = 包围盒半高，中心 = 包围盒中心），
+        // 所以直接锚到 center.y + extents.y 必然贴窗口上沿 —— 观感就是「UI 整体上移」。
+        // 这里把「客户区高度的 5%」换算成世界单位再从锚点 y 里减掉：
+        //   每世界单位像素 = RTHeight / (2 × orthoSize)
+        //   边距(世界) = 客户区高 × 5% ÷ 每世界单位像素
+        // 像素基准取 RT（实际渲染像素），不用 Screen（150% DPI 下两者会差 22×56）。
+        Camera cam = zoomCamera != null ? zoomCamera : Camera.main;
+        float 边距 = 0f;
+        if (cam != null && cam.orthographic && cam.orthographicSize > 0.0001f)
+        {
+            float 高 = RTHeight > 0 ? RTHeight : (cam.pixelHeight > 0 ? cam.pixelHeight : Screen.height);
+            float 每单位像素 = 高 / (2f * cam.orthographicSize);
+            if (每单位像素 > 0.0001f) 边距 = (高 * 顶部留白比例) / 每单位像素;
+        }
+
+        // 水平基准：优先用塔主体（洞口）的 center.x；总包围盒含两侧钟乳石/装饰，
+        // 它的 center.x 偏一侧，会让拱门与洞口错开一条竖线（实测偏左约 12% 画面宽）。
+        float 锚x = 有塔主体中心x ? 塔主体中心x : lastFitBounds.center.x;
+        return new Vector2(锚x, lastFitBounds.center.y + lastFitBounds.extents.y - 边距)
              - (Vector2)centerTarget.position;
     }
 
@@ -1449,12 +1469,20 @@ public class DesktopWindowController : MonoBehaviour
                 PlayerPrefs.GetFloat(ClockNudgeXKey),
                 PlayerPrefs.GetFloat(ClockNudgeYKey));
 
-        clockFollower = mgr.GetComponent<UIFollower>();
-        if (clockFollower == null) clockFollower = mgr.gameObject.AddComponent<UIFollower>();
-        clockFollower.target = centerTarget;
-        clockFollower.offset = Vector2.zero;
-        clockFollower.worldOffset = ClockTargetWorldOffset() + clockNudgeOffset;
-        Debug.Log($"[桌面窗口] 时钟钉塔顶: worldOffset={clockFollower.worldOffset}（Ctrl+方向键微调，Ctrl+0 归零）");
+        // 父子关系（场景实测）：LocalTimeManager 就挂在「显示面板」这个对象自己身上
+        // （路径 界面ui/显示面板/显示面板，与 uiAnchorPanel 是同一个对象），
+        // 小时/分钟/日期三个 TMP 都是它的子节点 → 时钟本来就在面板子树内。
+        // 面板已改为「客户区像素 × 比例」写死定位，所以时钟只要跟着面板子树走即可；
+        // 再单独做世界锚定（钉塔顶）就会在缩放/换分辨率时与面板分离。
+        // 处理：不新增、并把之前挂上的 UIFollower 停用（位置不再由世界点写入，只随面板）。
+        UIFollower 旧的 = mgr.GetComponent<UIFollower>();
+        if (旧的 != null)
+        {
+            旧的.worldOffset = Vector2.zero;
+            旧的.enabled = false;
+        }
+        clockFollower = 旧的;
+        Debug.Log($"[桌面窗口] 时钟跟随面板: 已停用世界锚定（时钟对象={mgr.name}，在面板子树内，位置只随面板 anchored）");
     }
 
     // ==================== 窗口贴合场景 ====================
@@ -1543,6 +1571,9 @@ public class DesktopWindowController : MonoBehaviour
             }
 
             Debug.Log($"[桌面窗口] 贴合: 塔主体={towerBody.name} ({towerBody.bounds.size.x:F1}x{towerBody.bounds.size.y:F1}), {count} 个 Sprite（其中强制纳入 {forced} 个）, 总包围盒 {b.size.x:F1}x{b.size.y:F1}");
+            塔主体中心x = towerBody.bounds.center.x;
+            有塔主体中心x = true;
+            Debug.Log($"[桌面窗口] 贴合: 水平基准用塔主体 center.x={塔主体中心x:F3}（总包围盒 center.x={b.center.x:F3}，差 {塔主体中心x - b.center.x:F3} 世界单位）");
         }
 
         lastFitBounds = b;
@@ -2364,30 +2395,12 @@ public class DesktopWindowController : MonoBehaviour
     {
         if (minimizeStage == 0)
         {
+            // 按钮这一次必须进「缩小窗框」，不能被自动路径抢成挂坠：
+            // 置位后自动判定在本次最小档期间不会再尝试进入挂坠。
+            挂坠自动已尝试 = true;
+            if (挂坠交互.挂坠开启)
+                Debug.Log("[挂坠] 本次由按钮进入最小档缩小窗（自动路径不参与）");
 #if UNITY_EDITOR
-            // 编辑器没有 ULW 分层透明窗口：挂坠一定画不出来，这里直接跳过挂坠分支，只走原缩小窗
-            if (挂坠交互.挂坠开启)
-                Debug.Log("[挂坠] 编辑器不支持挂坠（需要 ULW 分层窗口），本次使用普通缩小窗");
-#else
-            // 设置里「缩小窗挂件开关」打开时，第一下进入挂坠形态；失败按降级链回最小档缩小窗
-            if (挂坠交互.挂坠开启)
-            {
-                if (进入挂坠()) return;
-                if (minimizeStage == 1) return;   // 降级链已经显示出最小档缩小窗，不再重复走原逻辑
-            }
-#endif
-#if UNITY_EDITOR
-            // 编辑器调试入口：挂坠开关打开时，Play 里点「缩小」也进入挂坠形态。
-            // 编辑器没有 ULW 分层窗口，只用于验证 UI 层级/物理摆动，不改构建版行为。
-            if (挂坠交互.挂坠开启)
-            {
-                if (进入挂坠())
-                {
-                    Debug.Log("[挂坠] 编辑器调试入口：已进入挂坠（Game 视图，无 ULW）");
-                    return;
-                }
-                if (minimizeStage == 1) return;   // 失败时降级链已显示最小档缩小窗
-            }
             Debug.Log($"[桌面窗口] 缩到后台(1/2)：编辑器内没有真实窗口，跳过缩到最小档（{EffectiveMinWindowScale:F2}）");
             minimizeStage = 1;
 #else
@@ -3706,11 +3719,12 @@ public class DesktopWindowController : MonoBehaviour
     // ==================== 滚轮缩放 ====================
     void HandleWheelZoom()
     {
-        // 贴底缩小 / 挂坠模式下禁用滚轮缩放
-        if (isMiniBottomMode || 挂坠模式) return;
+        // 贴底缩小模式禁用滚轮；挂坠模式只允许「上滚」（用于离开最小档、退出挂坠）
+        if (isMiniBottomMode) return;
 
         float scroll = Input.GetAxis("Mouse ScrollWheel");
         if (Mathf.Abs(scroll) < 0.001f) return;
+        if (挂坠模式 && scroll <= 0f) return;
 
 #if !UNITY_EDITOR
         // 只累计滚动量，等停下 0.15s 后再一次性应用。
@@ -3725,20 +3739,49 @@ public class DesktopWindowController : MonoBehaviour
     void ApplyZoomDebounce()
     {
 #if !UNITY_EDITOR
-        if (挂坠模式) { pendingZoomScroll = 0f; zoomDebounceDeadline = 0f; return; }
-        if (zoomDebounceDeadline <= 0f || Time.time < zoomDebounceDeadline) return;
-        zoomDebounceDeadline = 0f;
-        if (Mathf.Abs(pendingZoomScroll) < 0.0001f) return;
+        // ① 滚轮停 0.15s 后，把累计滚动量收成一个「目标档位」（只收一次，多格滚动仍合成一次缩放）
+        if (挂坠模式 && pendingZoomScroll <= 0f) { pendingZoomScroll = 0f; zoomDebounceDeadline = 0f; }
+        if (zoomDebounceDeadline > 0f && Time.time >= zoomDebounceDeadline)
+        {
+            zoomDebounceDeadline = 0f;
+            if (Mathf.Abs(pendingZoomScroll) >= 0.0001f)
+            {
+                float 目标 = Mathf.Clamp(windowScale + pendingZoomScroll * ZoomStep, EffectiveMinWindowScale, EffectiveMaxWindowScale);
+                pendingZoomScroll = 0f;
+                if (!Mathf.Approximately(目标, windowScale))
+                {
+                    目标windowScale = 目标;
+                    插值上次写入 = windowScale;
+                    Debug.Log($"[桌面窗口] 缩放开始（连续插值）: {windowScale:F2} → {目标windowScale:F2}");
+                }
+            }
+        }
 
-        float newScale = Mathf.Clamp(windowScale + pendingZoomScroll * ZoomStep, EffectiveMinWindowScale, EffectiveMaxWindowScale);
-        pendingZoomScroll = 0f;
-        if (Mathf.Approximately(newScale, windowScale)) return;
-
-        bool ok = ApplyWindowScale(newScale);
-        if (!ok) return;
-
-        Camera cam = zoomCamera != null ? zoomCamera : Camera.main;
-        Debug.Log($"[桌面窗口] 缩放: orthoSize={(cam != null ? cam.orthographicSize : 0f):F2}, baseOrtho={baseOrthoSize:F2}, windowScale={windowScale:F2}");
+        // ② 每帧朝目标做指数收敛：帧率无关、不过冲。相机 orthoSize 与所有 CanvasScaler 仍由
+        //    ApplyWindowScale 在同一帧一起改 → 场景与 UI（含拱门面板的世界投影）永远同步，不会跳变。
+        if (目标windowScale > 0f)
+        {
+            if (Mathf.Abs(windowScale - 插值上次写入) > 0.0001f)
+            {
+                // 插值期间有别人改了档位（按钮 / 读档 / 贴底缩小）→ 放弃本次插值，不再回拉
+                目标windowScale = -1f;
+                Debug.Log($"[桌面窗口] 缩放插值放弃：档位已被外部改为 {windowScale:F2}");
+            }
+            else
+            {
+                float k = 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime);
+                float 新 = Mathf.Lerp(windowScale, 目标windowScale, k);
+                if (Mathf.Abs(目标windowScale - 新) < 0.001f) 新 = 目标windowScale;   // 0.001 档 ≈ 0.1%，肉眼不可见
+                if (Mathf.Abs(新 - windowScale) > 0.00001f) ApplyWindowScale(新);
+                插值上次写入 = windowScale;
+                if (Mathf.Abs(目标windowScale - windowScale) < 0.00001f)
+                {
+                    目标windowScale = -1f;   // 到位即停写，恢复「无缩放时不碰相机/Canvas」
+                    Camera cam = zoomCamera != null ? zoomCamera : Camera.main;
+                    Debug.Log($"[桌面窗口] 缩放到位: windowScale={windowScale:F2}, orthoSize={(cam != null ? cam.orthographicSize : 0f):F2}, baseOrtho={baseOrthoSize:F2}");
+                }
+            }
+        }
 #endif
     }
 
@@ -3756,45 +3799,49 @@ public class DesktopWindowController : MonoBehaviour
             自动判定计时 = 0f;
             return;
         }
-        // 挂坠模式 / 任务栏最小化有自己的窗口状态，不参与自动判定
-        if (挂坠模式 || minimizeStage == 2 || 缩小窗组 == null)
+        // 挂坠模式：只在「离开最小档」时退出（滚轮上滚一格即可），不再参与缩小窗判定
+        if (挂坠模式)
+        {
+            if (windowScale > EffectiveMinWindowScale + 0.0001f)
+            {
+                Debug.Log($"[挂坠] 档位已离开最小档（{windowScale:F2} > {EffectiveMinWindowScale:F2}）→ 退出挂坠");
+                退出挂坠();
+            }
+            自动判定计时 = 0f;
+            return;
+        }
+        // 任务栏最小化有自己的窗口状态，不参与自动判定
+        if (minimizeStage == 2 || 缩小窗组 == null)
         {
             自动判定计时 = 0f;
             return;
         }
 
-        float 进入阈值 = 自动进入缩小窗档位;
-        float 退出阈值 = Mathf.Max(进入阈值 + 0.0001f, 自动退出缩小窗档位);
-        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-
-        if (!自动缩小窗已进入)
+        // 判定基准 = 最小档（不再用 自动进入缩小窗档位/自动退出缩小窗档位）
+        bool 到最小档 = windowScale <= EffectiveMinWindowScale + 0.0001f;
+        if (!到最小档)
         {
-            if (windowScale <= 进入阈值 + 0.0001f)
-            {
-                自动判定计时 += dt;
-                if (自动判定计时 >= 自动进入判定延迟)
-                {
-                    自动判定计时 = 0f;
-                    自动缩小窗已进入 = true;
-                    if (minimizeStage == 0) { 记录缩小前窗口位置(); minimizeStage = 1; }
-                    SetShrinkWindowVisible(true);
-                    Debug.Log($"[缩小窗] 自动进入：档位={windowScale:F2} <= 阈值 {进入阈值:F2}");
-                }
-            }
-            else 自动判定计时 = 0f;
+            自动判定计时 = 0f;
+            挂坠自动已尝试 = false;   // 离开最小档后复位，下次再滚到最小仍会进挂坠
             return;
         }
 
-        if (windowScale >= 退出阈值 - 0.0001f)
+        自动判定计时 += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+        if (自动判定计时 < 自动进入判定延迟) return;
+        自动判定计时 = 0f;
+
+        // 缩小窗已经显示（按钮路径或上一轮降级）→ 不抢，保持框
+        if (自动缩小窗已进入 || 缩小窗组.gameObject.activeInHierarchy)
         {
-            自动判定计时 += dt;
-            if (自动判定计时 >= 自动退出判定延迟)
-            {
-                自动判定计时 = 0f;
-                退出自动缩小窗(true);
-            }
+            Debug.Log($"[挂坠] 已在最小档缩小窗形态，本次不切换挂坠（windowScale={windowScale:F2}, minimizeStage={minimizeStage}）");
+            return;
         }
-        else 自动判定计时 = 0f;
+        if (挂坠自动已尝试) return;
+        挂坠自动已尝试 = true;
+
+        Debug.Log($"[挂坠] 滚轮缩到最小档：档位={windowScale:F2} <= {EffectiveMinWindowScale:F2} → 进入挂坠模式");
+        if (!进入挂坠())
+            Debug.LogWarning("[挂坠] 最小档进入挂坠失败，保持降级后的最小档缩小窗（不回弹最大档）");
     }
 
     void 退出自动缩小窗(bool 恢复普通界面)
@@ -4099,6 +4146,8 @@ public class DesktopWindowController : MonoBehaviour
     public float GetWindowScale() { return windowScale; }
     public void SetWindowScale(float scale)
     {
+        // 外部（读档 / 设置面板）直接改档位时，取消进行中的滚轮插值，避免两边互相拉扯
+        目标windowScale = -1f;
         // 统一走 ApplyWindowScale：相机和 UI 同一帧一起变，避免出现一帧错位
         ApplyWindowScale(scale);
     }

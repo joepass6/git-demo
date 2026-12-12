@@ -23,9 +23,12 @@ using Steamworks;
 ///   3. 点步骤 3 里的「我知道了」 → 步骤3 下按名找 Button
 ///   4. 点「添加愿望单」          → 步骤4 下按名找 Button；先隐藏整套并写完成标记，再跳 Steam 商店
 ///
-/// 触发条件改为「场上有没有珊瑚」：
-///   - 首次读档完成 + 窗口尺寸稳定后只判定一次；场上没有珊瑚 → 从第 1 步开始显示；
+/// 触发条件改为「场上有多少珊瑚」：
+///   - 首次读档完成 + 窗口尺寸稳定后只判定一次；存档里没有珊瑚、场上也没有珊瑚 → 从第 1 步开始显示；
 ///     有珊瑚（读档恢复 / 场景自带）→ 整套隐藏，本次不弹。
+///   - 「有珊瑚」看两个来源：SaveSystem.已恢复珊瑚数量（存档 placedObjects 恢复出来的个数）+ 场景扫描。
+///     场景扫描用 Resources.FindObjectsOfTypeAll 并忽略 activeInHierarchy —— 缩小窗/挂坠形态会把
+///     世界根整层 SetActive(false)，只看激活状态会把读档恢复的珊瑚误判成“没有珊瑚”，导致每局都弹教程。
 ///   - 教程开始后不再按帧轮询珊瑚：第 2 步本身就是「放珊瑚」，轮询会让教程在第 2 步自我终结，
 ///     所以教程一旦开始就继续走完。只有玩家在教程进行中手动读档（Ctrl+L/F9）且读档后场上有珊瑚时，
 ///     才整套隐藏。
@@ -276,8 +279,11 @@ public class 初始教程UI : MonoBehaviour
             结束等读档();
 
             bool 有历史标记 = 已完成();
-            bool 有珊瑚 = 场上有珊瑚();
-            Debug.Log($"[初始教程] 判定：历史完成标记={有历史标记}（仅统计/日志，不拦截），场上珊瑚={有珊瑚}");
+            int 存档珊瑚数 = SaveSystem.已恢复珊瑚数量;
+            bool 场景有珊瑚 = 场上有珊瑚();
+            bool 有珊瑚 = 存档珊瑚数 > 0 || 场景有珊瑚;
+            Debug.Log($"[初始教程] 判定：历史完成标记={有历史标记}（仅统计/日志，不拦截），" +
+                      $"存档珊瑚={存档珊瑚数}，场景珊瑚={场景有珊瑚} → 有珊瑚={有珊瑚}");
             已判定 = true;
 
             if (有珊瑚)
@@ -337,26 +343,38 @@ public class 初始教程UI : MonoBehaviour
     // ==================== 珊瑚判定 ====================
 
     /// <summary>
-    /// 场上是否有「真实放置的珊瑚」。
-    /// 依据：ObjectSpawner 的静态注册表 AllSpawners（ObjectSpawner.Awake 登记）+ 自身/子物体带 coral 标签。
+    /// 场景里是否存在「真实放置的珊瑚」（含当前被失活的）。
+    /// 依据：ObjectSpawner 组件 + 自身/子物体带 coral 标签。
     /// 过滤掉：
     ///   - 拖拽预览：珊瑚放置.cs 的 DisableSpawnComponents 会把预览体的 ObjectSpawner 置 enabled=false；
     ///   - 已卖出待销毁：SellFishItem.Sell 直接 Destroy，物体在当帧结束后就不存在；
-    ///   - 失活/被隐藏的珊瑚：activeInHierarchy 为 false。
-    /// 只查组件注册表，不靠对象名，也不会把掉落物/UI 页面（它们没有 ObjectSpawner）算进来。
+    ///   - 预制体资产：scene 无效的（Resources.FindObjectsOfTypeAll 也会返回工程里的预制体）。
+    /// ⚠️ 故意不检查 activeInHierarchy：缩小窗/挂坠形态会把世界根整层 SetActive(false)，
+    ///    读档恢复的珊瑚在启动时就被收起，按激活状态判会得到“没有珊瑚”，于是每局都弹教程。
+    /// 只查组件，不靠对象名，也不会把掉落物/UI 页面（它们没有 ObjectSpawner）算进来。
     /// </summary>
     static bool 场上有珊瑚()
     {
+        // 1) 正常路径：ObjectSpawner.Awake 登记的静态表
         foreach (ObjectSpawner sp in ObjectSpawner.AllSpawners)
-        {
-            if (sp == null) continue;
-            if (!sp.enabled) continue; // 拖拽预览体
-            GameObject go = sp.gameObject;
-            if (go == null || !go.activeInHierarchy) continue;
-            if (!有珊瑚标签(go)) continue;
-            return true;
-        }
+            if (是珊瑚挂载物(sp)) return true;
+
+        // 2) 兜底：把未激活的珊瑚也算进来（世界根被缩小窗/挂坠收起时，静态表里的物体 activeInHierarchy=false）
+        foreach (ObjectSpawner sp in Resources.FindObjectsOfTypeAll<ObjectSpawner>())
+            if (是珊瑚挂载物(sp)) return true;
+
         return false;
+    }
+
+    /// <summary>排除拖拽预览体（enabled=false）和预制体资产（scene 无效），再按 coral 标签判定。</summary>
+    static bool 是珊瑚挂载物(ObjectSpawner sp)
+    {
+        if (sp == null) return false;
+        if (!sp.enabled) return false;
+        GameObject go = sp.gameObject;
+        if (go == null) return false;
+        if (!go.scene.IsValid()) return false;
+        return 有珊瑚标签(go);
     }
 
     /// <summary>递归查自身及子物体是否带 coral 标签（不少珊瑚预制体根节点是 Untagged，标签在子物体上）。</summary>
