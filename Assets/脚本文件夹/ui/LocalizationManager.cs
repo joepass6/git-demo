@@ -431,6 +431,39 @@ public class LocalizationManager : MonoBehaviour
         tmp.ForceMeshUpdate();
     }
 
+    /// <summary>
+    /// 语言选择里「简中 / 繁体」两项专用：这两种语言的名称在英/德/法/西/俄下很长
+    /// （Simplified Chinese / Traditional Chinese），250 宽的按钮里会被 TMP 自动换行成两行，
+    /// 看起来比同菜单其它语言项大一号。这里只对这两项取消换行、按单行宽度等比缩小字号；
+    /// 中文/日文/韩文的短名称本来就放得下，字号保持原设计值不变。
+    /// </summary>
+    public static void FitLanguageButtonLabel(TMP_Text tmp)
+    {
+        if (tmp == null || string.IsNullOrEmpty(tmp.text)) return;
+
+        float baseSize;
+        if (!fitBaseFontSizes.TryGetValue(tmp, out baseSize) || baseSize <= 0f)
+        {
+            baseSize = tmp.fontSize;
+            if (baseSize <= 0f) baseSize = 36f;
+            fitBaseFontSizes[tmp] = baseSize;
+        }
+
+        tmp.enableAutoSizing = false;
+        tmp.enableWordWrapping = false;   // 只保留单行，长译文不做自动换行
+        tmp.characterSpacing = 0f;        // 等宽像素字体：去掉拉丁字距，长文本才放得下
+        tmp.fontSize = baseSize;
+        tmp.ForceMeshUpdate();
+
+        float boxWidth = tmp.rectTransform.rect.width;
+        float singleLineWidth = tmp.GetPreferredValues(tmp.text).x;
+        if (boxWidth > 1f && singleLineWidth > boxWidth)
+        {
+            tmp.fontSize = Mathf.Max(12f, baseSize * boxWidth / singleLineWidth);
+            tmp.ForceMeshUpdate();
+        }
+    }
+
     /// <summary>每种语言的统一字距（TMP 字距单位，会随字号缩放）：拉丁/西里尔加一点，中日韩不加</summary>
     public static float GetCharacterSpacing(Language lang)
     {

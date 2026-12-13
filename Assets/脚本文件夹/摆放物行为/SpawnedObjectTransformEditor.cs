@@ -53,15 +53,176 @@ public class SpawnedObjectTransformEditor : MonoBehaviour
         Bind(openPanelButton, OpenCustomPanel, "打开面板");
     }
 
+    /// <summary>运行时生成的透明点击层名字（铺满调整页面，用来吃掉空白像素的点击）</summary>
+    const string 点击层名 = "调整页面点击遮挡层";
+
     /// <summary>
     /// 调整页面挂在外层「调整界面」按钮下面，页面里的图片/文字被点中时会冒泡到入口按钮。
     /// 给页面根挂空点击接收器，避免点页面内部被当成“又点了一次入口”而收起。
+    ///
+    /// ⚠️ 页面根只有 RectTransform、没有任何 Graphic，UGUI 的 GraphicRaycaster 根本不会命中它，
+    ///    所以那个 PanelClickBlocker 收不到射线 —— 页面里的空白像素会直接穿透到下面的
+    ///    「珊瑚调节」入口按钮（→ 收起）或同级的「移动」按钮（→ 整个珊瑚页面被隐藏）。
+    ///
+    /// 修法（不改场景、不改预制体）：
+    ///   ① 只给「页面自身矩形」+「每个按钮外扩一圈」各补一块全透明 Image 当点击块，
+    ///      **不撑大容器**，所以点击块不会蔓到同级「关闭」「出售」「移动」身上；
+    ///   ② 点击块排成页面的前置子物体 = 渲染在 5 个按钮之下，按钮照常点；
+    ///   ③ 渲染顺序交给 OpenCustomPanel 里“不把入口按钮提到同级最前”保证，
+    ///      同级的「关闭(#1)」「出售(#2)」「移动(#3)」永远压在点击块之上，射线先命中它们。
     /// </summary>
     void 确保点击遮挡()
     {
         if (customPanel == null) return;
+
+        // 1) 页面自身矩形 + 每个按钮周围各一块透明点击块（绝不外扩到同级按钮区域）
+        确保透明点击层();
+
+        // 2) 容器自身也挂一个（容器以后补上图片时同样生效）
         if (customPanel.GetComponent<PanelClickBlocker>() == null)
             customPanel.AddComponent<PanelClickBlocker>();
+
+        // 3) 别让 CanvasGroup 把射线整层关掉
+        确保射线不被CanvasGroup屏蔽();
+    }
+
+    /// <summary>每个点击块相对按钮矩形外扩的像素（只补按钮之间的缝，别扩到同级按钮上）</summary>
+    const float 点击块外扩 = 10f;
+
+    /// <summary>
+    /// 在页面容器下补「页面自身矩形」1 块 + 「每个按钮外扩一圈」N 块全透明 Image：
+    /// alpha=0 但 raycastTarget=true（UGUI 判射线不看 alpha），且都排成前置子物体
+    /// → 渲染在 5 个按钮之下，只吃按钮之间的空白像素。
+    /// 点击块总面积 = 页面容器 100×100 + 每个按钮 60×60，不会覆盖到「关闭」「出售」「移动」。
+    /// </summary>
+    void 确保透明点击层()
+    {
+        RectTransform 容器 = customPanel.transform as RectTransform;
+        if (容器 == null) return;
+
+        // 已经有点击块就不再重复创建（Awake 只跑一次，这里只是防手滑重复调用）
+        for (int i = 0; i < 容器.childCount; i++)
+            if (容器.GetChild(i).name.StartsWith(点击层名)) return;
+
+        // 1) 页面自身矩形一块
+        创建点击块(容器, "页面", Vector2.zero, 容器.rect.size);
+
+        // 2) 每个按钮外扩一圈一块（先快照按钮列表，避免边遍历边加子物体）
+        var 按钮们 = new System.Collections.Generic.List<RectTransform>();
+        for (int i = 0; i < 容器.childCount; i++)
+        {
+            RectTransform 子 = 容器.GetChild(i) as RectTransform;
+            if (子 == null || 子.name.StartsWith(点击层名)) continue;
+            按钮们.Add(子);
+        }
+
+        for (int i = 0; i < 按钮们.Count; i++)
+        {
+            RectTransform 按钮 = 按钮们[i];
+            Vector2 尺寸 = 按钮.rect.size + new Vector2(点击块外扩 * 2f, 点击块外扩 * 2f);
+            创建点击块(容器, $"按钮{i + 1}-{按钮.name}", 按钮.anchoredPosition, 尺寸);
+        }
+
+        Debug.Log($"[珊瑚调整] 已给 {customPanel.name} 补透明点击块：页面 1 块 + 按钮 {按钮们.Count} 块（只覆盖页面自身范围）");
+    }
+
+    /// <summary>造一块 alpha=0 的透明 Image 点击块，并排到 5 个按钮之前（渲染在按钮之下）</summary>
+    void 创建点击块(RectTransform 父, string 名字, Vector2 锚点位置, Vector2 尺寸)
+    {
+        GameObject go = new GameObject($"{点击层名}_{名字}", typeof(RectTransform));
+        go.layer = 父.gameObject.layer;
+
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.SetParent(父, false);
+        rt.localScale = Vector3.one;
+        rt.localRotation = Quaternion.identity;
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = 锚点位置;
+        rt.sizeDelta = 尺寸;
+
+        Image 图 = go.AddComponent<Image>();
+        图.color = new Color(1f, 1f, 1f, 0f);   // 全透明
+        图.raycastTarget = true;                 // 关键：alpha=0 也照样吃射线
+        if (图.canvasRenderer != null) 图.canvasRenderer.cullTransparentMesh = false;
+
+        页面空白点击接收 接收 = go.AddComponent<页面空白点击接收>();
+        接收.归属 = this;
+
+        rt.SetAsFirstSibling();                  // 排在所有按钮之前 = 渲染在按钮底下
+    }
+
+    /// <summary>
+    /// 点击层已挂上的前提下，还要保证射线没被 CanvasGroup 整层关掉：
+    /// 容器自己的 CanvasGroup 直接补开；祖先上的只报警告（不动它们，避免影响隐藏态）。
+    /// </summary>
+    void 确保射线不被CanvasGroup屏蔽()
+    {
+        CanvasGroup 自身 = customPanel.GetComponent<CanvasGroup>();
+        if (自身 != null && !自身.blocksRaycasts)
+        {
+            自身.blocksRaycasts = true;
+            Debug.LogWarning("[珊瑚调整] 调整页面容器上的 CanvasGroup.blocksRaycasts=false，已强制开启，否则透明点击层吃不到点击");
+        }
+
+        for (Transform p = customPanel.transform.parent; p != null; p = p.parent)
+        {
+            CanvasGroup cg = p.GetComponent<CanvasGroup>();
+            if (cg != null && !cg.blocksRaycasts)
+                Debug.LogWarning($"[珊瑚调整] 祖先「{p.name}」的 CanvasGroup.blocksRaycasts=false，页面内点击会被整层屏蔽（未自动修改）");
+            if (p.GetComponent<Canvas>() != null) break;
+        }
+    }
+
+    /// <summary>
+    /// 屏幕坐标是否落在这个 RectTransform 的屏幕矩形里。
+    /// Overlay 画布必须传 null 相机；相机画布（本项目的上屏 RT）要先把窗口坐标换算成 RT 坐标。
+    /// </summary>
+    static bool 点在矩形内(RectTransform rt, Vector2 屏幕坐标)
+    {
+        if (rt == null || !rt.gameObject.activeInHierarchy) return false;
+
+        Canvas cv = rt.GetComponentInParent<Canvas>();
+        Camera cam = null;
+        Vector2 点 = 屏幕坐标;
+        if (cv != null && cv.renderMode != RenderMode.ScreenSpaceOverlay)
+        {
+            cam = cv.worldCamera;
+            if (cam == null && cv.rootCanvas != null) cam = cv.rootCanvas.worldCamera;
+            if (cam == null) cam = Camera.main;
+            if (cam != null) 点 = DesktopWindowController.ScreenToRenderTexturePoint(屏幕坐标);
+        }
+        return RectTransformUtility.RectangleContainsScreenPoint(rt, 点, cam);
+    }
+
+    /// <summary>点击是否落在「珊瑚调节」入口按钮自己身上（脚本就挂在它上面）</summary>
+    bool 点在入口按钮内(Vector2 屏幕坐标)
+    {
+        return 点在矩形内(transform as RectTransform, 屏幕坐标);
+    }
+
+    /// <summary>
+    /// 页面空白像素的点击接收器：
+    ///   - 点在入口按钮自己的矩形里 → 等价于点了一次入口按钮（保留开/合手感）
+    ///   - 其余（按钮之间的空白/边缘）→ 直接吃掉，不再向上冒泡成「又点了一次入口」而收起
+    /// </summary>
+    class 页面空白点击接收 : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHandler
+    {
+        public SpawnedObjectTransformEditor 归属;
+
+        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData eventData)
+        {
+            if (归属 == null) return;
+
+            if (归属.点在入口按钮内(eventData.position))
+            {
+                归属.OpenCustomPanel();
+                return;
+            }
+
+            Debug.Log("[珊瑚调整] 页面空白处的点击已被透明点击层吃掉（不会再误收起）");
+        }
     }
 
     /// <summary>
@@ -224,17 +385,31 @@ public class SpawnedObjectTransformEditor : MonoBehaviour
             up = up.parent;
         }
 
-        // 调整页面没有关闭按钮 → 再点一次入口按钮收起；页面内部已挂点击遮挡，不会误触。
+        // 调整页面没有关闭按钮 → 再点一次入口按钮收起（下面加了“点击落在页面矩形内就不收起”的守卫）。
 
         if (target.activeInHierarchy)
         {
+            // 守卫：这次点击其实落在「调整页面」的屏幕矩形内（且不在入口按钮自己身上）时，
+            // 说明玩家点的是页面里的空白/边缘像素（从场景层级冒泡上来的），不能当成“又点了一次入口”。
+            RectTransform 页面矩形 = target.transform as RectTransform;
+            if (页面矩形 != null
+                && 点在矩形内(页面矩形, Input.mousePosition)
+                && !点在入口按钮内(Input.mousePosition))
+            {
+                Debug.Log($"[珊瑚调整] 点击落在调整页面矩形内（不在入口按钮上），忽略这次收起: {target.name}");
+                return;
+            }
+
             target.SetActive(false);
             Debug.Log($"[珊瑚调整] 再点一次【调整界面】，收起调整页面: {target.name}");
             return;
         }
 
         target.SetActive(true);
-        transform.SetAsLastSibling();
+        // 不要再 transform.SetAsLastSibling()：入口按钮连同调整页面一旦被提到同级最前，
+        // 页面里的透明点击块就会渲染在「关闭」「出售」「移动」之上，把它们的点击全吃掉
+        // （线上回归：点「关闭」没反应）。保持场景里的同级顺序（本按钮 #0）最稳：
+        // 关闭(#1)/出售(#2)/移动(#3) 永远压在页面上层，射线先命中它们。
         // HoverTooltip 不一定挂在自己身上（可能在祖先按钮上），要沿父链找：
         // 悬停中激活的子级必须同一帧按当前倍数补偿，否则会以放大态出现。
         var tips = GetComponentsInParent<HoverTooltip>(true);

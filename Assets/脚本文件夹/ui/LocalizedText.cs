@@ -155,6 +155,11 @@ public class LocalizedText : MonoBehaviour
 
         // 译文比中文长时自动缩字号，保证文字不跑出文本框（放得下时仍是原字号）
         LocalizationManager.FitToBox(tmp);
+
+        // 语言选择里的「简中 / 繁体」两项：英/德/法/西/俄译名很长，会被自动换行成两行、
+        // 显得比同菜单其它语言项大。只对这两个 key 压成单行并按宽度缩小，不影响其它文本。
+        if (lookupKey == "简中" || lookupKey == "繁体")
+            LocalizationManager.FitLanguageButtonLabel(tmp);
     }
 
     /// <summary>

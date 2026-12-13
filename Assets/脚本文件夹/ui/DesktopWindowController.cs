@@ -67,7 +67,9 @@ public class DesktopWindowController : MonoBehaviour
     const float UiDesignHeight = 1005f;
 
     /// <summary>
-    /// UI 基准比例（0.94 是构建版实测满意的大小）。
+    /// UI 基准比例：全局唯一的一处 UI 大小基准（改它 = 整体放大/缩小，不要逐个元素改字号）。
+    /// 2026-12-12 用户要求「UI 整体再大一点」，0.94 → 0.987（+5% 一档）。
+    /// 换档经验：若打包后发现面板内文字挤压或贴边裁切，按 +3%（0.9684）回调一档。
     ///
     /// 【必须乘 windowScale】否则滚轮缩放时相机 orthoSize 变了、UI 却纹丝不动：
     ///   世界像素/单位 = (texH/2) / orthoSize = (texH/2) / (baseOrtho/windowScale) ∝ windowScale
@@ -77,7 +79,7 @@ public class DesktopWindowController : MonoBehaviour
     ///
     /// 珊瑚需求文本不做额外字号放大，保持场景原始字号，也不动全局系数。
     /// </summary>
-    const float UiBaseScaleRatio = 0.94f;
+    const float UiBaseScaleRatio = 0.987f;
 
     /// <summary>窗口缩放真正生效后触发（参数=新的 windowScale）。一次性定位的 UI 靠它重新贴回场景物体。</summary>
     public static event Action<float> OnWindowScaleChanged;
@@ -139,7 +141,7 @@ public class DesktopWindowController : MonoBehaviour
     // 世界侧不用固定名字：鱼/珊瑚生成后都 SetParent(null) 变成独立根，必须按"根 + 有没有渲染器"来收
     readonly List<GameObject> 正常世界根 = new List<GameObject>();
     readonly List<bool> 正常世界根状态 = new List<bool>();
-    static readonly string[] 常显根名单 = { "界面ui", "Main Camera", "透明窗口", "EventSystem", "保存游戏", "语言系统", "声音系统" };
+    static readonly string[] 常显根名单 = { "界面ui", "Main Camera", "透明窗口", "EventSystem", "保存游戏", "语言系统", "声音系统", 转场特效画布名 };
     float 隐藏巡检时间;
     Transform[] 正常面板子级;
     bool[] 正常面板子级状态;
@@ -233,6 +235,29 @@ public class DesktopWindowController : MonoBehaviour
     bool 挂坠上次SetWindowPos成功 = true;   // 只在构建版诊断里读取
 #pragma warning restore 0414
     int 挂坠ULW连续失败;
+
+    // ==================== 挂坠转场特效（缩到最小档 → 挂坠的那一瞬间） ====================
+    // 复用现成贴图：Resources/Effects/气泡2（气泡）、Resources/Effects/挂坠转场/star_*（白星）。
+    // 画在独立 ScreenSpaceCamera 画布上，按屏幕像素播放，不跟相机 orthoSize / CanvasScaler 一起缩放。
+    const string 转场特效画布名 = "[挂坠转场特效]";
+    [Header("挂坠转场特效")]
+    [Tooltip("缩到最小档变成挂坠的瞬间，爆出气泡+星星；退出挂坠时反向收束")]
+    public bool 启用挂坠转场特效 = true;
+    [Tooltip("一次爆出的气泡数量")]
+    [Range(0, 160)] public int 转场气泡数量 = 80;
+    [Tooltip("一次爆出的星星数量")]
+    [Range(0, 160)] public int 转场星星数量 = 70;
+
+    Canvas 转场特效画布;
+    Sprite 转场气泡精灵;
+    readonly Sprite[] 转场星星精灵 = new Sprite[3];
+    bool 挂坠转场已就绪;       // 成功进入挂坠后才允许播退出反向特效
+    bool 挂坠转场已爆发;       // 进入时的爆发是否真的播过（中途取消进入就不播反向）
+    bool 待进入转场爆发;       // 进入挂坠后等缩放插值真正落到最小档再播
+    float 转场待播日志时间;      // 等待缩放到位时每 0.5s 打一次点，便于确认卡在哪
+    bool 应用退出中;           // 退出游戏时不再创建转场特效对象
+    readonly List<转场粒子> 转场粒子池 = new List<转场粒子>();
+    readonly List<转场粒子> 转场活跃粒子 = new List<转场粒子>();
 
 
     [Header("画面居中")]
@@ -538,6 +563,7 @@ public class DesktopWindowController : MonoBehaviour
 
         StartCoroutine(LockClockWhenReady());
         ValidateEventSystem();
+        StartCoroutine(预热挂坠转场特效());   // 空闲时慢慢建好粒子池，避免第一次转场卡一下
 
 #if !UNITY_EDITOR
         // 窗口位置/缩放不是每次都能等到 OnApplicationQuit（任务管理器/崩溃/强关都收不到），
@@ -1379,7 +1405,7 @@ public class DesktopWindowController : MonoBehaviour
     }
 
     /// <summary>
-    /// 所有根 Canvas 唯一使用的 scaleFactor：按高度基准 × 0.94 × 当前滚轮档位。
+    /// 所有根 Canvas 唯一使用的 scaleFactor：按高度基准 × UiBaseScaleRatio × 当前滚轮档位。
     /// 缩放写入口分散在 EnsureCanvasesOnTop / ApplyWindowScale 两处，公式必须收在这里，
     /// 否则改一处漏一处就会再次出现“UI 不跟着滚”或“场景/UI 不同步”。
     /// </summary>
@@ -1422,7 +1448,12 @@ public class DesktopWindowController : MonoBehaviour
     //   微调量     = 面板世界点 − 锚点 (0.043, 4.220) = (-0.1036, -0.3320)
     // 校验：ws=0.75 投回画布 = (13.17, 495.0) 零位移；ws=0.90 → (13.17, 494.9)；
     //       ws=0.20 仍是同一个世界点（窗口里看着更靠下，因为塔本身也缩到 20%）。
-    static readonly Vector2 面板世界微调 = new Vector2(-0.1036f, -0.3320f);
+    // 2026-12-12 追加手调：用户要求「面板再往上」，y 再上移 15px（ws=0.75 时 1 世界单位=113.84px）：
+    //   -0.3320 + 15÷113.84 = -0.2002 → 距顶由 207.8px 变为 192.8px（15.28% → 14.18%）。
+    //   注意 UiBaseScaleRatio 改为 0.987 后 sf=1.0017，画布值随之变小（≈486.4），但像素位置
+    //   由世界投影决定、不受 sf 影响，所以放大 UI 与上移面板互不干扰。
+    // 2026-12-12 追加手调：x 再左移 6px（ws=0.75 时 1 世界单位=113.84px）：-0.1036 - 6÷113.84 = -0.1563。
+    static readonly Vector2 面板世界微调 = new Vector2(-0.1563f, -0.2002f);
 
     /// <summary>
     /// 时钟想钉到的世界点：塔主体中心 x + 取景包围盒顶边 y − 顶部留白，返回值相对 centerTarget。
@@ -1876,14 +1907,14 @@ public class DesktopWindowController : MonoBehaviour
             cam.cullingMask = newMask;
         }
 
-        // scaleFactor 每个根 Canvas 统一 = 按高度算的基准 × 0.94 × 当前滚轮档位，
+        // scaleFactor 每个根 Canvas 统一 = 按高度算的基准 × UiBaseScaleRatio × 当前滚轮档位，
         // 相机 orthoSize 同时按 1/windowScale 变化，两者同比例，UI 与场景同步缩放。
 
         foreach (Canvas c in cachedCanvases)
         {
             if (c == null || !c.isRootCanvas) continue;
             // 挂坠画布必须保持 scaleFactor=1（1 画布单位=1 屏幕像素），不能被这里改成 UI 系数
-            if (c.gameObject.name == 挂坠画布名) continue;
+            if (c.gameObject.name == 挂坠画布名 || c.gameObject.name == 转场特效画布名) continue;
 
             // ScreenSpaceCamera：不变形，GraphicRaycaster 正常工作
             // 全部带“值变了才写”的判定：这个函数每 5 秒被调用一次，
@@ -1929,7 +1960,7 @@ public class DesktopWindowController : MonoBehaviour
         foreach (Canvas c in cachedCanvases)
         {
             if (c == null) continue;
-            if (c.gameObject.name == 挂坠画布名) continue;   // 挂坠画布不需要 UI 射线
+            if (c.gameObject.name == 挂坠画布名 || c.gameObject.name == 转场特效画布名) continue;   // 这两块画布不需要 UI 射线
             if (c.GetComponent<CustomGraphicRaycaster>() != null) continue;
             var orig = c.GetComponent<GraphicRaycaster>();
             if (orig != null) Destroy(orig);
@@ -2012,7 +2043,7 @@ public class DesktopWindowController : MonoBehaviour
         cam.orthographicSize = baseOrthoSize / Mathf.Max(0.01f, windowScale);
         OnWindowScaleChanged?.Invoke(windowScale);
 
-        Debug.Log($"[桌面窗口] ULW 已启动 ({texW}x{texH}), orthoSize={cam.orthographicSize:F2} (base={baseOrthoSize:F2}/scale={windowScale:F2}), UI系数={TargetScaleFactor():F3}（基准 {CanvasBaseScaleFactor(new Vector2(1920f, UiDesignHeight)):F3}×0.94×{windowScale:F2}）");
+        Debug.Log($"[桌面窗口] ULW 已启动 ({texW}x{texH}), orthoSize={cam.orthographicSize:F2} (base={baseOrthoSize:F2}/scale={windowScale:F2}), UI系数={TargetScaleFactor():F3}（基准 {CanvasBaseScaleFactor(new Vector2(1920f, UiDesignHeight)):F3}×{UiBaseScaleRatio:F3}×{windowScale:F2}）");
     }
 
     RenderTexture CreatePremulRT(string rtName)
@@ -2173,6 +2204,26 @@ public class DesktopWindowController : MonoBehaviour
         HandleWheelZoom();
         ApplyZoomDebounce();
         UpdateAutoShrinkWindow();
+
+        // 挂坠转场：进入挂坠后必须等缩放插值真正落到最小档才爆，绝不在缩放中途开始
+        if (待进入转场爆发)
+        {
+            if (!挂坠模式)
+                待进入转场爆发 = false;
+            else if (windowScale <= EffectiveMinWindowScale + 0.0001f)
+            {
+                待进入转场爆发 = false;
+                挂坠转场已爆发 = true;
+                播放挂坠转场特效(true, 当前挂坠徽章中心屏幕());
+            }
+            else if (Time.unscaledTime - 转场待播日志时间 >= 0.5f)
+            {
+                转场待播日志时间 = Time.unscaledTime;
+                Debug.Log($"[挂坠转场] 等待缩放到位再爆：windowScale={windowScale:F2} " +
+                          $"min={EffectiveMinWindowScale:F2} 目标={目标windowScale:F2}");
+            }
+        }
+        转场特效Update();
 
         // Shift+Space 贴底缩小切换
         if (Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.RightShift))
@@ -2563,7 +2614,10 @@ public class DesktopWindowController : MonoBehaviour
         挂坠上次SetWindowPos成功 = true;
 
 #if !UNITY_EDITOR
-        ApplyWindowScale(EffectiveMinWindowScale);
+        // 连续缩小到最小档（与滚轮共用同一条插值通道），不再瞬时跳档。
+        // 缩小期间 windowScale 会短暂 > 最小档，UpdateAutoShrinkWindow 的挂坠分支已专门挡住，
+        // 不会被误判成「用户上滚离开最小档」。
+        平滑到档位(EffectiveMinWindowScale);
 #endif
 
         // 先把挂坠挂到“已在渲染”的画布并显示出来，再收起正常内容：
@@ -2634,6 +2688,18 @@ public class DesktopWindowController : MonoBehaviour
             return false;
         }
 
+        // 转场特效：进入成功后标记待播，等 Update 里确认 windowScale 真正到最小档再爆
+        挂坠转场已就绪 = true;
+        挂坠转场已爆发 = false;
+        待进入转场爆发 = true;
+        Debug.Log($"[挂坠转场] 进入挂坠就绪：待播={待进入转场爆发} windowScale={windowScale:F2} " +
+                  $"min={EffectiveMinWindowScale:F2} 画布={(转场特效画布 != null ? 转场特效画布.name : "未创建")}");
+#if UNITY_EDITOR
+        // 编辑器没有缩放插值推进段（平滑到档位在构建分支里），进入成功就直接播，便于 Game 视图验证
+        待进入转场爆发 = false;
+        挂坠转场已爆发 = true;
+        播放挂坠转场特效(true, 当前挂坠徽章中心屏幕());
+#endif
         Debug.Log($"[挂坠] 进入挂坠：挂点=({挂坠挂点.x:F0},{挂坠挂点.y:F0})，屏幕宽={挂坠屏幕宽度:F0}px，" +
                   $"链节={交互.链节数量}，徽章屏幕矩形={挂坠徽章屏幕}，宿主画布={挂坠宿主画布?.gameObject.name}，" +
                   $"采样点=({挂坠采样X},{挂坠采样Y})（600ms 内忽略点击，2.5s 看门狗）");
@@ -2646,6 +2712,13 @@ public class DesktopWindowController : MonoBehaviour
     {
         if (!挂坠模式 || 挂坠退出中) return;
         if (挂坠确认可见) 清零挂坠失败计数();
+        // 退出反向特效用最后一帧的徽章屏幕位置（挂坠节点马上会被藏起来）
+        Vector2 转场中心 = 当前挂坠徽章中心屏幕();
+        bool 播转场 = 挂坠转场已就绪 && 挂坠转场已爆发;
+        Debug.Log($"[挂坠转场] 退出挂坠：就绪={挂坠转场已就绪} 已爆发={挂坠转场已爆发} 播反向={播转场} 中心屏幕={转场中心}");
+        挂坠转场已就绪 = false;
+        挂坠转场已爆发 = false;
+        待进入转场爆发 = false;
         挂坠退出中 = true;
         try
         {
@@ -2668,17 +2741,21 @@ public class DesktopWindowController : MonoBehaviour
             挂坠宿主画布 = null;
 
             minimizeStage = 0;
-            // 走现有恢复路径：相机/UI 回 0.9，收起缩小窗，恢复正常场景与进入前窗口位置
-            ApplyWindowScale(EffectiveMaxWindowScale);
+            // 顺序（用户口径）：先把窗口可交互形态 / 正常界面恢复出来，再让档位连续升回去。
+            // 以前是「先一次跳到 0.9、再恢复界面」，所以放大是瞬时的。
             SetShrinkWindowVisible(false);
             // 双保险：缩小窗组缺失时 SetShrinkWindowVisible 会直接 return，这里保证正常界面一定回来
             SetNormalSceneVisible(true);
             设置一键缩放可见(true);
             if (交互 != null) 交互.设置显示(false);   // 正常界面恢复后最后再藏一次，避免被“恢复显隐”带出来
             还原缩小前窗口位置();
+            // 最后接管档位：共用滚轮那条插值通道，会把滚轮上滚留下的目标改写成最大档，
+            // 全程只有一套写入 → 从最小档连续放大，不会跳变、也不会和滚轮抢。
+            平滑到档位(EffectiveMaxWindowScale);
             lastRepairTime = 0f;
+            if (播转场) 播放挂坠转场特效(false, 转场中心);
             记录面板状态("退出挂坠后");
-            Debug.Log("[挂坠] 已退出挂坠：窗口回 0.9 档，位置/显隐已复位");
+            Debug.Log("[挂坠] 已退出挂坠：界面已恢复，档位连续放大回最大档");
         }
         finally
         {
@@ -3032,9 +3109,11 @@ public class DesktopWindowController : MonoBehaviour
 
         // 窗口放得下时，把整个窗口夹进当前显示器的工作区（任务栏也排除），
         // 贴边时窗口随之上移/左移而不是被钉死；挂坠内容仍在窗口内，不会裁切。
+        // 显示器按「挂点」取（和 夹取挂坠目标 同一套判定）：多显示器时窗口中心可能已经落到隔壁屏，
+        // 按窗口中心取会把窗口夹到隔壁屏，反而让徽章被窗口边缘裁掉。
         if (fitW > 0 && fitH > 0)
         {
-            POINT wp = new POINT { X = wx + fitW / 2, Y = wy + fitH / 2 };
+            POINT wp = new POINT { X = Mathf.RoundToInt(挂坠挂点.x), Y = Mathf.RoundToInt(挂坠挂点.y) };
             RECT wa;
             if (取工作区(wp, out wa) && wa.Right - wa.Left >= fitW && wa.Bottom - wa.Top >= fitH)
             {
@@ -3280,7 +3359,11 @@ public class DesktopWindowController : MonoBehaviour
         return 挂坠挂点;
     }
 
-    /// <summary>把链条顶端夹在光标所在显示器的工作区内（整圈旋转时徽章也整体可见）。</summary>
+    /// <summary>
+    /// 把徽章夹在光标所在显示器的工作区内（整块徽章完整可见）。
+    /// 边距按「当前徽章相对挂点的偏移 + 徽章半径」算，而不是按整圈摆动的最大半径：
+    /// 后者会让徽章正常下垂时也不管方向一律留出 177.6px，导致左右永远差 ~123px、顶部差 ~241px 贴不到边。
+    /// </summary>
     Vector2 夹取挂坠目标(Vector2 链条顶端)
     {
         var 交互 = 挂坠交互.实例;
@@ -3291,14 +3374,18 @@ public class DesktopWindowController : MonoBehaviour
         if (!取工作区(pt, out wa)) return 链条顶端;
 
         float 缩放 = 挂坠屏幕宽度 / Mathf.Max(1f, 交互.挂坠Rect.rect.width);
-        // 整圈旋转时徽章圆心离挂点最远为「链节总长 + 徽章半径」，四个方向都要留出来
-        float 摆动半径 = (交互.链节间距 * Mathf.Max(0, 交互.链节数量) + 交互.徽章半径设计) * 缩放 + 6f;
+        // 徽章圆心相对挂点的屏幕偏移：本地 y 向上，屏幕 y 向下，所以要取反
+        Vector2 本地 = 交互.徽章中心本地;
+        Vector2 徽章偏移 = new Vector2(本地.x, 交互.链节顶部Y - 本地.y) * 缩放;
+        float 半径 = 交互.徽章半径设计 * 缩放;
+        // 只留 2px：防像素取整和“夹取用的是上一帧摆角”把圆边裁掉 1 像素（不再留摆动余量）
+        const float 边缘余量 = 2f;
 
-        float minX = wa.Left + 摆动半径;
-        float maxX = wa.Right - 摆动半径;
+        float minX = wa.Left + 半径 + 边缘余量 - 徽章偏移.x;
+        float maxX = wa.Right - 半径 - 边缘余量 - 徽章偏移.x;
         if (maxX < minX) maxX = minX;
-        float minY = wa.Top + 摆动半径;
-        float maxY = wa.Bottom - 摆动半径;
+        float minY = wa.Top + 半径 + 边缘余量 - 徽章偏移.y;
+        float maxY = wa.Bottom - 半径 - 边缘余量 - 徽章偏移.y;
         if (maxY < minY) maxY = minY;
 
         链条顶端.x = Mathf.Clamp(链条顶端.x, minX, maxX);
@@ -3802,11 +3889,25 @@ public class DesktopWindowController : MonoBehaviour
         // 挂坠模式：只在「离开最小档」时退出（滚轮上滚一格即可），不再参与缩小窗判定
         if (挂坠模式)
         {
+            // 进入挂坠的缩小插值还没走完（仍在往下缩）：此时 windowScale 仍大于最小档，
+            // 不能误判成「用户上滚离开最小档」，否则刚进挂坠就立刻退出。
+            if (目标windowScale > 0f && 目标windowScale < windowScale - 0.0001f)
+            {
+                自动判定计时 = 0f;
+                return;
+            }
             if (windowScale > EffectiveMinWindowScale + 0.0001f)
             {
                 Debug.Log($"[挂坠] 档位已离开最小档（{windowScale:F2} > {EffectiveMinWindowScale:F2}）→ 退出挂坠");
                 退出挂坠();
             }
+            自动判定计时 = 0f;
+            return;
+        }
+        // 正在连续放大（例如刚退出挂坠、档位从最小档往上爬）：这几帧档位仍 ≤ 阈值，
+        // 不能让自动缩小窗把刚恢复的界面又收回去；等插值到位后再按最终档位判定。
+        if (目标windowScale > windowScale + 0.0001f)
+        {
             自动判定计时 = 0f;
             return;
         }
@@ -3855,6 +3956,23 @@ public class DesktopWindowController : MonoBehaviour
     }
 
     /// <summary>
+    /// 把「目标档位」交给唯一的缩放插值通道（滚轮 / 挂坠进入 / 挂坠退出共用同一目标）。
+    /// 推进在 ApplyZoomDebounce ②：每帧指数收敛，到位后把目标清 -1。
+    /// 同一时刻只允许存在一个目标，所以滚轮上滚退出挂坠、按钮改档都不会出现两套写入互相拉扯。
+    /// </summary>
+    void 平滑到档位(float 目标)
+    {
+#if UNITY_EDITOR
+        // 编辑器没有插值推进段（在 #if !UNITY_EDITOR 内），保持原样立即生效
+        ApplyWindowScale(目标);
+#else
+        目标windowScale = Mathf.Clamp(目标, EffectiveMinWindowScale, EffectiveMaxWindowScale);
+        插值上次写入 = windowScale;   // 以当前档位为起点，避免被「外部改档」守卫误判
+        Debug.Log($"[桌面窗口] 缩放开始（连续插值）: {windowScale:F2} → {目标windowScale:F2}");
+#endif
+    }
+
+    /// <summary>
     /// 缩放的唯一写入口：相机正交尺寸和所有 CanvasScaler 在同一个函数、同一帧里一起改。
     /// 之前 SetWindowScale / ApplyZoomDebounce / EnsureCanvasesOnTop 三处各写一遍，
     /// 时序错开一帧就会出现「场景没变、UI 先变大」的闪动。
@@ -3867,7 +3985,9 @@ public class DesktopWindowController : MonoBehaviour
         // 只要比最小档大（滚轮放大 / 贴底缩小恢复），「缩到后台」按钮就回到第一段：
         // 下一次点击重新是“先缩到最小”，而不是直接跳任务栏。
         // 自动缩小窗激活时档位可能高于最小档，此时不能复位，否则缩小窗里的「缩至任务栏」会失效。
-        if (!自动缩小窗已进入 && windowScale > EffectiveMinWindowScale + 0.0001f) minimizeStage = 0;
+        // 挂坠模式下同理不能复位：进入挂坠是从高档连续缩到最小档，插值途中档位仍 > 最小档，
+        // 若在这里复位，挂坠里的两段式状态机（minimizeStage=1）会被打回 0。
+        if (!挂坠模式 && !自动缩小窗已进入 && windowScale > EffectiveMinWindowScale + 0.0001f) minimizeStage = 0;
 #if !UNITY_EDITOR
         Camera cam = zoomCamera != null ? zoomCamera : Camera.main;
         if (cam == null || baseOrthoSize <= 0f) return false;
@@ -3877,7 +3997,7 @@ public class DesktopWindowController : MonoBehaviour
         foreach (Canvas c in cachedCanvases)
         {
             if (c == null || !c.isRootCanvas) continue;
-            if (c.gameObject.name == 挂坠画布名) continue;   // 挂坠画布固定 1:1 像素，不跟 windowScale
+            if (c.gameObject.name == 挂坠画布名 || c.gameObject.name == 转场特效画布名) continue;   // 这两块画布固定 1:1 像素，不跟 windowScale
             var scaler = c.GetComponent<CanvasScaler>();
             if (scaler == null) continue;
             float targetSF = TargetScaleFactor();
@@ -3896,6 +4016,494 @@ public class DesktopWindowController : MonoBehaviour
         // 这里通知它们重新贴一次。放在最后：此时相机/scaleFactor 都已是新值。
         OnWindowScaleChanged?.Invoke(windowScale);
         return true;
+    }
+
+    // ==================== 挂坠转场特效（复用现成气泡/星星贴图） ====================
+    // 进入挂坠 = 在徽章位置向外爆发；退出挂坠 = 从四周向徽章位置收束（反向播放）。
+    // 全部是屏幕空间 UI 图元：只做位移 / 缩放 / 透明度 / 闪烁，任何时刻都不改旋转。
+
+    /// <summary>
+    /// 徽章中心的屏幕坐标。关键：必须用 UI 实际渲染位置（框Rect的世界中心）换算，
+    /// 不能用 挂坠徽章屏幕 —— 那是「桌面全局坐标」，而窗口被吸附/夹取后与 RT 原点不是一个坐标系。
+    /// </summary>
+    Vector2 当前挂坠徽章中心屏幕()
+    {
+        var 交互 = 挂坠交互.实例;
+        if (交互 != null && 交互.框Rect != null)
+        {
+            Canvas srcCanvas = 交互.框Rect.GetComponentInParent<Canvas>();
+            Camera srcCam = null;
+            if (srcCanvas != null && srcCanvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+            {
+                srcCam = srcCanvas.rootCanvas.worldCamera != null ? srcCanvas.rootCanvas.worldCamera : Camera.main;
+                if (srcCam == null) srcCam = FindObjectOfType<Camera>();
+            }
+
+            Vector3 world = 交互.框Rect.TransformPoint(交互.框Rect.rect.center);
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(srcCam, world);
+            Debug.Log($"[挂坠转场] 徽章位置 world=({world.x:F1},{world.y:F1}) screen=({screen.x:F1},{screen.y:F1}) " +
+                      $"srcCanvas={(srcCanvas != null ? srcCanvas.name : "null")} mode={(srcCanvas != null ? srcCanvas.rootCanvas.renderMode.ToString() : "?")} " +
+                      $"Screen={Screen.width}x{Screen.height} RT={RTWidth}x{RTHeight}");
+            return screen;
+        }
+
+        // 兜底：旧逻辑（桌面全局坐标），仅在拿不到框 Rect 时使用
+        if (挂坠徽章屏幕.width > 0.5f && 挂坠徽章屏幕.height > 0.5f)
+            return 挂坠徽章屏幕.center;
+        if (取光标屏幕坐标(out Vector2 光标))
+            return 光标 + 挂坠挂点偏移;
+        return new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+    }
+
+    /// <summary>屏幕坐标 → 转场画布坐标（画布 scaleFactor=1，中心为原点）。</summary>
+    Vector2 屏幕到转场画布(Vector2 屏幕坐标)
+    {
+        if (转场特效画布 != null)
+        {
+            RectTransform rect = 转场特效画布.GetComponent<RectTransform>();
+            Camera cam = 转场特效画布.renderMode == RenderMode.ScreenSpaceOverlay ? null : 转场特效画布.worldCamera;
+            if (rect != null && rect.rect.width > 1f && rect.rect.height > 1f &&
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, 屏幕坐标, cam, out Vector2 local))
+            {
+                Debug.Log($"[挂坠转场] 画布坐标=({local.x:F1},{local.y:F1}) 画布rect={rect.rect} " +
+                          $"mode={转场特效画布.renderMode} order={转场特效画布.sortingOrder} layer={转场特效画布.gameObject.layer}");
+                return local;
+            }
+        }
+
+        // 兜底：画布 Rect 还没初始化时，用 RT 尺寸做手工换算
+        Vector2 rt = ScreenToRenderTexturePoint(屏幕坐标);
+        float w = RTWidth > 0 ? RTWidth : Screen.width;
+        float h = RTHeight > 0 ? RTHeight : Screen.height;
+        Vector2 兜底 = rt - new Vector2(w * 0.5f, h * 0.5f);
+        Debug.LogWarning($"[挂坠转场] 画布 Rect 未就绪，使用兜底换算 screen={屏幕坐标} → {兜底}");
+        return 兜底;
+    }
+
+    void Ensure转场特效画布()
+    {
+        if (转场特效画布 != null) return;   // 不再永久锁死：拿不到相机时下次播放会再试
+        Camera cam = zoomCamera != null ? zoomCamera : Camera.main;
+        if (cam == null) cam = FindObjectOfType<Camera>();   // 相机的 tag 不是 MainCamera 时兜底
+
+        GameObject go = new GameObject(转场特效画布名, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        go.layer = 5; // Unity UI；构建版下面把 layer 补进相机 cullingMask
+        go.transform.SetParent(null, false);
+
+        Canvas c = go.GetComponent<Canvas>();
+#if UNITY_EDITOR
+        // 编辑器里场景 UI 是 ScreenSpaceOverlay：特效画布必须也是 Overlay，
+        // 否则会被 Overlay 的界面（黑底/面板）整块盖住，看起来就是“没特效”。
+        c.renderMode = RenderMode.ScreenSpaceOverlay;
+#else
+        if (cam == null) { Destroy(go); Debug.LogWarning("[挂坠转场] 找不到相机，画布创建跳过"); return; }
+        c.renderMode = RenderMode.ScreenSpaceCamera;
+        c.worldCamera = cam;
+        c.planeDistance = Mathf.Max(1f, cam.farClipPlane * 0.9f);
+#endif
+        c.sortingOrder = 32767; // 最顶层：盖在现有界面 UI 与挂坠画布（32760）之上
+        var layers = SortingLayer.layers;
+        if (layers != null && layers.Length > 0) c.sortingLayerID = layers[layers.Length - 1].id;
+
+        var scaler = go.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+        scaler.scaleFactor = 1f;   // 1 画布单位 = 1 屏幕/RT 像素
+        scaler.referencePixelsPerUnit = 100f;
+
+#if !UNITY_EDITOR
+        cam.cullingMask |= (1 << go.layer);
+#endif
+        转场特效画布 = c;
+        Canvas.ForceUpdateCanvases();   // 立即把根画布 Rect 初始化好，避免第一帧坐标换算拿不到尺寸
+        Debug.Log($"[挂坠转场] 画布已创建: mode={c.renderMode} order={c.sortingOrder} layer={go.layer} " +
+                  $"camera={(cam != null ? cam.name : "null")} plane={c.planeDistance:F1} Screen={Screen.width}x{Screen.height} RT={RTWidth}x{RTHeight}");
+    }
+
+    void Ensure转场资源()
+    {
+        if (转场气泡精灵 == null) 转场气泡精灵 = 载入转场精灵("bubble");
+        if (转场气泡精灵 == null)
+        {
+            转场气泡精灵 = Resources.Load<Sprite>("Effects/气泡2");
+            if (转场气泡精灵 == null)
+            {
+                Texture2D tex = Resources.Load<Texture2D>("Effects/气泡2");
+                if (tex != null) 转场气泡精灵 = 从贴图建精灵(tex);
+            }
+        }
+        if (转场星星精灵[0] == null) 转场星星精灵[0] = 载入转场精灵("star_big");
+        if (转场星星精灵[1] == null) 转场星星精灵[1] = 载入转场精灵("star_mid");
+        if (转场星星精灵[2] == null) 转场星星精灵[2] = 载入转场精灵("star_small");
+    }
+
+    static Sprite 载入转场精灵(string 名)
+    {
+        string path = "Effects/挂坠转场/" + 名;
+        Sprite s = Resources.Load<Sprite>(path);
+        if (s != null) return s;
+        Texture2D t = Resources.Load<Texture2D>(path);
+        return t != null ? 从贴图建精灵(t) : null;
+    }
+
+    static Sprite 从贴图建精灵(Texture2D tex)
+    {
+        // FullRect：不需要读像素，贴图未开 Read/Write 也能建精灵
+        return Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f),
+                             100f, 0u, SpriteMeshType.FullRect);
+    }
+
+    void 播放挂坠转场特效(bool 进入, Vector2 屏幕中心)
+    {
+        if (!启用挂坠转场特效 || 应用退出中) return;
+        Ensure转场特效画布();
+        if (转场特效画布 == null) return;
+
+        Camera cam = zoomCamera != null ? zoomCamera : Camera.main;
+        if (转场特效画布.renderMode == RenderMode.ScreenSpaceCamera && cam != null)
+        {
+            if (转场特效画布.worldCamera != cam) 转场特效画布.worldCamera = cam;
+            float targetPlane = Mathf.Max(1f, cam.farClipPlane * 0.9f);
+            if (!Mathf.Approximately(转场特效画布.planeDistance, targetPlane))
+                转场特效画布.planeDistance = targetPlane;
+        }
+
+        Ensure转场资源();
+        if (转场气泡精灵 == null && 转场星星精灵[0] == null)
+        {
+            Debug.LogWarning($"[挂坠转场] 贴图加载失败，跳过播放（bubble={转场气泡精灵 != null}, star0={转场星星精灵[0] != null}）");
+            return;
+        }
+
+        Vector2 中心 = 屏幕到转场画布(屏幕中心);
+
+        // 保险：万一坐标仍落在画布外（窗口被吸附/夹取），夹到边缘内，至少能看见
+        RectTransform 画布Rect = 转场特效画布.GetComponent<RectTransform>();
+        if (画布Rect != null && 画布Rect.rect.width > 1f && 画布Rect.rect.height > 1f)
+        {
+            Vector2 half = 画布Rect.rect.size * 0.5f;
+            Vector2 clamped = new Vector2(Mathf.Clamp(中心.x, -half.x + 8f, half.x - 8f),
+                                          Mathf.Clamp(中心.y, -half.y + 8f, half.y - 8f));
+            if ((clamped - 中心).sqrMagnitude > 0.01f)
+                Debug.LogWarning($"[挂坠转场] 中心在画布外，已夹取 {中心} → {clamped}（画布 {画布Rect.rect.size}）");
+            中心 = clamped;
+        }
+
+        float w = RTWidth > 0 ? RTWidth : Screen.width;
+        float h = RTHeight > 0 ? RTHeight : Screen.height;
+        float 基准 = Mathf.Clamp(Mathf.Min(w, h), 220f, 1200f);
+
+        if (进入) 发射转场爆发(中心, 基准);
+        else 发射转场收束(中心, 基准);
+
+        Debug.Log($"[挂坠转场] 已播放 {(进入 ? "进入爆发" : "退出收束")}：屏幕中心={屏幕中心} 画布中心={中心} 基准={基准:F0} " +
+                  $"画布={转场特效画布.renderMode}/order={转场特效画布.sortingOrder}/rect={画布Rect?.rect.size} " +
+                  $"气泡={(转场气泡精灵 != null)} 星星=({转场星星精灵[0] != null},{转场星星精灵[1] != null},{转场星星精灵[2] != null}) " +
+                  $"池={转场粒子池.Count} 活跃={转场活跃粒子.Count}");
+        if (转场活跃粒子.Count > 0)
+        {
+            转场粒子 first = 转场活跃粒子[0];
+            Debug.Log($"[挂坠转场] 首粒子 anchored={first.rect.anchoredPosition} size={first.rect.sizeDelta} " +
+                      $"color={first.image.color} active={first.rect.gameObject.activeInHierarchy} sprite={(first.image.sprite != null)}");
+        }
+    }
+
+    void 发射转场爆发(Vector2 中心, float 基准)
+    {
+        Color[] 星星色 =
+        {
+            new Color(1f, 0.93f, 0.68f, 1f),   // 暖金
+            new Color(0.78f, 0.97f, 1f, 1f),   // 冰蓝
+            new Color(1f, 0.78f, 0.96f, 1f),   // 粉
+            Color.white
+        };
+        Color[] 气泡色 =
+        {
+            new Color(0.72f, 0.95f, 1f, 0.85f),
+            new Color(0.86f, 1f, 0.98f, 0.8f),
+            new Color(1f, 1f, 1f, 0.75f)
+        };
+
+        // 中心闪光：一次爆发的“魔法核心”
+        for (int i = 0; i < 3; i++)
+        {
+            转场粒子 p = 取转场粒子();
+            p.image.sprite = 转场气泡精灵 != null ? 转场气泡精灵 : 转场星星精灵[0];
+            p.中心 = 中心;
+            p.起点 = 中心;
+            p.速度 = Vector2.zero;
+            p.重力 = 0f;
+            p.阻尼 = 0f;
+            p.寿命 = 0.16f + i * 0.04f;
+            p.初始尺寸 = 基准 * (0.04f + i * 0.025f);
+            p.起始倍率 = 0.5f;
+            p.末倍率 = 2.2f + i * 0.5f;
+            p.颜色 = i == 0 ? Color.white : 气泡色[i % 气泡色.Length];
+            p.闪烁频率 = 0f;
+            p.闪烁幅度 = 0f;
+            p.闪烁相位 = 0f;
+            p.反向 = false;
+            启用转场粒子(p);
+        }
+
+        for (int i = 0; i < 转场气泡数量; i++)
+        {
+            转场粒子 p = 取转场粒子();
+            p.image.sprite = 转场气泡精灵 != null ? 转场气泡精灵 : 转场星星精灵[0];
+            float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            dir.y = Mathf.Abs(dir.y) * 0.65f + 0.35f;   // 气泡整体偏上（UI 坐标 y 向上）
+            dir.Normalize();
+            p.起点 = 中心 + UnityEngine.Random.insideUnitCircle * (基准 * 0.012f);
+            p.速度 = dir * (基准 * UnityEngine.Random.Range(0.10f, 0.36f));
+            p.重力 = 基准 * UnityEngine.Random.Range(0.10f, 0.26f);
+            p.阻尼 = UnityEngine.Random.Range(2.3f, 3.6f);
+            p.寿命 = UnityEngine.Random.Range(0.7f, 1.35f);
+            p.初始尺寸 = 基准 * UnityEngine.Random.Range(0.012f, 0.034f);
+            p.起始倍率 = 0.5f;
+            p.末倍率 = UnityEngine.Random.Range(1.0f, 1.6f);
+            p.颜色 = 气泡色[UnityEngine.Random.Range(0, 气泡色.Length)];
+            p.闪烁频率 = 0f;
+            p.闪烁幅度 = 0f;
+            p.闪烁相位 = 0f;
+            p.反向 = false;
+            启用转场粒子(p);
+        }
+
+        for (int i = 0; i < 转场星星数量; i++)
+        {
+            转场粒子 p = 取转场粒子();
+            Sprite sp = 转场星星精灵[UnityEngine.Random.Range(0, 3)];
+            p.image.sprite = sp != null ? sp : 转场气泡精灵;
+            float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            p.起点 = 中心 + UnityEngine.Random.insideUnitCircle * (基准 * 0.018f);
+            p.速度 = dir * (基准 * UnityEngine.Random.Range(0.34f, 0.82f));
+            p.重力 = 基准 * UnityEngine.Random.Range(-0.03f, 0.06f);
+            p.阻尼 = UnityEngine.Random.Range(4.0f, 5.6f);
+            p.寿命 = UnityEngine.Random.Range(0.45f, 0.9f);
+            p.初始尺寸 = 基准 * UnityEngine.Random.Range(0.010f, 0.030f);
+            p.起始倍率 = 1f;
+            p.末倍率 = UnityEngine.Random.Range(0.15f, 0.4f);
+            p.颜色 = 星星色[UnityEngine.Random.Range(0, 星星色.Length)];
+            p.闪烁频率 = UnityEngine.Random.Range(2.5f, 6f);
+            p.闪烁幅度 = UnityEngine.Random.Range(0.25f, 0.6f);
+            p.闪烁相位 = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            p.反向 = false;
+            启用转场粒子(p);
+        }
+    }
+
+    void 发射转场收束(Vector2 中心, float 基准)
+    {
+        Color[] 星星色 =
+        {
+            new Color(1f, 0.93f, 0.68f, 1f),
+            new Color(0.78f, 0.97f, 1f, 1f),
+            new Color(1f, 0.78f, 0.96f, 1f),
+            Color.white
+        };
+        Color[] 气泡色 =
+        {
+            new Color(0.72f, 0.95f, 1f, 0.85f),
+            new Color(0.86f, 1f, 0.98f, 0.8f),
+            new Color(1f, 1f, 1f, 0.75f)
+        };
+
+        int 气泡数 = Mathf.Max(0, 转场气泡数量 * 3 / 4);
+        int 星星数 = Mathf.Max(0, 转场星星数量 * 3 / 4);
+
+        for (int i = 0; i < 气泡数; i++)
+        {
+            转场粒子 p = 取转场粒子();
+            p.image.sprite = 转场气泡精灵 != null ? 转场气泡精灵 : 转场星星精灵[0];
+            float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            float r = 基准 * UnityEngine.Random.Range(0.14f, 0.5f);
+            p.起点 = 中心 + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * r;
+            p.中心 = 中心;
+            p.速度 = Vector2.zero;
+            p.重力 = 0f;
+            p.阻尼 = 0f;
+            p.寿命 = UnityEngine.Random.Range(0.35f, 0.75f);
+            p.初始尺寸 = 基准 * UnityEngine.Random.Range(0.012f, 0.032f);
+            p.起始倍率 = 1f;
+            p.末倍率 = 0.15f;
+            p.颜色 = 气泡色[UnityEngine.Random.Range(0, 气泡色.Length)];
+            p.闪烁频率 = 0f;
+            p.闪烁幅度 = 0f;
+            p.闪烁相位 = 0f;
+            p.反向 = true;
+            启用转场粒子(p);
+        }
+
+        for (int i = 0; i < 星星数; i++)
+        {
+            转场粒子 p = 取转场粒子();
+            Sprite sp = 转场星星精灵[UnityEngine.Random.Range(0, 3)];
+            p.image.sprite = sp != null ? sp : 转场气泡精灵;
+            float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            float r = 基准 * UnityEngine.Random.Range(0.12f, 0.62f);
+            p.起点 = 中心 + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * r;
+            p.中心 = 中心;
+            p.速度 = Vector2.zero;
+            p.重力 = 0f;
+            p.阻尼 = 0f;
+            p.寿命 = UnityEngine.Random.Range(0.3f, 0.62f);
+            p.初始尺寸 = 基准 * UnityEngine.Random.Range(0.010f, 0.028f);
+            p.起始倍率 = 1f;
+            p.末倍率 = 0.1f;
+            p.颜色 = 星星色[UnityEngine.Random.Range(0, 星星色.Length)];
+            p.闪烁频率 = UnityEngine.Random.Range(3f, 7f);
+            p.闪烁幅度 = UnityEngine.Random.Range(0.2f, 0.55f);
+            p.闪烁相位 = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            p.反向 = true;
+            启用转场粒子(p);
+        }
+    }
+
+    转场粒子 取转场粒子()
+    {
+        if (转场粒子池.Count > 0)
+        {
+            int last = 转场粒子池.Count - 1;
+            转场粒子 pooled = 转场粒子池[last];
+            转场粒子池.RemoveAt(last);
+            return pooled;
+        }
+        return 创建转场粒子();
+    }
+
+    转场粒子 创建转场粒子()
+    {
+        GameObject go = new GameObject("转场粒子", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.layer = 转场特效画布.gameObject.layer;
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.SetParent(转场特效画布.transform, false);
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.localRotation = Quaternion.identity;
+        rect.localScale = Vector3.one;
+        Image image = go.GetComponent<Image>();
+        image.raycastTarget = false;
+        image.maskable = false;
+        go.SetActive(false);
+        return new 转场粒子 { rect = rect, image = image };
+    }
+
+    /// <summary>空闲时逐帧预建粒子池，避免第一次转场那一下临时 Instantiate 造成卡顿。</summary>
+    System.Collections.IEnumerator 预热挂坠转场特效()
+    {
+        // 相机/ULW 初始化可能晚于 2s；这里持续重试，避免像旧版那样一次拿不到相机就永久放弃
+        for (int i = 0; i < 20 && 转场特效画布 == null; i++)
+        {
+            yield return new WaitForSecondsRealtime(i == 0 ? 1f : 0.5f);
+            if (!启用挂坠转场特效) yield break;
+            Ensure转场特效画布();
+        }
+        if (转场特效画布 == null) yield break;
+        Ensure转场资源();
+
+        int 目标 = Mathf.Clamp(转场气泡数量 + 转场星星数量 + 8, 0, 280);
+        int 本帧 = 0;
+        while (转场粒子池.Count + 转场活跃粒子.Count < 目标)
+        {
+            转场粒子池.Add(创建转场粒子());
+            if (++本帧 >= 6)
+            {
+                本帧 = 0;
+                yield return null;
+            }
+        }
+    }
+
+    void 启用转场粒子(转场粒子 p)
+    {
+        p.已过 = 0f;
+        p.宽高比 = 1f;
+        if (p.image.sprite != null)
+        {
+            Vector2 sz = p.image.sprite.rect.size;
+            if (sz.y > 1f) p.宽高比 = Mathf.Clamp(sz.x / sz.y, 0.35f, 2.2f);
+        }
+        p.rect.localRotation = Quaternion.identity;   // 明确：粒子不旋转
+        p.rect.anchoredPosition = p.起点;
+        float 起始尺寸 = Mathf.Max(0.5f, p.初始尺寸 * p.起始倍率);
+        p.rect.sizeDelta = new Vector2(起始尺寸 * p.宽高比, 起始尺寸);
+        p.image.color = p.颜色;
+        p.rect.gameObject.SetActive(true);
+        转场活跃粒子.Add(p);
+    }
+
+    void 转场特效Update()
+    {
+        if (转场活跃粒子.Count == 0) return;
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+
+        for (int i = 转场活跃粒子.Count - 1; i >= 0; i--)
+        {
+            转场粒子 p = 转场活跃粒子[i];
+            p.已过 += dt;
+            float t = p.寿命 > 0.0001f ? Mathf.Clamp01(p.已过 / p.寿命) : 1f;
+
+            Vector2 pos;
+            if (p.反向)
+            {
+                // 反向收束：先慢后快被吸回中心
+                float e = t * t;
+                pos = Vector2.Lerp(p.起点, p.中心, e);
+            }
+            else
+            {
+                float k = Mathf.Max(0.0001f, p.阻尼);
+                float travel = (1f - Mathf.Exp(-k * p.已过)) / k;
+                pos = p.起点 + p.速度 * travel;
+                if (Mathf.Abs(p.重力) > 0.0001f)
+                    pos.y += 0.5f * p.重力 * p.已过 * p.已过;
+            }
+            p.rect.anchoredPosition = pos;
+
+            float 透明 = p.反向 ? Mathf.Pow(1f - t, 1.25f) : Mathf.Pow(1f - t, 1.55f);
+            if (!p.反向 && p.已过 < 0.06f) 透明 *= p.已过 / 0.06f;
+            if (p.闪烁频率 > 0f)
+                透明 *= 1f - p.闪烁幅度 * (0.5f + 0.5f * Mathf.Sin(p.已过 * p.闪烁频率 * Mathf.PI * 2f + p.闪烁相位));
+            Color c = p.颜色;
+            c.a *= Mathf.Clamp01(透明);
+            p.image.color = c;
+
+            float 倍率 = p.反向
+                ? Mathf.Lerp(p.起始倍率, p.末倍率, t)
+                : Mathf.Lerp(p.起始倍率, p.末倍率, 1f - Mathf.Pow(1f - t, 2f));
+            float 尺寸 = Mathf.Max(0.5f, p.初始尺寸 * 倍率);
+            p.rect.sizeDelta = new Vector2(尺寸 * p.宽高比, 尺寸);
+
+            if (t >= 1f)
+            {
+                p.rect.gameObject.SetActive(false);
+                转场粒子池.Add(p);
+                转场活跃粒子.RemoveAt(i);
+            }
+        }
+    }
+
+    sealed class 转场粒子
+    {
+        public RectTransform rect;
+        public Image image;
+        public Vector2 起点;
+        public Vector2 速度;
+        public Vector2 中心;
+        public float 寿命;
+        public float 已过;
+        public float 初始尺寸;
+        public float 起始倍率;
+        public float 末倍率;
+        public float 阻尼;
+        public float 重力;
+        public float 宽高比;
+        public Color 颜色;
+        public float 闪烁频率;
+        public float 闪烁幅度;
+        public float 闪烁相位;
+        public bool 反向;
     }
 
     void ClampToWorkArea(ref int w, ref int h)
@@ -4136,6 +4744,7 @@ public class DesktopWindowController : MonoBehaviour
 
     void OnApplicationQuit()
     {
+        应用退出中 = true;
         // 挂坠态退出：先复位窗口（位置/显隐/缩放/窗口过程），再把“正常窗口位置”写进存档
         退出挂坠();
         还原挂坠点击穿透();

@@ -164,9 +164,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemType: "\u767D\u70B9\u5BBD\u543B\u9C80\u5B9D"
   stackCount: 1
-  maxStack: 99
+  maxStack: 999
+  "\u963B\u6321\u6807\u7B7E": []
   countText: {fileID: 0}
-  lifetime: 30
+  glowBaseSize: 2.2
+  glowColorStart: {r: 1, g: 1, b: 1, a: 1}
+  glowColorEnd: {r: 1, g: 0.77, b: 0.35, a: 1}
+  glowColorCurve: 0.5
+  glowIntensity: 3
+  glowFalloff: 1.9
+  glowAlphaStrength: 0.6
+  glowPulseSpeed: 2.4
+  glowPulseAmount: 0.18
+  glowMaterial: {fileID: 0}
 --- !u!58 &8930089455188235030
 CircleCollider2D:
   m_ObjectHideFlags: 0

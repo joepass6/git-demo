@@ -24,6 +24,69 @@
  [Header("关闭设置菜单时一并收起的补充子页面（可选；语言选择/教程/名单会自动处理）")]
  public GameObject[] 关闭时一并收起;
 
+ // 社区页面平台按钮：运行时按子物体名字绑定，不改场景里的 Button 持久化事件。
+ // QQ群保持场景里已有的「Click_加qq玩家群」绑定，这里不碰；文字/感谢名单不是外链，跳过。
+ // tiktok 按钮对应抖音主页（账号 Planb工作室，抖音号 33260953097）。
+ static readonly Dictionary<string, string> 社区平台链接 = new Dictionary<string, string>
+ {
+     { "x", "https://x.com/j0jfxz" },
+     { "小红书", "https://www.xiaohongshu.com/user/profile/67159998000000001d023cd0" },
+     { "discord", "https://discord.gg/nRAEPQ5deu" },
+     { "youtobe", "https://www.youtube.com/channel/UCH1YqAp_AwhZ_dCBQCwejfw" },
+     { "bilibili", "https://space.bilibili.com/3747563377265739" },
+     { "tiktok", "https://www.douyin.com/user/MS4wLjABAAAA9SmrHy7aVq7Q5CSULBE2YVKPtJ1TzJJl3wJ8gQgTekZ6TCpht-9LOtfkdVmAuGyz" },
+     { "微博", "https://weibo.com/u/6271538685" },
+ };
+
+ void Awake()
+ {
+     BindCommunityButtons();
+ }
+
+ void BindCommunityButtons()
+ {
+     Transform 社区页面 = FindChildByName(transform, "社区页面");
+     if (社区页面 == null)
+     {
+         Debug.LogWarning("[设置] 没找到「社区页面」，社区平台按钮未绑定");
+         return;
+     }
+
+     foreach (var kv in 社区平台链接)
+     {
+         Transform child = 社区页面.Find(kv.Key);
+         if (child == null)
+         {
+             Debug.LogWarning($"[设置] 社区页面里没找到「{kv.Key}」");
+             continue;
+         }
+
+         Button button = child.GetComponent<Button>();
+         if (button == null)
+         {
+             Debug.LogWarning($"[设置] 「{kv.Key}」上没有 Button 组件");
+             continue;
+         }
+
+         string url = kv.Value;
+         button.onClick.RemoveAllListeners();
+         button.onClick.AddListener(() => Application.OpenURL(url));
+         Debug.Log($"[设置] 社区按钮「{kv.Key}」已绑定：{url}");
+     }
+ }
+
+ static Transform FindChildByName(Transform root, string childName)
+ {
+     if (root.name == childName) return root;
+
+     for (int i = 0; i < root.childCount; i++)
+     {
+         Transform found = FindChildByName(root.GetChild(i), childName);
+         if (found != null) return found;
+     }
+     return null;
+ }
+
  IEnumerator Start()
  {
      // 等 AudioManager 初始化好（它挂在另一物体上，执行顺序不确定）
@@ -181,18 +244,6 @@
  public void Click_加qq玩家群()
  {
     Application.OpenURL("https://qm.qq.com/q/9aFiHqswn0");
- }
-public void Click_加x()
- {
-    Application.OpenURL("点击链接加入群聊【人生要有planb】：https://qm.qq.com/q/9aFiHqswn0");
- }
- public void Click_加小红书()
- {
-    Application.OpenURL("点击链接加入群聊【人生要有planb】：https://qm.qq.com/q/9aFiHqswn0");
- }
- public void Click_加()
- {
-    Application.OpenURL("点击链接加入群聊【人生要有planb】：https://qm.qq.com/q/9aFiHqswn0");
  }
 
 public void Click_关闭游戏()
