@@ -41,6 +41,9 @@
  void Awake()
  {
      BindCommunityButtons();
+     // 窗口行为开关（置顶）不能等 AudioManager 初始化：以前绑定写在 Start 里、
+     // 而 Start 第一行就在等 AudioManager，一旦音乐系统没起来，置顶开关点了就没反应。
+     BindWindowToggles();
  }
 
  void BindCommunityButtons()
@@ -109,14 +112,8 @@
      if (windowController == null)
          windowController = FindObjectOfType<DesktopWindowController>();
 
-     // 置顶 Toggle 初始化 + 绑定
-     if (置顶Toggle != null)
-     {
-         // 先关掉 listener 防止初始化时触发回调
-         置顶Toggle.onValueChanged.RemoveAllListeners();
-         置顶Toggle.isOn = windowController != null && windowController.IsTopMost();
-         置顶Toggle.onValueChanged.AddListener(OnTopMostChanged);
-     }
+     // 置顶 Toggle：绑定与状态同步都在 Awake/OnEnable 做过，这里只补一次同步
+     SyncTopMostToggle();
 
      // 开机自启动 Toggle 初始化 + 绑定
      if (开机自启动Toggle != null)
@@ -162,6 +159,50 @@
  void OnEnable()
  {
      BindFallbackTexts();
+     // 面板每次打开都重新同步：控制器可能在更晚的 Awake/Start 里从 PlayerPrefs 读到别的值
+     BindWindowToggles();
+     SyncTopMostToggle();
+ }
+
+ /// <summary>
+ /// 窗口行为开关兜底绑定：场景里的「是否置顶」Toggle 没拖进 Inspector 时按名字自动认领。
+ /// 缺这一段时点开关只会翻转图形，DesktopWindowController.SetTopMost 根本不会被调用，
+ /// 窗口继续被 RepairWindowStyle 按旧值强制置顶，玩家看到的就是"关了也没用"。
+ /// </summary>
+ void BindWindowToggles()
+ {
+     if (windowController == null)
+         windowController = FindObjectOfType<DesktopWindowController>();
+
+     if (置顶Toggle == null)
+     {
+         foreach (Toggle t in GetComponentsInChildren<Toggle>(true))
+         {
+             if (t != null && t.name.Contains("置顶")) { 置顶Toggle = t; break; }
+         }
+     }
+     if (置顶Toggle == null)
+     {
+         foreach (Toggle t in FindObjectsOfType<Toggle>(true))
+         {
+             if (t != null && t.name.Contains("置顶")) { 置顶Toggle = t; break; }
+         }
+     }
+
+     if (置顶Toggle == null)
+     {
+         Debug.LogWarning("[设置] 没找到名字含“置顶”的 Toggle，置顶开关不会生效");
+         return;
+     }
+
+     置顶Toggle.onValueChanged.RemoveAllListeners();
+     置顶Toggle.onValueChanged.AddListener(OnTopMostChanged);
+ }
+
+ void SyncTopMostToggle()
+ {
+     if (置顶Toggle == null) return;
+     置顶Toggle.SetIsOnWithoutNotify(windowController != null && windowController.IsTopMost());
  }
 
  // 设置菜单（设置页面）关闭时，把它内部打开过的子页面一起收起，避免下次打开时还停在上次的状态。

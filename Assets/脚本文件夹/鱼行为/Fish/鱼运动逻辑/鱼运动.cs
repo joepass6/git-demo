@@ -682,8 +682,8 @@ public class 鱼运动 : MonoBehaviour
     /// </summary>
     private void HandleClickInput()
     {
-        // 开场视频播放期间不接受世界点击
-        if (开场视频.播放中) return;
+        // 开场画面播放期间不接受世界点击
+        if (开场画面.播放中) return;
 #if !UNITY_EDITOR
         if (!Input.GetMouseButtonDown(0)) return;
 

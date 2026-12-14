@@ -203,11 +203,11 @@ public class AudioManager : MonoBehaviour
         BGM播放器.clip = clip;
         BGM播放器.loop = true;
 
-        // 开场视频 / 加载遮罩期间不出声：只挂好曲目，等揭幕那一刻在 Update 里开播
-        if (开场视频.播放中)
+        // 开场画面 / 加载遮罩期间不出声：只挂好曲目，等揭幕那一刻在 Update 里开播
+        if (开场画面.播放中)
         {
             等待开场结束 = true;
-            Debug.Log("[音乐] 开场视频/加载遮罩期间，BGM 延后到进入游戏时播放");
+            Debug.Log("[音乐] 开场画面/加载遮罩期间，BGM 延后到进入游戏时播放");
             return;
         }
 
@@ -223,7 +223,7 @@ public class AudioManager : MonoBehaviour
     void Update()
     {
         if (!等待开场结束) return;
-        if (开场视频.播放中) return;
+        if (开场画面.播放中) return;
         if (DesktopWindowController.任务栏最小化中) return;   // 已缩到任务栏，等恢复窗口再开
 
         等待开场结束 = false;

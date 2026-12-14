@@ -298,7 +298,9 @@ public class DesktopWindowController : MonoBehaviour
             : fitHeightRatio;
 
     [Header("窗口行为")]
-    public bool topMost = true;
+    // 默认不置顶：桌面窗口压在其它程序上会让玩家"想挪却挪不动"，置顶改成玩家自己在设置里开。
+    // 真正的初值在 Awake 里按 PlayerPrefs 决定（无记录 = false）。
+    public bool topMost = false;
     const string TopMostKey = "WindowTopMost";
 
     // 窗口位置/缩放属于“显示偏好”，放 PlayerPrefs（每次拖动/缩放后 1 秒内落盘），
@@ -524,14 +526,22 @@ public class DesktopWindowController : MonoBehaviour
         // 文件缺失/解析失败时保持 Inspector 或代码默认。
         挂坠参数文件.取浮点("挂坠屏幕宽度", ref 挂坠屏幕宽度);
         挂坠参数文件.取向量2("挂坠挂点偏移", ref 挂坠挂点偏移);
+
+        // 置顶偏好：必须在最早期读取（Awake），否则设置面板的 Toggle 可能在 Start 之前
+        // 就按 Inspector 里的默认值初始化，显示状态和真实状态对不上。
+        // 首次启动（没有记录）一律不置顶：桌面宠物默认压在别人窗口上，玩家连拖都拖不动。
+        if (PlayerPrefs.HasKey(TopMostKey))
+            topMost = PlayerPrefs.GetInt(TopMostKey) == 1;
+        else
+            topMost = false;
+
+        // 场景相机序列化下来是不透明背景（#373737, a=1），这是窗口里"场景最底层"的黑底。
+        // 必须在第一帧渲染前就改成透明清屏，否则透明窗口会先露出整块黑矩形。
+        保持相机背景透明();
     }
 
     void Start()
     {
-        // 从存档读取偏好（Inspector 里设了默认值，PlayerPrefs 有值时覆盖）
-        if (PlayerPrefs.HasKey(TopMostKey))
-            topMost = PlayerPrefs.GetInt(TopMostKey) == 1;
-
         // 神明开关：必须先按存档显隐，再算贴合包围盒（否则关掉后仍会被白名单撑大窗口）
         LoadGodState();
 
@@ -1746,6 +1756,23 @@ public class DesktopWindowController : MonoBehaviour
     /// </summary>
     public bool IsTopMost() => topMost;
 
+    /// <summary>
+    /// 窗口是否已经开始真正呈现画面。
+    /// 打包版要等 ULW 起来（启动后第 3 帧左右）才有第一帧上屏；编辑器没有这一步，恒为 true。
+    /// 开场画面必须等它为 true 才开始计时，否则淡入/停留会全在窗口上屏之前跑完，玩家什么都看不到。
+    /// </summary>
+    public bool 已开始呈现
+    {
+        get
+        {
+#if UNITY_EDITOR
+            return true;
+#else
+            return transparentReady;
+#endif
+        }
+    }
+
     // ==================== 神明显隐 ====================
     /// <summary>
     /// 设置面板查询：神明当前是否显示（供 Toggle 初始化用）
@@ -1980,6 +2007,38 @@ public class DesktopWindowController : MonoBehaviour
         cachedCanvases.AddRange(FindObjectsOfType<Canvas>(true));
     }
 
+    /// <summary>
+    /// 场景里 Main Camera 序列化的是 clearFlags=SolidColor + 背景色 alpha=1（不透明 #373737）。
+    /// 这台相机就是"场景最底层"的那一层：它的清屏一旦不透明，透明窗口就会露出整块窗口矩形（黑底/黑框）。
+    /// 原来只在第 2 帧的 InitTransparentRendering 里改一次，启动前几帧、以及任何场景重载/换相机
+    /// 都会把不透明底带回来，所以改成：Awake 先改一次 + 每 0.5 秒自愈一次，全部相机都强制 alpha=0。
+    /// </summary>
+    void 保持相机背景透明()
+    {
+        Camera[] 相机 = Camera.allCameras;
+        if (相机 == null || 相机.Length == 0)
+        {
+            Camera 单 = zoomCamera != null ? zoomCamera : Camera.main;
+            if (单 == null) return;
+            相机 = new Camera[] { 单 };
+        }
+
+        for (int i = 0; i < 相机.Length; i++)
+        {
+            Camera c = 相机[i];
+            if (c == null) continue;
+            Color bg = c.backgroundColor;
+            bool 不透明 = c.clearFlags != CameraClearFlags.SolidColor
+                          || bg.a > 0.001f || bg.r > 0.001f || bg.g > 0.001f || bg.b > 0.001f;
+            if (!不透明) continue;
+
+            c.clearFlags = CameraClearFlags.SolidColor;
+            c.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            Debug.Log($"[桌面窗口] 相机背景改为全透明：{c.name}（原 clearFlags={c.clearFlags} 背景不透明 a={(int)(bg.a * 255)}）" +
+                      "，否则整块窗口矩形会显形");
+        }
+    }
+
     // ==================== 初始化透明渲染管线 ====================
     void InitTransparentRendering()
     {
@@ -2004,8 +2063,7 @@ public class DesktopWindowController : MonoBehaviour
                              "所有鼠标换算已自动补偿；若点击仍偏移，请把这一行日志发回。");
         }
 
-        cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+        保持相机背景透明();   // 场景序列化的是 clearFlags=SolidColor + 不透明 #373737，这里是"场景最底层"的黑底来源
         if (rt != null) rt.Release();
         rt = new RenderTexture(texW, texH, 24, RenderTextureFormat.ARGB32);
         cam.targetTexture = rt;
@@ -2173,11 +2231,12 @@ public class DesktopWindowController : MonoBehaviour
         // 固定窗口尺寸 → RT 永不变，永远只 PresentFrame
         if (transparentReady)
         {
-            // 窗口样式自愈低频执行即可（函数内部还有 30 帧节流）：
-            // 这里用时间门控，避免掉帧时“30 帧”被拉成很长、也避免高帧率下过于频繁。
+            // 窗口样式自愈低频执行即可（函数内已无帧数节流，0.5 秒一次足够，
+            // 也避免高帧率下反复 SetWindowPos）
             if (Time.unscaledTime - lastRepairTime >= 0.5f)
             {
                 lastRepairTime = Time.unscaledTime;
+                保持相机背景透明();
                 RepairWindowStyle();
             }
             PresentFrame();
@@ -2398,8 +2457,9 @@ public class DesktopWindowController : MonoBehaviour
             SetWindowLong(hwnd, GWL_EXSTYLE, ex0 | (int)WS_EX_LAYERED);
             return;
         }
-        if (Time.frameCount % 30 != 0) return;
-
+        // 节流交给调用方（Update 里 0.5 秒一次）。这里以前还有一道 `frameCount % 30 == 0`
+        // 的判定，和调用方的 0.5 秒门控互相错位：帧率不是 60 时两者几乎永远对不上，
+        // 自愈长期不执行，窗口一旦被别人改回 TOPMOST 就再也摘不掉。
         int style = GetWindowLong(hwnd, GWL_STYLE);
         if ((style & (int)WS_CAPTION) != 0) EnsureBorderless();
         int ex = GetWindowLong(hwnd, GWL_EXSTYLE);
@@ -3753,12 +3813,17 @@ public class DesktopWindowController : MonoBehaviour
         if (!dragWindowAnywhere) return;
         if (Input.GetMouseButtonDown(0))
         {
-            if (IsPointerOverUI()) return;
-            // 点鱼/珊瑚时不能抢：进入模态拖动后 Unity 收不到这一帧的点击，
-            // 鱼的 HandleClickInput 和珊瑚的放置判定都跑不到（编辑器里拖动是空操作，所以只在打包版出现）。
-            if (IsPointerOverWorldInteractable()) return;
-            // 神明只是画面：按在神明上不拖动窗口（否则会被误认为“神明能被拖”）
-            if (IsPointerOverGod()) return;
+            // 开场画面播放期间世界点击本来就被屏蔽（开场画面.播放中），这里也不再按鱼/珊瑚/UI 拦，
+            // 整窗都能拖着走：玩家反馈"开局窗口挪不动"，就是因为遮罩层算作 UI + 底下压着珊瑚。
+            if (!开场画面.播放中)
+            {
+                if (IsPointerOverUI()) return;
+                // 点鱼/珊瑚时不能抢：进入模态拖动后 Unity 收不到这一帧的点击，
+                // 鱼的 HandleClickInput 和珊瑚的放置判定都跑不到（编辑器里拖动是空操作，所以只在打包版出现）。
+                if (IsPointerOverWorldInteractable()) return;
+                // 神明只是画面：按在神明上不拖动窗口（否则会被误认为“神明能被拖”）
+                if (IsPointerOverGod()) return;
+            }
             // 只记录起点，等真正拖动超过阈值再进入 Windows 模态拖动循环：
             // 直接 SendMessage(WM_NCLBUTTONDOWN) 会在每次普通点击水区时卡顿约 50ms。
             pendingDragStart = Input.mousePosition;
