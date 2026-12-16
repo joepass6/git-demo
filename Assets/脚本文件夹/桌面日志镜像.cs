@@ -3,9 +3,13 @@ using System.IO;
 using UnityEngine;
 
 /// <summary>
-/// 打包版运行时，把所有日志（含 [桌面窗口]/[对齐诊断]）实时镜像到桌面上的文件，
-/// 玩家不用翻 LocalLow 目录，直接把桌面文件发回即可。
+/// 打包版调试用：把所有日志（含 [桌面窗口]/[对齐诊断]）实时镜像到桌面上的文件，方便排查时回传。
+/// 玩家版默认完全不产生文件；只有显式打开调试开关才写：
+///   1) 启动参数 -desktoplog（或 -debuglog）
+///   2) 环境变量 HD_DESKTOP_LOG=1
+///   3) exe 同级目录放一个 debug_log.txt
 /// 文件：桌面\珊瑚牧歌_日志.txt（每次启动覆盖；编辑器里不生成）
+/// 开关关闭时诊断能力不丢：日志照旧进 Unity 默认的 Player.log（LocalLow）。
 /// </summary>
 public static class DesktopLogMirror
 {
@@ -19,6 +23,9 @@ public static class DesktopLogMirror
     static void Init()
     {
 #if !UNITY_EDITOR
+        // 玩家版默认不落盘：没开调试开关就直接退出，不建文件、不挂日志回调、不起定时器
+        if (!调试开关打开()) return;
+
         try
         {
             string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
@@ -39,6 +46,29 @@ public static class DesktopLogMirror
             Debug.LogWarning("[桌面日志] 创建失败: " + e.Message);
         }
 #endif
+    }
+
+    /// <summary>
+    /// 显式调试开关：启动参数 -desktoplog / -debuglog、环境变量 HD_DESKTOP_LOG=1、
+    /// 或 exe 同级目录存在 debug_log.txt（给玩家临时开启用）。默认关闭。
+    /// </summary>
+    static bool 调试开关打开()
+    {
+        try
+        {
+            foreach (string arg in Environment.GetCommandLineArgs())
+            {
+                if (string.Equals(arg, "-desktoplog", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(arg, "-debuglog", StringComparison.OrdinalIgnoreCase)) return true;
+            }
+
+            string env = Environment.GetEnvironmentVariable("HD_DESKTOP_LOG");
+            if (env == "1" || string.Equals(env, "true", StringComparison.OrdinalIgnoreCase)) return true;
+
+            string exeDir = Path.GetDirectoryName(Application.dataPath);
+            return !string.IsNullOrEmpty(exeDir) && File.Exists(Path.Combine(exeDir, "debug_log.txt"));
+        }
+        catch { return false; }   // 取开关失败一律按关闭处理，绝不因此写文件
     }
 
     // 回调可能来自非主线程，全程加锁写文件
