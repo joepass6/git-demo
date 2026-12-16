@@ -4939,17 +4939,17 @@ MonoBehaviour:
   spawnAreaTag: SpawnArea
   spawnEntries:
   - kindId: 1
-    prefab: {fileID: 4842934446307366073, guid: 162648e575ca7b5448ceb46e01470573, type: 3}
-    weight: 90
+    prefab: {fileID: 4842934446307366073, guid: 46c3368870e9a28619493d5366e2486d, type: 3}
+    weight: 60
   - kindId: 2
-    prefab: {fileID: 4842934446307366073, guid: 86d14ef0484b5c74c852c44062ef41ea, type: 3}
-    weight: 5
+    prefab: {fileID: 4842934446307366073, guid: a862e7121739acc01717833371780bec, type: 3}
+    weight: 20
   - kindId: 3
-    prefab: {fileID: 4842934446307366073, guid: f415426c2bae26f4ebed3a34a8c923ee, type: 3}
-    weight: 3
+    prefab: {fileID: 4842934446307366073, guid: 88dd9249e2cdff50aeaaac87b714c465, type: 3}
+    weight: 10
   - kindId: 4
-    prefab: {fileID: 4842934446307366073, guid: 498338aeb22e0ab4e95e6d07333db205, type: 3}
-    weight: 2
+    prefab: {fileID: 4842934446307366073, guid: 4e16c09f5f66020b6b74a0f2fc8b95fa, type: 3}
+    weight: 10
   spawnCount: 1
   bonusDestroyTime: 0
   bonusDropCount: 0
