@@ -61,11 +61,11 @@ public class FishJournalPage : MonoBehaviour
     }
 
     /// <summary>
-    /// 清除所有 FishFound_* 图鉴标记。
-    /// 不能只删运行时登记的 key：重启后 s_registeredKeys 是空的，旧会话写下的标记会残留。
+    /// 所有“已知鱼种”的 FishFound_* 标记 key。
+    /// 不能只靠运行时登记的 key：重启后 s_registeredKeys 是空的，旧会话写下的标记会残留。
     /// 因此同时扫描图鉴页与所有珊瑚生成器的鱼预制体，按名字重建 key 集合。
     /// </summary>
-    public static void ClearAllFound()
+    static HashSet<string> CollectFoundKeys()
     {
         var keys = new HashSet<string>(s_registeredKeys);
 
@@ -81,10 +81,48 @@ public class FishJournalPage : MonoBehaviour
                     keys.Add(FoundPrefix + entry.prefab.name);
         }
 
+        return keys;
+    }
+
+    /// <summary>
+    /// 清除所有 FishFound_* 图鉴标记。
+    /// </summary>
+    public static void ClearAllFound()
+    {
+        var keys = CollectFoundKeys();
+
         foreach (var k in keys) PlayerPrefs.DeleteKey(k);
         s_registeredKeys.Clear();
         PlayerPrefs.Save();
         Debug.Log($"[FishJournalPage] 已清除 {keys.Count} 个 FishFound_* 图鉴标记");
+    }
+
+    /// <summary>
+    /// 旧存档迁移：把 PlayerPrefs 里的 FishFound_* 旧解锁标记并入 GameStats.seenFish，
+    /// 让老玩家读档后图鉴里已经见过的鱼直接是亮的。
+    /// 只认当前图鉴页/珊瑚生成器里真实存在的鱼种，且必须有实际标记（不会凭空点亮）；
+    /// 只登记图鉴、不解锁 Steam 成就。成功读档后调用一次即可（重复调用无副作用）。
+    /// </summary>
+    /// <returns>本次新并入的鱼种数量。</returns>
+    public static int MigrateLegacyFoundMarks()
+    {
+        int migrated = 0;
+        foreach (string fullKey in CollectFoundKeys())
+        {
+            if (fullKey.Length <= FoundPrefix.Length) continue;
+            if (PlayerPrefs.GetInt(fullKey, 0) != 1) continue;
+
+            string key = fullKey.Substring(FoundPrefix.Length);
+            if (GameStats.HasSeenFish(key)) continue;   // 存档里已有，跳过（去重）
+
+            GameStats.MarkFishSeen(key);
+            鱼运动.RegisterFish(key);   // 同步另一份图鉴登记（详情/搬家面板的颜色判定用）
+            migrated++;
+        }
+
+        if (migrated > 0)
+            Debug.Log($"[FishJournalPage] 旧图鉴标记迁移：{migrated} 种鱼并入已见列表");
+        return migrated;
     }
 
     void Reset() { AutoBind(); Refresh(); }

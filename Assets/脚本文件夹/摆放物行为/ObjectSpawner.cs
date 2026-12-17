@@ -777,8 +777,11 @@ public class ObjectSpawner : MonoBehaviour
         {
             鱼运动.RegisterAppearance(cleanName);
 
-            // 鱼首次真实出现：按鱼种解锁 Steam 成就（读档恢复的首轮补鱼不算）
-            if (!suppressInitialAchievements)
+            // 图鉴解锁：鱼出现在场景里就要登记（读档恢复的珊瑚补鱼也算，否则图鉴一直黑着）。
+            // 成就统计只认真实行为，读档恢复的首轮补鱼跳过。
+            if (suppressInitialAchievements)
+                GameStats.MarkFishSeen(cleanName);
+            else
                 GameStats.OnFishSeen(cleanName);
         }
 

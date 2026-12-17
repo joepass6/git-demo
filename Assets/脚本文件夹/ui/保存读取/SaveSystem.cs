@@ -644,6 +644,12 @@ public class SaveSystem : MonoBehaviour
                       $"已掉宝 {data.droppedFish?.Count ?? 0} 种，" +
                       $"放置珊瑚 {data.totalCoralsPlaced}，卖出 {data.totalCoralsSold}");
 
+            // Step 7.5: 旧存档迁移——把 PlayerPrefs 里的 FishFound_* 旧解锁标记并入 seenFish，
+            // 让老玩家读档后已经见过的鱼直接点亮。只登记图鉴、不解锁成就；
+            // 无标记的鱼不会被点亮，清档（ClearAllFound）后标记已删，这里也自然迁不出东西。
+            if (FishJournalPage.MigrateLegacyFoundMarks() > 0)
+                FishJournalPage.RefreshAll();
+
             int itemTypeCount = data.itemCounts?.Count ?? 0;
 
             Debug.Log($"[保存系统] ✅ 加载完成！物品类型 {itemTypeCount}，" +

@@ -19,8 +19,9 @@ public class 挂坠交互 : MonoBehaviour
     [Header("链节（运行时生成，不改场景）")]
     [Tooltip("链条显示的链节数量（含场景里作为模板的那一节）")]
     [Range(1, 20)] public int 链节数量 = 6;
-    [Tooltip("相邻链节中心间距 = 模板链节高度 × 该比例")]
-    [Range(0.3f, 1.5f)] public float 链节间距比例 = 0.78f;
+    [Tooltip("相邻链节中心间距 = 链节贴图「不透明部分」高度 × 该比例\n" +
+             "（自动跳过贴图上下透明留白，换贴图不用重调；1 = 圆圈刚好相切，<1 = 轻微重叠）")]
+    [Range(0.3f, 1.5f)] public float 链节间距比例 = 0.92f;
 
     [Header("逐节摆动（真物理：角速度积分，可甩整圈）")]
     [Tooltip("链节软硬 0~10：数值越大越软、波浪越明显（节间相位差大）；越小越硬，整条像一根棍子一起摆。\n" +
@@ -75,6 +76,9 @@ public class 挂坠交互 : MonoBehaviour
     float[] 节角速度 = new float[0];
     float 链节间距设计;
     bool 已装配;
+    // 可见高只量一次：GPU 读回不便宜，缓存「sprite → 不透明占高比例」，换贴图才重量
+    Sprite 链节可见缓存精灵;
+    float 链节可见缓存比例 = -1f;
 
     // 链条/徽章的原始布局（退出时完整还原）
     bool 链条原状已保存;
@@ -356,7 +360,10 @@ public class 挂坠交互 : MonoBehaviour
         }
 
         float 高 = 链节模板.rect.height;
-        float 间距 = Mathf.Max(2f, 高 * 链节间距比例);
+        float 可见比例;
+        bool 量到;
+        float 可见高 = 取链节可见高(链节模板, 高, out 可见比例, out 量到);
+        float 间距 = Mathf.Max(2f, 可见高 * 链节间距比例);
         链节间距设计 = 间距;
         Vector2 基准 = 链节模板.anchoredPosition;
 
@@ -384,7 +391,110 @@ public class 挂坠交互 : MonoBehaviour
         节角 = new float[链节RT.Count];
         节角速度 = new float[链节RT.Count];
         布局链条();
-        Debug.Log($"[挂坠] 链节：模板高={高:F1} 间距={间距:F1}，显示 {链节数量} 节（运行时生成 {链节实例.Count} 节），链条顶部Y={链节顶部Y:F1}");
+        Debug.Log($"[挂坠] 链节：模板高={高:F1} 可见高={可见高:F1}" +
+                  (量到 ? $"（读回：不透明占 {可见比例:P1}）" : "（兜底=整块贴图，没量到不透明范围）") +
+                  $"，间距={间距:F1}（比例 {链节间距比例:F2}），显示 {链节数量} 节（运行时生成 {链节实例.Count} 节），链条顶部Y={链节顶部Y:F1}");
+    }
+
+    /// <summary>
+    /// 链节贴图的「实际可见高度」（设计单位）。现在这张图是一枚不带底色的圆圈，
+    /// 上下各留了一圈透明像素；按 RectTransform 整高算间距会把留白也算进去，
+    /// 链节之间就空出一截、看起来断开。这里量出贴图不透明部分占的比例再乘 rect 高。
+    /// 只量一次并缓存（按 sprite），换贴图才会重量；不在任何每帧路径里调用。
+    /// </summary>
+    float 取链节可见高(RectTransform rt, float 贴图高, out float 比例, out bool 量到)
+    {
+        比例 = 1f;
+        量到 = false;
+        Image 图 = rt != null ? rt.GetComponent<Image>() : null;
+        Sprite 精灵 = 图 != null ? 图.sprite : null;
+        Texture 贴图 = 精灵 != null ? 精灵.texture : null;
+        if (贴图 == null) return 贴图高;
+
+        if (精灵 == 链节可见缓存精灵 && 链节可见缓存比例 > 0f)
+        {
+            比例 = 链节可见缓存比例;
+            量到 = true;
+            return 贴图高 * 比例;
+        }
+
+        float 测到;
+        if (!读回可见比例(精灵, 贴图, out 测到)) return 贴图高;
+
+        比例 = 测到;
+        量到 = true;
+        链节可见缓存精灵 = 精灵;
+        链节可见缓存比例 = 比例;
+        return 贴图高 * 比例;
+    }
+
+    /// <summary>
+    /// 贴图没开 Read/Write，只能 Blit 到临时 RT 再 ReadPixels 把 alpha 读回来，
+    /// 扫出 sprite 区域里不透明像素的上下边界，返回它占 sprite.rect 高度的比例。
+    /// 只在装配（或换链节贴图）时调用一次；读不到返回 false，由调用方退回整块高度。
+    /// </summary>
+    bool 读回可见比例(Sprite 精灵, Texture 贴图, out float 比例)
+    {
+        比例 = 1f;
+        int 贴宽 = 贴图.width, 贴高 = 贴图.height;
+        if (贴宽 <= 0 || 贴高 <= 0) return false;
+
+        // 只为量比例：超过 256 的贴图先缩下来读回，避免一次拉几 MB 像素
+        float 缩 = Mathf.Min(1f, 256f / Mathf.Max(贴宽, 贴高));
+        int 读宽 = Mathf.Max(1, Mathf.RoundToInt(贴宽 * 缩));
+        int 读高 = Mathf.Max(1, Mathf.RoundToInt(贴高 * 缩));
+
+        RenderTexture 原激活 = RenderTexture.active;
+        RenderTexture 临时RT = null;
+        Texture2D 样本 = null;
+        try
+        {
+            临时RT = RenderTexture.GetTemporary(读宽, 读高, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            Graphics.Blit(贴图, 临时RT);
+            RenderTexture.active = 临时RT;
+            样本 = new Texture2D(读宽, 读高, TextureFormat.RGBA32, false, true);
+            样本.ReadPixels(new Rect(0f, 0f, 读宽, 读高), 0, 0, false);
+            样本.Apply(false, false);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning($"[挂坠][链节] 读回贴图 alpha 失败（{e.GetType().Name}: {e.Message}），可见高退回整块");
+        }
+        finally
+        {
+            RenderTexture.active = 原激活;
+            if (临时RT != null) RenderTexture.ReleaseTemporary(临时RT);
+        }
+        if (样本 == null) return false;
+
+        Color32[] 像素 = 样本.GetPixels32();
+        Destroy(样本);
+
+        Rect 区域 = 精灵.textureRect;      // 像素，左下原点；整图 sprite 就是整张贴图
+        int x0 = Mathf.Clamp(Mathf.FloorToInt(区域.x * 缩), 0, 读宽 - 1);
+        int y0 = Mathf.Clamp(Mathf.FloorToInt(区域.y * 缩), 0, 读高 - 1);
+        int x1 = Mathf.Clamp(Mathf.CeilToInt((区域.x + 区域.width) * 缩), x0 + 1, 读宽);
+        int y1 = Mathf.Clamp(Mathf.CeilToInt((区域.y + 区域.height) * 缩), y0 + 1, 读高);
+
+        int 上沿 = -1, 下沿 = -1;
+        for (int y = y0; y < y1; y++)
+        {
+            int 行首 = y * 读宽;
+            bool 有内容 = false;
+            for (int x = x0; x < x1; x++)
+            {
+                if (像素[行首 + x].a > 8) { 有内容 = true; break; }
+            }
+            if (!有内容) continue;
+            if (下沿 < 0) 下沿 = y;
+            上沿 = y;
+        }
+        if (上沿 < 0) return false;        // 整片全透明：没有可量的内容
+
+        float 可见行 = 上沿 - 下沿 + 1;
+        float 整幅行 = Mathf.Max(1f, 精灵.rect.height * 缩);
+        比例 = Mathf.Clamp(可见行 / 整幅行, 0.05f, 1f);
+        return true;
     }
 
     /// <summary>链条顶端（最上一节的上沿）在 挂坠 本地坐标里的 y（相对矩形中心）。</summary>

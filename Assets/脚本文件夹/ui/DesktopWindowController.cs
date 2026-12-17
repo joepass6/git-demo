@@ -69,7 +69,12 @@ public class DesktopWindowController : MonoBehaviour
     /// <summary>
     /// UI 基准比例：全局唯一的一处 UI 大小基准（改它 = 整体放大/缩小，不要逐个元素改字号）。
     /// 2026-12-12 用户要求「UI 整体再大一点」，0.94 → 0.987（+5% 一档）。
-    /// 换档经验：若打包后发现面板内文字挤压或贴边裁切，按 +3%（0.9684）回调一档。
+    /// 2026-12-17 用户要求「盖住拱门左右两块发光装饰，再整体放大一档」：
+    ///   实测（ws=0.75、RT=1360、sf=1.0017）面板不透明外沿在装饰高度距面板中心 161.3px，
+    ///   两块装饰外沿 169.5px → 当前露出 8.2px，覆盖至少需 ×1.051；
+    ///   再叠 4% 余量 → ×1.093，故 0.987 → 1.08（相对上一版 +9.4%）。
+    ///   面板锚定世界点不动，放大围绕锚点中心；顶端留白由 25.8px 收窄到约 10px（仍在窗口内）。
+    /// 换档经验：若打包后发现面板内文字挤压或贴边裁切，按 −3% 回调一档（1.08 → 约 1.048）。
     ///
     /// 【必须乘 windowScale】否则滚轮缩放时相机 orthoSize 变了、UI 却纹丝不动：
     ///   世界像素/单位 = (texH/2) / orthoSize = (texH/2) / (baseOrtho/windowScale) ∝ windowScale
@@ -79,7 +84,7 @@ public class DesktopWindowController : MonoBehaviour
     ///
     /// 珊瑚需求文本不做额外字号放大，保持场景原始字号，也不动全局系数。
     /// </summary>
-    const float UiBaseScaleRatio = 0.987f;
+    const float UiBaseScaleRatio = 1.08f;
 
     /// <summary>窗口缩放真正生效后触发（参数=新的 windowScale）。一次性定位的 UI 靠它重新贴回场景物体。</summary>
     public static event Action<float> OnWindowScaleChanged;
@@ -137,6 +142,8 @@ public class DesktopWindowController : MonoBehaviour
     RectTransform 缩小窗组;     // 缩小窗组根（当前场景是「框」）：显示/隐藏、最小档放大都作用在这一层
     Transform 缩小窗框;         // 缩小窗自己那个「框」（挂坠里还有一个同名框，不能拿错）
     缩小窗游动 缩小窗鱼;
+    Image 缩小窗玻璃原图;       // 圆形窗体自己的 Image：建覆盖层后临时关掉
+    GameObject 缩小窗玻璃覆盖;   // [玻璃](运行时)：同图同色，放到最后一个兄弟 = 画在鱼之上
     // 缩小态要收起的正常内容（只关显示，不销毁）
     // 世界侧不用固定名字：鱼/珊瑚生成后都 SetParent(null) 变成独立根，必须按"根 + 有没有渲染器"来收
     readonly List<GameObject> 正常世界根 = new List<GameObject>();
@@ -165,15 +172,15 @@ public class DesktopWindowController : MonoBehaviour
     public Vector2 挂坠窗口内偏移 = new Vector2(12f, 12f);
     [Tooltip("挂点相对光标的偏移（屏幕像素，x 右 / y 下）；挂坠挂在鼠标下方一点")]
     public Vector2 挂坠挂点偏移 = new Vector2(0f, 22f);
-    [Tooltip("拖尾滞后系数（秒）：按光标速度做少量落后，0 表示完全不拖尾（默认 0，不做任何滞后）")]
+    [Tooltip("【已停用】拖尾滞后系数：位置已改为刚性跟手，此值不再参与挂点计算（保留字段仅为兼容旧场景/参数文件）")]
     [Range(0f, 0.06f)] public float 挂坠拖尾系数 = 0f;
-    [Tooltip("拖尾最大偏移（像素），避免快速移动时挂坠甩太远；默认 0")]
+    [Tooltip("【已停用】拖尾最大偏移（像素）：位置已改为刚性跟手，此值不再参与挂点计算")]
     public float 挂坠拖尾上限 = 0f;
     [Tooltip("开始/结束跟随调试日志：连续打印 光标/挂点/窗口/帧号，用来区分“挂点没跟上”还是“窗口没跟上”")]
     public bool 挂坠跟随调试;
-    [Tooltip("跟随的最大速度（像素/秒）；>=3000 视为不限制")]
+    [Tooltip("【已停用】跟随最大速度（像素/秒）：位置已改为刚性跟手，此值不再参与挂点计算")]
     public float 挂坠最大跟随速度 = 4000f;
-    [Tooltip("跟随平滑系数（越大越贴身；<=0 表示直接贴住光标）")]
+    [Tooltip("【已停用】跟随平滑系数：位置已改为刚性跟手，此值不再参与挂点计算")]
     public float 挂坠跟随平滑 = 0f;
     // 摆动参数（重力/切向力/阻尼/角速度上限/节间耦合）都在 挂坠交互 组件上，Inspector 可调。
 
@@ -188,8 +195,7 @@ public class DesktopWindowController : MonoBehaviour
     Vector2 挂坠挂点;              // 链条顶端屏幕坐标
     Vector2 挂坠实际内偏移 = new Vector2(12f, 12f);   // 链条顶端在窗口内的像素位置（含徽章半径与摆动余量）
     Vector2 挂坠上次光标;
-    Vector2 挂坠光标速度;          // 平滑后的光标速度（px/s）
-    Vector2 挂坠拖尾偏移;          // 速度拖尾：移动时落后一点，停下归零
+    Vector2 挂坠光标速度;          // 平滑后的光标速度（px/s），只用于驱动摆动
     float 挂坠物理日志截止;        // 进入挂坠后前 3 秒逐帧打点（证明物理/Transform 写入）
     float 挂坠物理日志下次;
     bool 挂坠采样已告警;           // 只告警一次，避免每帧刷屏
@@ -686,6 +692,10 @@ public class DesktopWindowController : MonoBehaviour
             if (fish2 != null && fish2.parent != 缩小窗Rect) fish2.SetParent(缩小窗Rect, false);
         }
 
+        // 鱼挂到圆形窗体下之后，子节点会画在窗体图之上（鱼压在气泡玻璃上）。
+        // 建立同图玻璃覆盖层，把气泡玻璃放回鱼的上层。
+        建立缩小窗玻璃覆盖层(缩小窗Rect);
+
         // 运行时关掉整组的射线：装饰/鱼/背景板都可能盖在「一键缩放」上面
         foreach (Graphic g in group.GetComponentsInChildren<Graphic>(true))
             g.raycastTarget = false;
@@ -747,6 +757,48 @@ public class DesktopWindowController : MonoBehaviour
                   $"一键缩放={(一键缩放顶层 != null ? 一键缩放顶层.name : "null")}" +
                   $"(父={(一键缩放顶层 != null && 一键缩放顶层.parent != null ? 一键缩放顶层.parent.name : "null")}) " +
                   $"正常面板子级={正常面板子级.Length}");
+    }
+
+    /// <summary>
+    /// 圆形窗体的图挂在父节点上，鱼（子节点）永远画在它上面 → 鱼会压在气泡玻璃/高光上。
+    /// 照「挂坠」里球框面的做法：把窗体原图换成同图同色的镜像子节点并放到最后一个兄弟，
+    /// 渲染顺序变成 装饰/鱼 → 气泡玻璃（玻璃在最上层）。鱼的坐标、尺寸、游动逻辑都不动。
+    /// </summary>
+    void 建立缩小窗玻璃覆盖层(RectTransform 窗体)
+    {
+        if (窗体 == null || 缩小窗玻璃覆盖 != null) return;
+
+        Image 原图 = 窗体.GetComponent<Image>();
+        if (原图 == null || 原图.sprite == null)
+        {
+            Debug.LogWarning("[缩小窗] 圆形窗体上没有 Image/sprite，跳过玻璃覆盖层（鱼仍会画在气泡玻璃之上）");
+            return;
+        }
+
+        var go = new GameObject("[玻璃](运行时)", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(窗体, false);
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.localRotation = Quaternion.identity;
+        rt.localScale = Vector3.one;
+
+        var 图 = go.GetComponent<Image>();
+        图.sprite = 原图.sprite;
+        图.color = 原图.color;
+        图.material = 原图.material;
+        图.type = 原图.type;
+        图.preserveAspect = 原图.preserveAspect;
+        图.raycastTarget = false;
+
+        缩小窗玻璃原图 = 原图;
+        缩小窗玻璃覆盖 = go;
+        原图.enabled = false;
+        rt.SetAsLastSibling();
+        Debug.Log($"[缩小窗] 玻璃覆盖层已建立：sprite={原图.sprite.name}，鱼改为画在气泡玻璃之后");
     }
 
     // ==================== 缩小窗里的操作按钮（按名字运行时绑定） ====================
@@ -1460,8 +1512,8 @@ public class DesktopWindowController : MonoBehaviour
     //       ws=0.20 仍是同一个世界点（窗口里看着更靠下，因为塔本身也缩到 20%）。
     // 2026-12-12 追加手调：用户要求「面板再往上」，y 再上移 15px（ws=0.75 时 1 世界单位=113.84px）：
     //   -0.3320 + 15÷113.84 = -0.2002 → 距顶由 207.8px 变为 192.8px（15.28% → 14.18%）。
-    //   注意 UiBaseScaleRatio 改为 0.987 后 sf=1.0017，画布值随之变小（≈486.4），但像素位置
-    //   由世界投影决定、不受 sf 影响，所以放大 UI 与上移面板互不干扰。
+    //   注意 UiBaseScaleRatio 改为 1.08（2026-12-17）后 ws=0.75 时 sf=1.096，画布值随之变小
+    //   （≈444.6），但像素位置由世界投影决定、不受 sf 影响，所以放大 UI 与上移面板互不干扰。
     // 2026-12-12 追加手调：x 再左移 6px（ws=0.75 时 1 世界单位=113.84px）：-0.1036 - 6÷113.84 = -0.1563。
     static readonly Vector2 面板世界微调 = new Vector2(-0.1563f, -0.2002f);
 
@@ -2711,7 +2763,6 @@ public class DesktopWindowController : MonoBehaviour
         挂坠挂点 = 夹取挂坠目标(光标 + 挂坠挂点偏移);
         挂坠上次光标 = 光标;
         挂坠光标速度 = Vector2.zero;
-        挂坠拖尾偏移 = Vector2.zero;
         挂坠上次窗口X = int.MinValue;
         挂坠上次窗口Y = int.MinValue;
         挂坠物理日志截止 = Time.unscaledTime + 3f;   // 前 3 秒逐帧打点：证明物理积分与 Transform 写入
@@ -2927,33 +2978,17 @@ public class DesktopWindowController : MonoBehaviour
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
         if (dt <= 0.0001f) dt = 1f / 60f;
 
-        // 先算光标速度：用于摆动，也用于“拖尾”（移动时整体落后一点，停下回到光标下方）
+        // 光标速度只用于驱动摆动，不再参与位置计算（位置一旦掺入速度就会滞后）
         Vector2 即时速度向量 = (光标 - 挂坠上次光标) / dt;
         挂坠上次光标 = 光标;
         挂坠光标速度 = Vector2.Lerp(挂坠光标速度, 即时速度向量, 1f - Mathf.Exp(-16f * dt));
 
-        Vector2 拖尾目标 = Vector2.ClampMagnitude(-挂坠光标速度 * 挂坠拖尾系数, Mathf.Max(0f, 挂坠拖尾上限));
-        挂坠拖尾偏移 = Vector2.Lerp(挂坠拖尾偏移, 拖尾目标, 1f - Mathf.Exp(-12f * dt));
-
-        // 跟随无条件持续：每帧都把挂点更新到「光标 + 向下偏移 + 少量拖尾」。
-        // 夹取只把最终挂点限制在屏幕工作区内（窗口不上屏外），不参与速度计算。
-        // 不再有「光标进徽章暂停跟随」——那会把挂点钉住、角速度输入消失，正是转不动/跳位的来源。
-        Vector2 目标挂点 = 夹取挂坠目标(光标 + 挂坠挂点偏移 + 挂坠拖尾偏移);
-        if (挂坠跟随平滑 > 0.01f)
-        {
-            float a = 1f - Mathf.Exp(-挂坠跟随平滑 * dt);
-            挂坠挂点 = Vector2.Lerp(挂坠挂点, 目标挂点, a);
-            if (挂坠最大跟随速度 < 3000f)
-            {
-                Vector2 d = 目标挂点 - 挂坠挂点;
-                float 最大步 = Mathf.Max(1f, 挂坠最大跟随速度) * dt;
-                if (d.sqrMagnitude > 最大步 * 最大步) 挂坠挂点 = 目标挂点 - d.normalized * 最大步;
-            }
-        }
-        else
-        {
-            挂坠挂点 = 目标挂点;   // 默认：不做慢速插值，直接贴住光标（+向下偏移+少量拖尾）
-        }
+        // 刚性跟手：当帧直接贴住「光标 + 挂点偏移」。
+        // 这里刻意不再做「速度拖尾 / 指数平滑 / 最大跟随速度」三层滞后——
+        // 它们会让挂坠落后光标半拍以上（场景里 挂坠跟随平滑=12、拖尾系数=0.015、最大跟随速度=1600 就是滞后来源）。
+        // 只保留屏幕工作区夹取（不贴边），夹取不参与速度计算。
+        Vector2 目标挂点 = 夹取挂坠目标(光标 + 挂坠挂点偏移);
+        挂坠挂点 = 目标挂点;
 
         // 摆动：始终用「光标真实速度」驱动角加速度，和夹取/窗口位置完全无关
         交互.更新链条(即时速度向量.x, dt);
@@ -3202,16 +3237,23 @@ public class DesktopWindowController : MonoBehaviour
             if (位置变了 && 挂坠跟随调试)
                 Debug.Log($"[挂坠][位置] 窗口目标=({wx},{wy}) 帧号={Time.frameCount}");
         }
+        // 锚点像素以「本帧刚下发的 wx/wy」为准，不再依赖 SetWindowPos 之后立刻 GetWindowRect：
+        // 分层窗口（UpdateLayeredWindow）下这一步偶尔会读回上一帧的矩形，用旧值算锚点会让挂坠
+        // 在窗口内多偏一次，表现为“内容比窗口慢半拍”。只有命令失败时才退回实测值。
         RECT r;
-        if (GetWindowRect(hwnd, out r))
+        bool 读到实测 = GetWindowRect(hwnd, out r);
+        int 窗口左 = wx, 窗口上 = wy;
+        if (读到实测 && (Mathf.Abs(r.Left - wx) > 1 || Mathf.Abs(r.Top - wy) > 1))
         {
-            交互.设置锚点像素(new Vector2(挂坠挂点.x - r.Left, 挂坠挂点.y - r.Top));
-            // 只记“首次”或“实测与期望不一致”，避免每帧刷屏；用来坐实 4640 这类位置来源
-            if (立即 || Mathf.Abs(r.Left - wx) > 1 || Mathf.Abs(r.Top - wy) > 1)
-                Debug.Log($"[挂坠][位置] 挂点=({挂坠挂点.x:F0},{挂坠挂点.y:F0}) 内偏移=({挂坠实际内偏移.x:F1},{挂坠实际内偏移.y:F1}) " +
-                          $"期望窗口=({wx},{wy}) 实测窗口=({r.Left},{r.Top}) 工作区夹取={被工作区夹取} " +
-                          $"工作区=({工作区.Left},{工作区.Top},{工作区.Right},{工作区.Bottom})");
+            // 与命令值偏差超过 1px：说明窗口被系统挪动了（DPI/工作区等），此时以实测为准更准
+            窗口左 = r.Left;
+            窗口上 = r.Top;
         }
+        交互.设置锚点像素(new Vector2(挂坠挂点.x - 窗口左, 挂坠挂点.y - 窗口上));
+        if (立即 || (读到实测 && (Mathf.Abs(r.Left - wx) > 1 || Mathf.Abs(r.Top - wy) > 1)))
+            Debug.Log($"[挂坠][位置] 挂点=({挂坠挂点.x:F0},{挂坠挂点.y:F0}) 内偏移=({挂坠实际内偏移.x:F1},{挂坠实际内偏移.y:F1}) " +
+                      $"期望窗口=({wx},{wy}) 实测窗口={(读到实测 ? $"({r.Left},{r.Top})" : "读取失败")} 工作区夹取={被工作区夹取} " +
+                      $"工作区=({工作区.Left},{工作区.Top},{工作区.Right},{工作区.Bottom})");
         return true;
 #else
         交互.设置锚点像素(挂坠实际内偏移);

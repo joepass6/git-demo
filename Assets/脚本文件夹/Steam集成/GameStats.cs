@@ -111,18 +111,36 @@ public static class GameStats
         if (TotalCoralsPlaced >= 10) SteamAchievements.Unlock(SteamAchievements.Corals10);
     }
 
-    /// <summary>一条鱼首次出现（ObjectSpawner 生成鱼时调用）。同一鱼名只计一次。</summary>
+    /// <summary>一条鱼首次真实出现（ObjectSpawner 生成鱼时调用）。同时登记图鉴并解锁成就。同一鱼名只计一次。</summary>
     public static void OnFishSeen(string fishName)
+    {
+        RecordFishSeen(fishName, true);
+    }
+
+    /// <summary>
+    /// 只登记图鉴已见，不解锁成就。
+    /// 读档恢复的珊瑚补出来的鱼不算玩家真实行为（不能抬高成就计数），
+    /// 但鱼确实出现在场景里，图鉴必须跟着点亮——否则这类鱼在图鉴里会一直黑着。
+    /// </summary>
+    public static void MarkFishSeen(string fishName)
+    {
+        RecordFishSeen(fishName, false);
+    }
+
+    static void RecordFishSeen(string fishName, bool unlockAchievements)
     {
         if (string.IsNullOrEmpty(fishName)) return;
         if (!s_seenFish.Add(fishName)) return;
 
-        int count = s_seenFish.Count;
-        SteamAchievements.UnlockFish(fishName);
-        SteamAchievements.Unlock(SteamAchievements.FirstFish);
-        if (count >= 10) SteamAchievements.Unlock(SteamAchievements.FishTypes10);
-        if (count >= 30) SteamAchievements.Unlock(SteamAchievements.FishTypes30);
-        if (count >= 50) SteamAchievements.Unlock(SteamAchievements.FishTypes50);
+        if (unlockAchievements)
+        {
+            int count = s_seenFish.Count;
+            SteamAchievements.UnlockFish(fishName);
+            SteamAchievements.Unlock(SteamAchievements.FirstFish);
+            if (count >= 10) SteamAchievements.Unlock(SteamAchievements.FishTypes10);
+            if (count >= 30) SteamAchievements.Unlock(SteamAchievements.FishTypes30);
+            if (count >= 50) SteamAchievements.Unlock(SteamAchievements.FishTypes50);
+        }
 
         FireCodexChanged();
     }
