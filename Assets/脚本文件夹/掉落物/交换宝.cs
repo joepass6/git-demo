@@ -55,6 +55,8 @@ public class 交换宝 : MonoBehaviour
     public Button 上一个按钮;
     [Tooltip("下一个按钮。查找名字含 下一个 / 后一个 的按钮")]
     public Button 下一个按钮;
+    [Tooltip("关闭按钮。留空自动在面板里找名字为「关闭按钮」的 Button，点击关掉整个交换宝面板")]
+    public Button 关闭按钮;
 
     [Header("宝物槽（可留空，自动查找 选择宝物 / 换到宝物）")]
     public Transform 选择槽;
@@ -327,6 +329,7 @@ public class 交换宝 : MonoBehaviour
     /// <summary>绑定打开/关闭面板的外部入口按钮。Awake 与场景加载后补绑都会调用，内部保证只绑一次。</summary>
     void 绑定入口按钮()
     {
+        绑定关闭按钮();
         if (已绑定入口按钮) return;
 
         Transform 面板根 = 缓存面板根 != null ? 缓存面板根 : transform;
@@ -362,6 +365,44 @@ public class 交换宝 : MonoBehaviour
         {
             Debug.LogWarning("[交换宝] ⚠️ 没找到入口按钮！请检查场景里有没有名字含'交换'/'换宝'/'多余鱼宝转换'的外部按钮");
         }
+    }
+
+    /// <summary>关闭按钮是否已经绑过（Awake 与场景加载后补绑都会调用）</summary>
+    bool 已绑定关闭按钮;
+
+    /// <summary>
+    /// 把面板里的「关闭按钮」接到本脚本已有的 Close()。
+    /// 面板在场景里是 inactive 保存的，它的 Awake/Start 可能一次都不执行，
+    /// 所以这里自己手动递归找（不依赖 全量子物体 是否已收集），且只增量挂自己这一条监听，
+    /// 不 RemoveAllListeners，保留 AudioManager 等已挂上的按钮音效回调。
+    /// </summary>
+    void 绑定关闭按钮()
+    {
+        if (已绑定关闭按钮) return;
+
+        Transform 面板根 = 缓存面板根 != null ? 缓存面板根 : transform;
+
+        if (关闭按钮 == null)
+        {
+            var 全部 = new List<Transform>();
+            手动递归收集(面板根, 全部);
+            foreach (var t in 全部)
+            {
+                if (t == 面板根 || t.name != "关闭按钮") continue;
+                var b = t.GetComponent<Button>();
+                if (b != null) { 关闭按钮 = b; break; }
+            }
+        }
+        if (关闭按钮 == null)
+        {
+            Debug.LogWarning("[交换宝] 没找到「关闭按钮」，可在 Inspector 手动拖入");
+            return;
+        }
+
+        已绑定关闭按钮 = true;
+        关闭按钮.onClick.RemoveListener(Close);
+        关闭按钮.onClick.AddListener(Close);
+        Debug.Log($"[交换宝] ✅ 关闭按钮已绑定: {关闭按钮.name} → Close()");
     }
 
     /// <summary>多关键词查找：依次尝试每个关键词，找到第一个就返回</summary>

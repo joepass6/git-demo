@@ -21,6 +21,9 @@ public class FishInfoPager : MonoBehaviour
     [Tooltip("循环翻页：到最后一页点下一页回到第一页，第一页点上一页到最后一页")]
     public bool loop = true;
 
+    [Tooltip("关闭按钮：留空自动找子节点“关闭按钮”。点击后隐藏本容器（= 关闭整个图鉴，和再点一次“鱼图鉴”徽章等价）")]
+    public Button closeButton;
+
     static readonly Regex NumberInName = new Regex(@"\d+", RegexOptions.Compiled);
 
     int currentIndex;
@@ -61,6 +64,7 @@ public class FishInfoPager : MonoBehaviour
     {
         if (prevButton == null) prevButton = FindDeep(transform, "上一个")?.GetComponent<Button>();
         if (nextButton == null) nextButton = FindDeep(transform, "下一个")?.GetComponent<Button>();
+        if (closeButton == null) closeButton = FindDeep(transform, "关闭按钮")?.GetComponent<Button>();
 
         if (prevButton != null)
         {
@@ -72,6 +76,18 @@ public class FishInfoPager : MonoBehaviour
             nextButton.onClick.RemoveListener(NextPage);
             nextButton.onClick.AddListener(NextPage);
         }
+        if (closeButton != null)
+        {
+            // 只摘掉/重挂自己这一条，不用 RemoveAllListeners，保留按钮音效等其它回调
+            closeButton.onClick.RemoveListener(ClosePanel);
+            closeButton.onClick.AddListener(ClosePanel);
+        }
+    }
+
+    /// <summary>关闭图鉴：隐藏本组件所在的「容器」。与再点一次「鱼图鉴」徽章（LocalTimeManager 的 targetObject）结果一致。</summary>
+    public void ClosePanel()
+    {
+        gameObject.SetActive(false);
     }
 
     Transform FindDeep(Transform root, string name)

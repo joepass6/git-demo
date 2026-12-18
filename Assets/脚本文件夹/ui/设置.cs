@@ -162,6 +162,32 @@
      // 面板每次打开都重新同步：控制器可能在更晚的 Awake/Start 里从 PlayerPrefs 读到别的值
      BindWindowToggles();
      SyncTopMostToggle();
+     BindCloseButton();
+ }
+
+ Button 关闭按钮;
+
+ /// <summary>
+ /// 把设置页里新加的「关闭按钮」接到已有的 ClosePanel()。
+ /// 只认 设置页面/图像/关闭按钮 这颗（精确名）：语言选择、感谢名单里也有叫「关闭」的按钮，
+ /// 按“含关闭”扫会扫错，把子页的关闭变成整页关闭。
+ /// 只增量挂自己这一条监听，不 RemoveAllListeners，保留按钮音效等其它回调。
+ /// </summary>
+ void BindCloseButton()
+ {
+     if (关闭按钮 == null)
+     {
+         Transform t = transform.Find("图像/关闭按钮");
+         if (t == null) t = transform.Find("关闭按钮");
+         if (t != null) 关闭按钮 = t.GetComponent<Button>();
+     }
+     if (关闭按钮 == null)
+     {
+         Debug.LogWarning("[设置] 没找到「关闭按钮」，设置面板的关闭按钮不会生效");
+         return;
+     }
+     关闭按钮.onClick.RemoveListener(ClosePanel);
+     关闭按钮.onClick.AddListener(ClosePanel);
  }
 
  /// <summary>
