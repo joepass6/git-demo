@@ -16,6 +16,8 @@ public class ObjectSpawner : MonoBehaviour
     {
         s_all.Add(this);
         CaptureBaseSpawnValues();
+        // 初始化：牌堆留空，第一次抽牌时按“最终的”权重现建
+        InvalidateShuffleBag();
     }
     void OnDestroy() { s_all.Remove(this); }
 
@@ -89,6 +91,8 @@ public class ObjectSpawner : MonoBehaviour
 
     public void AddSkillWeightDelta(int kindId, float delta)
     {
+        // 技能增量变了 → 最终权重要变，旧牌堆立刻作废（真正重建在下次抽牌时按最终权重做）
+        InvalidateShuffleBag();
         for (int i = 0; i < skillWeightKindIds.Count; i++)
         {
             if (skillWeightKindIds[i] != kindId) continue;
@@ -135,6 +139,264 @@ public class ObjectSpawner : MonoBehaviour
             }
             Debug.Log($"[技能修正] {gameObject.name}: 最终鱼数量={spawnCount}，权重 [{weightText}]（技能数量增量 {skillSpawnDelta}）");
         }
+
+        // 最终权重变了 → 旧牌按旧比例，作废。用指纹比对而不是无脑失效，
+        // 这样“原样重套权重”（查看鱼详情刷新概率、重复热更同一份数值表）不会把进行中的牌堆洗掉。
+        if (ComputeWeightSignature() != bagSignature)
+            InvalidateShuffleBag();
+    }
+
+    // ==================== 不放回牌堆（shuffle bag）====================
+    // 按 spawnEntries[].weight 的比例摊成固定张数的牌堆，每抽一张少一张，抽空自动重洗；
+    // 每株珊瑚实例各持一份（全部是实例字段），weight<=0 的槽位不进牌堆。
+
+    const int BagMaxSize = 200;       // 牌堆总张数上限，避免权重数值很大时牌堆爆炸
+    const int BagFallbackTicks = 100; // 权重不是整数比时的归一化刻度（总张数≈该值）
+
+    readonly List<int> bagCards = new List<int>(); // 剩余牌：每张记 spawnEntries 的下标
+    bool bagValid;
+    int bagSignature;             // 建袋时的权重指纹，权重变了就作废
+    int bagLastDrawnIndex = -1;   // 上一张抽到的条目下标（跨轮次避免连出 + 存档用）
+
+    // 读档待恢复的牌堆：先暂存，等热更/技能把权重最终确定后由 EnsureBag 决定采纳还是重洗
+    bool bagRestorePending;
+    readonly List<int> bagRestoreCards = new List<int>();
+    int bagRestoreLastIndex = -1;
+    int bagRestoreSignature;
+
+    /// <summary>权重变了 / 初始化时调用：旧牌堆作废，下次抽牌按当前权重重洗。</summary>
+    public void InvalidateShuffleBag()
+    {
+        bagValid = false;
+        bagCards.Clear();
+        bagSignature = 0;
+    }
+
+    /// <summary>权重指纹：条目数 + 每条最终权重（按 IEEE754 位比较，避免浮点误差误判）。</summary>
+    int ComputeWeightSignature()
+    {
+        unchecked
+        {
+            int hash = 17;
+            if (spawnEntries == null) return hash;
+            hash = hash * 31 + spawnEntries.Count;
+            for (int i = 0; i < spawnEntries.Count; i++)
+            {
+                var e = spawnEntries[i];
+                float w = (e == null || e.prefab == null) ? 0f : Mathf.Max(0f, e.weight);
+                hash = hash * 31 + System.BitConverter.ToInt32(System.BitConverter.GetBytes(w), 0);
+            }
+            return hash;
+        }
+    }
+
+    /// <summary>确保牌堆可用：优先采纳读档恢复的牌堆（指纹一致才采纳），否则按当前权重重建。</summary>
+    void EnsureBag()
+    {
+        if (bagRestorePending)
+        {
+            bagRestorePending = false;
+            if (CanAdoptRestoredBag())
+            {
+                bagCards.Clear();
+                bagCards.AddRange(bagRestoreCards);
+                bagLastDrawnIndex = bagRestoreLastIndex;
+                bagSignature = bagRestoreSignature;
+                bagValid = true;
+                bagRestoreCards.Clear();
+                return;
+            }
+            // 权重和存档时不一致（热更改了数值表等）→ 静默丢弃旧牌，按新权重重洗
+            InvalidateShuffleBag();
+            bagRestoreCards.Clear();
+        }
+
+        // 兜底：绕过 ApplySkillModifiers 直接改了权重（Inspector/脚本）也能发现
+        if (bagValid && bagSignature != ComputeWeightSignature())
+            InvalidateShuffleBag();
+        if (!bagValid) RebuildBag();
+    }
+
+    bool CanAdoptRestoredBag()
+    {
+        if (spawnEntries == null) return false;
+        if (bagRestoreSignature != ComputeWeightSignature()) return false;
+        for (int i = 0; i < bagRestoreCards.Count; i++)
+        {
+            int idx = bagRestoreCards[i];
+            if (idx < 0 || idx >= spawnEntries.Count) return false;
+            var e = spawnEntries[idx];
+            if (e == null || e.prefab == null || e.weight <= 0f) return false;
+        }
+        if (bagRestoreLastIndex < -1 || bagRestoreLastIndex >= spawnEntries.Count) return false;
+        return true;
+    }
+
+    /// <summary>按当前权重比例摊牌 → 洗牌 → 避免新牌堆第一张等于上一轮最后一张。</summary>
+    void RebuildBag()
+    {
+        bagCards.Clear();
+        bagSignature = ComputeWeightSignature();
+        bagValid = true;
+        if (spawnEntries == null || spawnEntries.Count == 0) return;
+
+        int n = spawnEntries.Count;
+        int[] counts = new int[n];
+        float minWeight = float.MaxValue;
+        float totalWeight = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            var e = spawnEntries[i];
+            if (e == null || e.prefab == null || e.weight <= 0f) continue;
+            totalWeight += e.weight;
+            if (e.weight < minWeight) minWeight = e.weight;
+        }
+        if (totalWeight <= 0f) return; // 没有可抽的槽位
+
+        // 先按“最大公约数”思路：各权重 ÷ 最小权重 得到整数比例（40/30/20/10 → 4/3/2/1）
+        bool integerRatios = true;
+        for (int i = 0; i < n; i++)
+        {
+            var e = spawnEntries[i];
+            if (e == null || e.prefab == null || e.weight <= 0f) { counts[i] = 0; continue; }
+            float ratio = e.weight / minWeight;
+            int k = Mathf.Max(1, Mathf.RoundToInt(ratio));
+            if (Mathf.Abs(ratio - k) > 0.0001f * Mathf.Max(1f, ratio)) integerRatios = false;
+            counts[i] = k;
+        }
+        // 比例不是整数时（技能加成/热更改成 45/30/20/10 这类）：统一归一化到固定刻度
+        if (!integerRatios)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                var e = spawnEntries[i];
+                if (e == null || e.prefab == null || e.weight <= 0f) { counts[i] = 0; continue; }
+                counts[i] = Mathf.Max(1, Mathf.RoundToInt(e.weight / totalWeight * BagFallbackTicks));
+            }
+        }
+        CompressBagCounts(counts);
+
+        for (int i = 0; i < n; i++)
+            for (int c = 0; c < counts[i]; c++)
+                bagCards.Add(i);
+
+        // Fisher-Yates 洗牌
+        for (int i = bagCards.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            int t = bagCards[i]; bagCards[i] = bagCards[j]; bagCards[j] = t;
+        }
+        AvoidRepeatAcrossShuffle();
+    }
+
+    /// <summary>按最大公约数压缩；超过上限时按比例缩小（每档至少 1 张）。</summary>
+    static void CompressBagCounts(int[] counts)
+    {
+        int gcd = 0;
+        for (int i = 0; i < counts.Length; i++)
+            if (counts[i] > 0) gcd = Gcd(gcd, counts[i]);
+        if (gcd > 1)
+            for (int i = 0; i < counts.Length; i++) counts[i] /= gcd;
+
+        int total = 0;
+        for (int i = 0; i < counts.Length; i++) total += counts[i];
+        if (total <= BagMaxSize) return;
+
+        float factor = (float)BagMaxSize / total;
+        total = 0;
+        for (int i = 0; i < counts.Length; i++)
+        {
+            if (counts[i] <= 0) continue;
+            counts[i] = Mathf.Max(1, Mathf.RoundToInt(counts[i] * factor));
+            total += counts[i];
+        }
+        // 极端情况（种类太多）仍超上限：从张数最多的一档往下削
+        while (total > BagMaxSize)
+        {
+            int pick = -1;
+            for (int i = 0; i < counts.Length; i++)
+                if (counts[i] > 1 && (pick < 0 || counts[i] > counts[pick])) pick = i;
+            if (pick < 0) break;
+            counts[pick]--;
+            total--;
+        }
+    }
+
+    static int Gcd(int a, int b)
+    {
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a < 0 ? -a : a;
+    }
+
+    /// <summary>新牌堆的下一张如果正好是上一轮最后抽到的那只，和另一张牌换个位置。</summary>
+    void AvoidRepeatAcrossShuffle()
+    {
+        int count = bagCards.Count;
+        if (count <= 1 || bagLastDrawnIndex < 0) return;
+        int nextPos = count - 1; // 从尾部抽牌
+        if (bagCards[nextPos] != bagLastDrawnIndex) return;
+
+        for (int attempt = 0; attempt < 8; attempt++)
+        {
+            int j = Random.Range(0, nextPos); // 不含 nextPos 自身
+            if (bagCards[j] == bagLastDrawnIndex) continue;
+            int t = bagCards[nextPos]; bagCards[nextPos] = bagCards[j]; bagCards[j] = t;
+            return;
+        }
+        // 随机没换到就线性找一张不同的（牌堆里只有一种鱼时换不了，直接放过）
+        for (int j = 0; j < nextPos; j++)
+        {
+            if (bagCards[j] == bagLastDrawnIndex) continue;
+            int t = bagCards[nextPos]; bagCards[nextPos] = bagCards[j]; bagCards[j] = t;
+            return;
+        }
+    }
+
+    /// <summary>抽一张：抽空自动重洗；返回 false 表示没有可抽的槽位。</summary>
+    bool DrawFromBag(out int kindIndex)
+    {
+        kindIndex = -1;
+        EnsureBag();
+        if (bagCards.Count == 0)
+        {
+            RebuildBag(); // 抽空 → 重洗（保留 bagLastDrawnIndex 用于避免跨轮连出）
+            if (bagCards.Count == 0) return false;
+        }
+        int last = bagCards.Count - 1;
+        kindIndex = bagCards[last];
+        bagCards.RemoveAt(last);
+        bagLastDrawnIndex = kindIndex;
+        return true;
+    }
+
+    /// <summary>
+    /// 存档用：交出牌堆剩余内容、上一张抽到的条目下标、权重指纹。
+    /// 返回 false 表示没有可用牌堆（不写存档字段）。
+    /// </summary>
+    public bool CaptureShuffleBagState(List<int> remaining, out int lastDrawnIndex, out int signature)
+    {
+        if (remaining == null) { lastDrawnIndex = -1; signature = 0; return false; }
+        remaining.Clear();
+        EnsureBag();
+        if (!bagValid) { lastDrawnIndex = -1; signature = 0; return false; }
+        remaining.AddRange(bagCards);
+        lastDrawnIndex = bagLastDrawnIndex;
+        signature = bagSignature;
+        return true;
+    }
+
+    /// <summary>
+    /// 读档用：先暂存，等热更/技能把权重最终确定后，由 EnsureBag 决定“指纹一致就采纳、否则静默重洗”。
+    /// 老存档没有这段字段时根本不会调用这里，牌堆按当前权重自然重建。
+    /// </summary>
+    public void RestoreShuffleBagState(List<int> remaining, int lastDrawnIndex, int signature)
+    {
+        bagRestorePending = true;
+        bagRestoreCards.Clear();
+        if (remaining != null) bagRestoreCards.AddRange(remaining);
+        bagRestoreLastIndex = lastDrawnIndex;
+        bagRestoreSignature = signature;
+        InvalidateShuffleBag();
     }
 
     [Header("珊瑚技能的永久修正（运行时由技能系统累加，不要手动填）")]
@@ -815,51 +1077,25 @@ public class ObjectSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// 根据权重随机选择一个预制件，同时返回该条目在 spawnEntries 中的索引（即种类编号）
+    /// 从“不放回牌堆”里抽一张，返回该条目在 spawnEntries 中的索引（即种类编号）。
+    /// 牌堆按权重比例预摊好张数，抽空自动重洗，长期比例不变但短期内不会反复抽到同一只。
     /// </summary>
     /// <returns>是否成功选中（有可用 prefab）</returns>
     bool GetRandomPrefab(out GameObject prefab, out int kindIndex)
     {
-        float totalWeight = 0f;
-        for (int i = 0; i < spawnEntries.Count; i++)
-        {
-            if (spawnEntries[i].prefab != null) totalWeight += spawnEntries[i].weight;
-        }
-
         prefab = null;
         kindIndex = -1;
 
-        if (totalWeight <= 0f) return false;
+        int bagIndex;
+        if (!DrawFromBag(out bagIndex)) return false;
+        if (bagIndex < 0 || bagIndex >= spawnEntries.Count) return false;
 
-        float randomValue = Random.value * totalWeight;
-        float currentWeight = 0f;
+        var entry = spawnEntries[bagIndex];
+        if (entry == null || entry.prefab == null) return false;
 
-        for (int i = 0; i < spawnEntries.Count; i++)
-        {
-            if (spawnEntries[i].prefab != null)
-            {
-                currentWeight += spawnEntries[i].weight;
-                if (randomValue <= currentWeight)
-                {
-                    prefab = spawnEntries[i].prefab;
-                    kindIndex = i;
-                    return true;
-                }
-            }
-        }
-
-        // 兜底返回第一个可用预制件
-        for (int i = 0; i < spawnEntries.Count; i++)
-        {
-            if (spawnEntries[i].prefab != null)
-            {
-                prefab = spawnEntries[i].prefab;
-                kindIndex = i;
-                return true;
-            }
-        }
-
-        return false;
+        prefab = entry.prefab;
+        kindIndex = bagIndex;
+        return true;
     }
 
     /// <summary>

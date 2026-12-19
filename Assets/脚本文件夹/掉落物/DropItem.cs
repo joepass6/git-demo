@@ -130,6 +130,10 @@ public class DropItem : MonoBehaviour
         try { text.text = string.Format(tpl, value); }
         catch (FormatException) { text.text = value.ToString(); }
 
+        // 纯数字计数（格式就是 "{0}"，没有可翻译的标签）：只刷新数字，
+        // 不换语言字体、不碰字号/autoSize，保持场景里手调的字体与字号。
+        if (fmt == "{0}") return;
+
         var inst = LocalizationManager.Instance;
         if (inst != null)
         {

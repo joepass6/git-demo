@@ -339,8 +339,9 @@ public class LocalizationManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 让 TMP 文本在自己的文本框内"放得下就保持原字号、放不下（外文字更长/带数字）自动缩小"，
-    /// 避免文字跑出框外。以设计师当前字号为上限，只缩小不放大，不改排版不删文字。
+    /// 让 TMP 文本在自己的文本框内"放得下就保持原字号"。
+    /// 是否放得下按「RectTransform 尺寸 - TMP margin」算出的有效文本区判断（负 margin 会撑大可用区）；
+    /// 放不下时不再静默缩小字号，改为输出 [排版溢出] 警告，字号保持设计值。
     /// 中文（简体/繁体）始终使用同一设计字号，两种中文之间切换不会改变字号。
     /// </summary>
     public static void FitToBox(TMP_Text tmp)
@@ -368,7 +369,7 @@ public class LocalizationManager : MonoBehaviour
             宝物强制适配 = Instance != null && Instance.宝物文本允许自动适配;
             if (宝物强制适配 || !当前语言是中文)
             {
-                // 其它语言：继续往下走自动缩小；基准固定为设计字号，避免反复缩小越跑越小
+                // 其它语言：继续往下走有效文本区检查；基准固定为设计字号，避免反复缩小越跑越小
                 if (!fitBaseFontSizes.ContainsKey(tmp)) fitBaseFontSizes[tmp] = design;
             }
             else
@@ -408,14 +409,18 @@ public class LocalizationManager : MonoBehaviour
             fitBaseFontSizes[tmp] = baseSize;
         }
 
-        // 关键：先按设计字号测一次，放得下就绝不开 Auto Size ——
-        // 运行后会无条件开启 Auto Size 是"进游戏字体就变小"的直接原因。
+        // 关键：先按设计字号测一次。判断标准是「有效文本区」＝ RectTransform 尺寸减去 TMP 的四边 margin：
+        // 文字只画在扣掉 margin 的区域里，负 margin 反而会撑大可用区，用裸 rect 会误判。
+        // 放得下就绝不开 Auto Size —— 运行后无条件开启 Auto Size 是"进游戏字体就变小"的直接原因。
         tmp.fontSize = baseSize;
         tmp.ForceMeshUpdate();
         Vector2 preferred = tmp.GetPreferredValues(tmp.text);
+        Vector4 margin = tmp.margin;
         Rect rect = tmp.rectTransform.rect;
-        bool rectValid = rect.width > 1f && rect.height > 1f;
-        bool fits = rectValid && preferred.x <= rect.width + 0.5f && preferred.y <= rect.height + 0.5f;
+        float 可用宽 = rect.width - (margin.x + margin.z);
+        float 可用高 = rect.height - (margin.y + margin.w);
+        bool rectValid = 可用宽 > 1f && 可用高 > 1f;
+        bool fits = rectValid && preferred.x <= 可用宽 + 0.5f && preferred.y <= 可用高 + 0.5f;
         if (!rectValid || fits)
         {
             tmp.enableAutoSizing = false;
@@ -424,11 +429,15 @@ public class LocalizationManager : MonoBehaviour
             return;
         }
 
-        // 放不下才开启自动缩小，上限=设计字号；下限不宜过低，避免逐条越缩越小
-        tmp.fontSizeMax = baseSize;
-        tmp.fontSizeMin = Mathf.Max(4f, baseSize * 0.75f);
-        tmp.enableAutoSizing = true;
+        // 放不下：不再静默缩字（同一板块字号必须一致），保持设计字号并报出溢出节点，
+        // 由美术/策划决定是加宽框还是收短译文。
+        tmp.enableAutoSizing = false;
+        tmp.fontSize = baseSize;
         tmp.ForceMeshUpdate();
+        string 节点 = tmp.name;
+        for (Transform p = tmp.transform.parent; p != null; p = p.parent) 节点 = p.name + "/" + 节点;
+        string 语言 = Instance != null ? Instance.CurrentLanguage.ToString() : "无管理器";
+        Debug.LogWarning($"[排版溢出] {节点} / {语言} / 实测宽 {preferred.x:F1} / 可用宽 {可用宽:F1}");
     }
 
     /// <summary>
@@ -538,7 +547,7 @@ public class LocalizationManager : MonoBehaviour
         }
         TMP_FontAsset f = GetFont(CurrentLanguage);
         if (f != null && tmp.font != f) tmp.font = f;
-        FitToBox(tmp); // 译文可能更长：自动缩字号，保证不跑出框
+        FitToBox(tmp); // 译文可能更长：超出有效文本区时只报 [排版溢出]，不再缩字号
     }
 
     void RefreshAllDynamicLabels()
@@ -698,6 +707,8 @@ public class LocalizationManager : MonoBehaviour
         // 空槽位用内置默认字体补齐：不拖任何字体也能正常显示
         foreach (Language lang in Enum.GetValues(typeof(Language)))
         {
+            // 简体中文例外：槽位留空 = 明确"不换字体"，保持场景里各自设置的字体（不做内置兜底）
+            if (lang == Language.ChineseSimplified) continue;
             if (!fontDict.ContainsKey(lang) || fontDict[lang] == null)
             {
                 TMP_FontAsset builtin = GetBuiltinFont(lang);

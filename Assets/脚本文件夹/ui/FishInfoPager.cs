@@ -28,6 +28,9 @@ public class FishInfoPager : MonoBehaviour
 
     int currentIndex;
 
+    // 打开面板这一帧：整块（容器）下落，页面本身不再单独下落，避免位移叠加
+    bool 打开中;
+
     void Awake()
     {
         CollectPages();
@@ -38,7 +41,13 @@ public class FishInfoPager : MonoBehaviour
     {
         CollectPages();
         FindButtons();
+
+        打开中 = true;
         ShowCurrent();
+        打开中 = false;
+
+        // 打开鱼图鉴：整块「容器」从上方落下来
+        UI落下动画.Play(transform as RectTransform);
     }
 
     void CollectPages()
@@ -87,6 +96,8 @@ public class FishInfoPager : MonoBehaviour
     /// <summary>关闭图鉴：隐藏本组件所在的「容器」。与再点一次「鱼图鉴」徽章（LocalTimeManager 的 targetObject）结果一致。</summary>
     public void ClosePanel()
     {
+        // 先向上收起淡出，动画结束再隐藏；没播成（动效关闭/未激活）就按老方式立刻隐藏
+        if (UI落下动画.收起(transform as RectTransform, () => gameObject.SetActive(false))) return;
         gameObject.SetActive(false);
     }
 
@@ -152,6 +163,10 @@ public class FishInfoPager : MonoBehaviour
             {
                 if (journal != null) journal.Refresh();
             }
+
+            // 翻页：新页也从上方落下来（打开时已在整块下落，这里跳过）
+            if (!打开中)
+                UI落下动画.Play(pages[currentIndex].transform as RectTransform, UI落下动画.翻页时长);
         }
 
         if (prevButton != null) prevButton.interactable = loop || currentIndex > 0;

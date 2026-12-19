@@ -54,6 +54,15 @@ public class HoverTooltip : MonoBehaviour
     [Tooltip("(旧版字段，将自动迁移到 targets)")] public GameObject containerUI;
 #pragma warning restore 0414
 
+    // ======= 给 UI进出场动画 让路 =======
+    /// <summary>
+    /// 正被 UI落下动画（下落/收起/展开/折叠）接管的直接子级。
+    /// 这些子级的位置/缩放由动画独占，悬停缩放的"钉住"逻辑必须跳过它们，
+    /// 否则会和动画抢同一份 localPosition/localScale（= 之前交换宝被甩偏的原因）。
+    /// 只跳过集合里的那几个子级，其它子级与其它用法（缩小窗等）行为完全不变。
+    /// </summary>
+    public static readonly HashSet<Transform> 动画接管子级 = new HashSet<Transform>();
+
     // ======= 内部缓存 =======
     private enum Mode { UI_FrameCheck, Collider_Msg, Collider_Raycast }
     private Mode _mode;
@@ -342,6 +351,7 @@ public class HoverTooltip : MonoBehaviour
             {
                 var c = e.children[j];
                 if (c.transform == null || c.activeAtHover || c.compensatedWhileHover) continue;
+                if (动画接管子级.Contains(c.transform)) continue;   // 交给进出场动画，别抢
                 if (!c.transform.gameObject.activeInHierarchy) continue;
 
                 c.transform.localScale = new Vector3(c.authoredLocalScale.x * inv, c.authoredLocalScale.y * inv, c.authoredLocalScale.z * inv);
@@ -445,6 +455,7 @@ public class HoverTooltip : MonoBehaviour
             {
                 var c = e.children[j];
                 if (c.transform == null) continue;
+                if (动画接管子级.Contains(c.transform)) continue;   // 交给进出场动画，别抢
                 // 统一用【场景设计值】还原，杜绝上一次悬停残留的 1/m 或 m 被当成“原始值”。
                 c.transform.localScale = c.authoredLocalScale;
                 c.transform.localPosition = c.activeAtHover ? c.restLocalPosition : c.authoredLocalPosition;
@@ -494,6 +505,7 @@ public class HoverTooltip : MonoBehaviour
         {
             var c = e.children[i];
             if (c.transform == null) continue;
+            if (动画接管子级.Contains(c.transform)) continue;   // 交给进出场动画，别抢
 
             if (!c.activeAtHover)
             {
@@ -511,6 +523,37 @@ public class HoverTooltip : MonoBehaviour
             c.transform.localScale = new Vector3(c.authoredLocalScale.x * inv, c.authoredLocalScale.y * inv, c.authoredLocalScale.z * inv);
             c.transform.localPosition = parent.InverseTransformPoint(c.restWorldPosition);
         }
+    }
+
+    // ====== 交给外部动画 / 收回控制权 ======
+
+    /// <summary>
+    /// 把控制权交给外部动画（UI落下动画）：立刻按【场景设计值】还原缩放与所有被钉住子级，
+    /// 结束本次悬停状态，然后停用本组件（Update 不再检测、不再补偿）。
+    /// 返回后子级的 localPosition 就是设计值，调用方可以安全地读基准、逐帧写位置。
+    /// </summary>
+    public void 交还控制权()
+    {
+        RestoreAll();          // 写回 authored 值，不做任何 ÷m
+        _isHovering = false;
+        _hidePending = false;
+        _exitTime = 0f;
+        _currentMultiplier = 1f;
+        enabled = false;
+    }
+
+    /// <summary>
+    /// 动画结束后收回控制权：恢复到动画前的启用状态与悬停状态。
+    /// 原本在悬停的保持“已悬停”标记但不再重新 Enter —— 否则会把刚关闭的目标又 SetActive(true) 弹开；
+    /// 也不会停在 1.1 倍缩放上（父级缩放已在 交还控制权 时还原成 1）。
+    /// </summary>
+    public void 恢复控制权(bool 原启用, bool 原悬停)
+    {
+        _currentMultiplier = 1f;
+        _isHovering = 原悬停;
+        _hidePending = false;
+        _exitTime = 0f;
+        enabled = 原启用;
     }
 
     /// <summary>当前缩放倍数（诊断用；1 = 未放大）</summary>

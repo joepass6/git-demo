@@ -35,8 +35,8 @@ fz,放置,放置,Place,Platzieren,Placer,Colocar,Разместить,配置,배
 可放置,可放置,可放置,Placeable,Platzierbar,Placeable,Colocable,Можно разместить,配置可能,배치 가능
 鱼图鉴,鱼图鉴,魚圖鑑,Fish Journal,Fisch-Enzyklopädie,Journal des poissons,Atlas de peces,Журнал рыб,魚図鑑,물고기 도감
 已放满！,已放满！,已放滿！,Full!,Voll!,Plein!,¡Lleno!,Полно!,満杯！,가득 찼습니다!
-现有宝物：,现有宝物：,現有寶物：,Current Treasures:,Aktuelle Schätze:,Trésors actuels:,Tesoros actuales:,Текущие сокровища:,現在の宝物：,현재 보물:
-需要的宝物：,需要的宝物：,需要的寶物：,Required Treasures:,Benötigte Schätze:,Trésors requis:,Tesoros necesarios:,Требуемые сокровища:,必要な宝物：,필요한 보물:
+现有宝物：,现有宝物：,現有寶物：,Owned:,Bestand:,En stock :,En stock:,Наличие:,現在の宝物：,현재 보물:
+需要的宝物：,需要的宝物：,需要的寶物：,Required:,Benötigt:,Requis :,Requerido:,Требуется:,必要な宝物：,필요한 보물:
 消耗：,消耗：,消耗：,Cost:,Kosten:,Coût:,Costo:,Стоимость:,コスト：,비용:
 设置,设置,設置,Settings,Einstellungen,Paramètres,Ajustes,Настройки,設定,설정
 是否置顶,是否置顶,是否置頂,Always on Top,Immer im Vordergrund,Toujours au premier plan,Siempre arriba,Всегда поверх,常に最前面,항상 위에 표시

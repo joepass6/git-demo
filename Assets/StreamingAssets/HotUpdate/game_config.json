@@ -14,17 +14,17 @@
         {
           "kindId": 1,
           "fish": "蓝面神仙鱼",
-          "weight": 20.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "眼镜仙",
-          "weight": 4.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "国王神仙鱼",
-          "weight": 6.0
+          "weight": 20.0
         }
       ]
     },
@@ -36,22 +36,22 @@
         {
           "kindId": 1,
           "fish": "白尾倒吊",
-          "weight": 90.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "白线鲈",
-          "weight": 5.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "白星石斑鱼",
-          "weight": 3.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "白针狮子鱼",
-          "weight": 2.0
+          "weight": 10.0
         }
       ]
     },
@@ -63,17 +63,17 @@
         {
           "kindId": 1,
           "fish": "鼠标鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "计算机鱼",
-          "weight": 20.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "键盘鱼",
-          "weight": 10.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
@@ -90,22 +90,22 @@
         {
           "kindId": 1,
           "fish": "白尾倒吊",
-          "weight": 90.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "白线鲈",
-          "weight": 5.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "白星石斑鱼",
-          "weight": 3.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "白针狮子鱼",
-          "weight": 2.0
+          "weight": 10.0
         }
       ]
     },
@@ -117,22 +117,22 @@
         {
           "kindId": 1,
           "fish": "瑰丽",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "丝鳍高身天竺鲷",
-          "weight": 25.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "考氏鳍竺鲷",
-          "weight": 10.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "松球鱼",
-          "weight": 5.0
+          "weight": 10.0
         }
       ]
     },
@@ -144,12 +144,12 @@
         {
           "kindId": 1,
           "fish": "多彩神仙鱼",
-          "weight": 30.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "金点蓝嘴神仙鱼",
-          "weight": 40.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
@@ -171,22 +171,22 @@
         {
           "kindId": 1,
           "fish": "脸谱鱼",
-          "weight": 45.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "鬼脸鱼",
-          "weight": 45.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "鹰脸谱鱼",
-          "weight": 5.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "牛脸谱鱼",
-          "weight": 5.0
+          "weight": 10.0
         }
       ]
     },
@@ -198,17 +198,17 @@
         {
           "kindId": 1,
           "fish": "金牛座",
-          "weight": 25.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "处女座",
-          "weight": 25.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "摩羯座",
-          "weight": 25.0
+          "weight": 20.0
         }
       ]
     },
@@ -220,17 +220,17 @@
         {
           "kindId": 1,
           "fish": "拉氏丝隆头鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "盖普提鱼",
-          "weight": 15.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "凹尾副唇鱼",
-          "weight": 5.0
+          "weight": 20.0
         }
       ]
     },
@@ -242,17 +242,17 @@
         {
           "kindId": 1,
           "fish": "马鞍刺盖鱼",
-          "weight": 30.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "皇后神仙鱼",
-          "weight": 15.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "红海虎皮王雄鱼",
-          "weight": 5.0
+          "weight": 20.0
         }
       ]
     },
@@ -264,17 +264,17 @@
         {
           "kindId": 1,
           "fish": "澳洲龙虾",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "澳洲帝王蝶鱼",
-          "weight": 20.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "白边纤齿鲈",
-          "weight": 10.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
@@ -291,7 +291,7 @@
         {
           "kindId": 1,
           "fish": "元宝鱼",
-          "weight": 30.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
@@ -345,7 +345,7 @@
         {
           "kindId": 2,
           "fish": "戒指鱼",
-          "weight": 10.0
+          "weight": 30.0
         }
       ]
     },
@@ -357,7 +357,7 @@
         {
           "kindId": 1,
           "fish": "红长鲈",
-          "weight": 50.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
@@ -367,12 +367,12 @@
         {
           "kindId": 3,
           "fish": "白点斑",
-          "weight": 15.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "线鳍",
-          "weight": 5.0
+          "weight": 10.0
         }
       ]
     },
@@ -384,22 +384,22 @@
         {
           "kindId": 1,
           "fish": "黄身海猪鱼",
-          "weight": 50.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "包氏鹦嘴鱼",
-          "weight": 40.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "驼背鲈",
-          "weight": 9.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "珊瑚石斑鱼",
-          "weight": 1.0
+          "weight": 10.0
         }
       ]
     },
@@ -411,22 +411,22 @@
         {
           "kindId": 1,
           "fish": "箭蟹",
-          "weight": 51.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "琵琶虾",
-          "weight": 39.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "雀尾螳螂虾",
-          "weight": 6.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "柄真寄居蟹",
-          "weight": 4.0
+          "weight": 10.0
         }
       ]
     },
@@ -438,17 +438,17 @@
         {
           "kindId": 1,
           "fish": "巨蟹座",
-          "weight": 25.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "天蝎座",
-          "weight": 25.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "双鱼座",
-          "weight": 25.0
+          "weight": 20.0
         }
       ]
     },
@@ -460,22 +460,22 @@
         {
           "kindId": 1,
           "fish": "钥匙鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "宝箱鱼",
-          "weight": 20.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "大王章鱼",
-          "weight": 15.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "金杯鱼",
-          "weight": 5.0
+          "weight": 10.0
         }
       ]
     },
@@ -487,12 +487,12 @@
         {
           "kindId": 1,
           "fish": "四间雀",
-          "weight": 30.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "条纹细唇隆头鱼",
-          "weight": 10.0
+          "weight": 30.0
         }
       ]
     },
@@ -504,17 +504,17 @@
         {
           "kindId": 1,
           "fish": "斑点鹰鱼",
-          "weight": 45.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "斑点圆魟",
-          "weight": 45.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "斑马鳚",
-          "weight": 2.0
+          "weight": 20.0
         }
       ]
     },
@@ -526,22 +526,22 @@
         {
           "kindId": 1,
           "fish": "澳洲珍珠蝴蝶鱼",
-          "weight": 50.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "八带蝴蝶鱼",
-          "weight": 40.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "白点宽吻鲀",
-          "weight": 6.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "白点神仙鱼",
-          "weight": 4.0
+          "weight": 10.0
         }
       ]
     },
@@ -553,7 +553,7 @@
         {
           "kindId": 1,
           "fish": "海盗鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
@@ -563,12 +563,12 @@
         {
           "kindId": 3,
           "fish": "金币鱼",
-          "weight": 5.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "弯刀鱼",
-          "weight": 5.0
+          "weight": 10.0
         }
       ]
     },
@@ -580,17 +580,17 @@
         {
           "kindId": 1,
           "fish": "本氏蝶鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "人字蝶鱼",
-          "weight": 20.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "红海红尾蝶鱼",
-          "weight": 10.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
@@ -607,12 +607,12 @@
         {
           "kindId": 1,
           "fish": "海龟",
-          "weight": 50.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "薄荷虾",
-          "weight": 15.0
+          "weight": 30.0
         }
       ]
     },
@@ -624,17 +624,17 @@
         {
           "kindId": 1,
           "fish": "白耳豆娘鱼",
-          "weight": 50.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "白口裸胸鳝",
-          "weight": 10.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "白面蝴蝶鱼",
-          "weight": 30.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
@@ -651,22 +651,22 @@
         {
           "kindId": 1,
           "fish": "尖吻鲀",
-          "weight": 26.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "虎皮鲨",
-          "weight": 24.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "大西洋蓝枪鱼",
-          "weight": 30.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "澳洲草莓鱼",
-          "weight": 20.0
+          "weight": 10.0
         }
       ]
     },
@@ -678,7 +678,7 @@
         {
           "kindId": 1,
           "fish": "小丑鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
@@ -688,12 +688,12 @@
         {
           "kindId": 3,
           "fish": "蠕纹篮子鱼",
-          "weight": 9.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "三角炮弹鱼",
-          "weight": 1.0
+          "weight": 10.0
         }
       ]
     },
@@ -710,17 +710,17 @@
         {
           "kindId": 2,
           "fish": "黑炮弹鱼",
-          "weight": 40.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "圆斑星鲽",
-          "weight": 19.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "澳大利亚雀鲷",
-          "weight": 1.0
+          "weight": 10.0
         }
       ]
     },
@@ -732,7 +732,7 @@
         {
           "kindId": 1,
           "fish": "棕海马",
-          "weight": 50.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
@@ -742,7 +742,7 @@
         {
           "kindId": 3,
           "fish": "菲律宾叉鼻鲀",
-          "weight": 10.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
@@ -759,7 +759,7 @@
         {
           "kindId": 1,
           "fish": "地球鱼",
-          "weight": 20.0
+          "weight": 100.0
         }
       ]
     },
@@ -771,17 +771,17 @@
         {
           "kindId": 1,
           "fish": "白羊座",
-          "weight": 25.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "狮子座",
-          "weight": 25.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "射手座",
-          "weight": 25.0
+          "weight": 20.0
         }
       ]
     },
@@ -793,22 +793,22 @@
         {
           "kindId": 1,
           "fish": "奶牛鱼",
-          "weight": 45.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "猪猪鱼",
-          "weight": 45.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "母鸡鱼",
-          "weight": 5.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "绵羊鱼",
-          "weight": 5.0
+          "weight": 10.0
         }
       ]
     },
@@ -820,7 +820,7 @@
         {
           "kindId": 1,
           "fish": "长毛狗",
-          "weight": 50.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
@@ -837,22 +837,22 @@
         {
           "kindId": 1,
           "fish": "白尾倒吊",
-          "weight": 90.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "白线鲈",
-          "weight": 5.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "白星石斑鱼",
-          "weight": 3.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "白针狮子鱼",
-          "weight": 2.0
+          "weight": 10.0
         }
       ]
     },
@@ -864,22 +864,22 @@
         {
           "kindId": 1,
           "fish": "白猫鱼",
-          "weight": 70.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "大橘鱼",
-          "weight": 20.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "狸猫鱼",
-          "weight": 6.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "黑猫",
-          "weight": 4.0
+          "weight": 10.0
         }
       ]
     },
@@ -896,17 +896,17 @@
         {
           "kindId": 2,
           "fish": "班达乌贼",
-          "weight": 40.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "斑点鹦鹉鱼",
-          "weight": 15.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "斑点九棘鲈",
-          "weight": 5.0
+          "weight": 10.0
         }
       ]
     },
@@ -918,17 +918,17 @@
         {
           "kindId": 1,
           "fish": "斑琴虾蛄",
-          "weight": 80.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "斑纹天竺鲷",
-          "weight": 6.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "眼斑雪冰鱼",
-          "weight": 4.0
+          "weight": 20.0
         }
       ]
     },
@@ -945,17 +945,17 @@
         {
           "kindId": 2,
           "fish": "奥特曼青蛙鱼",
-          "weight": 50.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "凹纹炮弹鱼",
-          "weight": 5.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "翱翔飞鱼",
-          "weight": 5.0
+          "weight": 10.0
         }
       ]
     },
@@ -967,17 +967,17 @@
         {
           "kindId": 1,
           "fish": "红海蝴蝶鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "白脚斜纹蝶鱼",
-          "weight": 20.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "坦克蝶",
-          "weight": 10.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
@@ -994,17 +994,17 @@
         {
           "kindId": 1,
           "fish": "熊猫鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "小熊猫鱼",
-          "weight": 20.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "竹笋鱿鱼",
-          "weight": 10.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
@@ -1021,7 +1021,7 @@
         {
           "kindId": 1,
           "fish": "凹吻篮子鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
@@ -1031,12 +1031,12 @@
         {
           "kindId": 3,
           "fish": "凹指招潮蟹",
-          "weight": 8.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "澳洲彩虹蝴蝶鱼",
-          "weight": 2.0
+          "weight": 10.0
         }
       ]
     },
@@ -1048,7 +1048,7 @@
         {
           "kindId": 1,
           "fish": "黑线章鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
@@ -1058,12 +1058,12 @@
         {
           "kindId": 3,
           "fish": "帛琉鹦鹉螺",
-          "weight": 6.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "拟刺尾鱼",
-          "weight": 4.0
+          "weight": 10.0
         }
       ]
     },
@@ -1075,17 +1075,17 @@
         {
           "kindId": 1,
           "fish": "可乐鱼",
-          "weight": 25.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "橙汁鱼",
-          "weight": 25.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "葡萄汁鱼",
-          "weight": 25.0
+          "weight": 20.0
         }
       ]
     },
@@ -1097,22 +1097,22 @@
         {
           "kindId": 1,
           "fish": "白尾倒吊",
-          "weight": 90.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "白线鲈",
-          "weight": 5.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "白星石斑鱼",
-          "weight": 3.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "白针狮子鱼",
-          "weight": 2.0
+          "weight": 10.0
         }
       ]
     },
@@ -1124,22 +1124,22 @@
         {
           "kindId": 1,
           "fish": "白尾倒吊",
-          "weight": 90.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "白线鲈",
-          "weight": 5.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "白星石斑鱼",
-          "weight": 3.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "白针狮子鱼",
-          "weight": 2.0
+          "weight": 10.0
         }
       ]
     },
@@ -1151,22 +1151,22 @@
         {
           "kindId": 1,
           "fish": "白尾倒吊",
-          "weight": 90.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "白线鲈",
-          "weight": 5.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "白星石斑鱼",
-          "weight": 3.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "白针狮子鱼",
-          "weight": 2.0
+          "weight": 10.0
         }
       ]
     },
@@ -1178,7 +1178,7 @@
         {
           "kindId": 1,
           "fish": "斑竹花蛇鳗",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
@@ -1188,12 +1188,12 @@
         {
           "kindId": 3,
           "fish": "火焰神仙鱼",
-          "weight": 6.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "可可仙",
-          "weight": 4.0
+          "weight": 10.0
         }
       ]
     },
@@ -1205,12 +1205,12 @@
         {
           "kindId": 1,
           "fish": "小鬼鱼",
-          "weight": 99.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "天使鱼",
-          "weight": 1.0
+          "weight": 30.0
         }
       ]
     },
@@ -1232,7 +1232,7 @@
         {
           "kindId": 3,
           "fish": "太阳鱼",
-          "weight": 30.0
+          "weight": 20.0
         }
       ]
     },
@@ -1244,22 +1244,22 @@
         {
           "kindId": 1,
           "fish": "金带锦鱼",
-          "weight": 70.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "墨西哥海猪鱼",
-          "weight": 20.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "黄尾阿南鱼",
-          "weight": 5.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "月尾副唇鱼",
-          "weight": 5.0
+          "weight": 10.0
         }
       ]
     },
@@ -1271,7 +1271,7 @@
         {
           "kindId": 1,
           "fish": "哈氏锦鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
@@ -1281,12 +1281,12 @@
         {
           "kindId": 3,
           "fish": "鳃斑盔鱼",
-          "weight": 5.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "四线拉隆鱼",
-          "weight": 5.0
+          "weight": 10.0
         }
       ]
     },
@@ -1298,17 +1298,17 @@
         {
           "kindId": 1,
           "fish": "双子座",
-          "weight": 25.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "天秤座",
-          "weight": 25.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "水瓶座",
-          "weight": 25.0
+          "weight": 20.0
         }
       ]
     },
@@ -1325,12 +1325,12 @@
         {
           "kindId": 2,
           "fish": "西兰花鱼",
-          "weight": 10.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "红酒鱼",
-          "weight": 10.0
+          "weight": 20.0
         }
       ]
     },
@@ -1342,22 +1342,22 @@
         {
           "kindId": 1,
           "fish": "煎蛋鱼",
-          "weight": 60.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "汉堡鱼",
-          "weight": 20.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "薯条鱼",
-          "weight": 15.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "披萨鱼",
-          "weight": 5.0
+          "weight": 10.0
         }
       ]
     },
@@ -1369,22 +1369,22 @@
         {
           "kindId": 1,
           "fish": "布丁鱼",
-          "weight": 50.0
+          "weight": 40.0
         },
         {
           "kindId": 2,
           "fish": "热狗鱼",
-          "weight": 40.0
+          "weight": 30.0
         },
         {
           "kindId": 3,
           "fish": "奶酪鱼",
-          "weight": 6.0
+          "weight": 20.0
         },
         {
           "kindId": 4,
           "fish": "烤鱼",
-          "weight": 4.0
+          "weight": 10.0
         }
       ]
     }

@@ -324,6 +324,11 @@ public class SaveSystem : MonoBehaviour
         public int skillSpawnDelta;
         public List<int> skillWeightKindIds = new List<int>();
         public List<float> skillWeightDeltas = new List<float>();
+        // 珊瑚出鱼的不放回牌堆（shuffle bag）。旧存档没有 hasShuffleBag → 读档后静默按当前权重重建。
+        public bool hasShuffleBag;
+        public List<int> shuffleBagRemaining = new List<int>(); // 剩余牌：每张是 spawnEntries 的下标
+        public int shuffleBagLastIndex = -1;                    // 上一次抽到的条目下标
+        public int shuffleBagSignature;                         // 存档时的权重指纹，读档权重对不上就重建
     }
 
     // ==================== 保存 ====================
@@ -424,6 +429,7 @@ public class SaveSystem : MonoBehaviour
                 };
                 data.placedObjects.Add(entry);
                 CaptureSkillState(sp, entry);
+                CaptureShuffleBag(sp, entry);
                 scanPass++;
             }
             // 再扫 AllSpawners 兜底（处理没走主动登记路径的情况）
@@ -445,6 +451,7 @@ public class SaveSystem : MonoBehaviour
                 };
                 data.placedObjects.Add(entry);
                 CaptureSkillState(sp, entry);
+                CaptureShuffleBag(sp, entry);
                 scanFromAll++;
                 scanPass++;
             }
@@ -707,6 +714,23 @@ public class SaveSystem : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 保存该珊瑚的牌堆剩余内容 + 上一次抽到谁 + 权重指纹。
+    /// 老存档没有这几个字段（hasShuffleBag=false），读档时按当前权重自然重建牌堆。
+    /// </summary>
+    static void CaptureShuffleBag(ObjectSpawner sp, PlacedObjectData entry)
+    {
+        if (sp == null || entry == null) return;
+        if (entry.shuffleBagRemaining == null) entry.shuffleBagRemaining = new List<int>();
+        int lastIndex;
+        int signature;
+        if (!sp.CaptureShuffleBagState(entry.shuffleBagRemaining, out lastIndex, out signature))
+            return;
+        entry.hasShuffleBag = true;
+        entry.shuffleBagLastIndex = lastIndex;
+        entry.shuffleBagSignature = signature;
+    }
+
     static void CaptureWorldSkillState(SaveData data)
     {
         if (data == null) return;
@@ -889,6 +913,12 @@ public class SaveSystem : MonoBehaviour
                             spawner.bonusDestroyTime = entry.bonusDestroyTime;
                             spawner.bonusDropCount = entry.bonusDropCount;
                         }
+                    }
+                    // 牌堆：只有新存档带这段。老存档 hasShuffleBag=false → 保持空，
+                    // 下次抽牌时按“热更基础值 + 技能增量”后的最终权重静默重建。
+                    if (entry.hasShuffleBag)
+                    {
+                        spawner.RestoreShuffleBagState(entry.shuffleBagRemaining, entry.shuffleBagLastIndex, entry.shuffleBagSignature);
                     }
                     // 读档恢复出来的珊瑚会在下一帧 Start 时补鱼，这些鱼不是"首次出现"，不计成就
                     spawner.suppressInitialAchievements = true;

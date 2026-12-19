@@ -4941,16 +4941,16 @@ MonoBehaviour:
   spawnEntries:
   - kindId: 1
     prefab: {fileID: 4842934446307366073, guid: 800d4454e15974ca55c2600ae7147877, type: 3}
-    weight: 45
+    weight: 40
   - kindId: 2
     prefab: {fileID: 4842934446307366073, guid: 303ef328cadd9fae1e282f4b346344d7, type: 3}
-    weight: 45
+    weight: 30
   - kindId: 3
     prefab: {fileID: 4842934446307366073, guid: da3d5304e2854c6b302d7acc95708324, type: 3}
-    weight: 5
+    weight: 20
   - kindId: 4
     prefab: {fileID: 4842934446307366073, guid: 356caa3d51440f420d65ee57f3ecebb0, type: 3}
-    weight: 5
+    weight: 10
   spawnCount: 1
   bonusDestroyTime: 0
   bonusDropCount: 0

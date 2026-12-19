@@ -186,8 +186,33 @@ public class 交换宝 : MonoBehaviour
     /// <summary>打开面板（给外部按钮 OnClick 用）</summary>
     public void Show() { gameObject.SetActive(true); }
 
-    /// <summary>关闭面板</summary>
-    public void Close() { gameObject.SetActive(false); }
+    /// <summary>关闭面板：先向上收起淡出，动画结束再关（换到宝物的展示期内仍保持打开，和以前一样）</summary>
+    public void Close()
+    {
+        if (UI落下动画.收起(transform as RectTransform, 收起结束再关闭)) return;
+        gameObject.SetActive(false);
+    }
+
+    /// <summary>收起动画结束后的真正关闭。展示期内不关，避免把正在发光展示的换到宝物打断。</summary>
+    void 收起结束再关闭()
+    {
+        if (正在展示结果()) return;
+        gameObject.SetActive(false);
+    }
+
+    /// <summary>
+    /// 立即关闭（随珊瑚界面一起关闭时用）：不播收起动画、无视「展示期 2 秒」保护，直接隐藏。
+    /// 关闭前把还在播的落下/收起清掉并复位展示状态，保证下次打开从干净状态开始。
+    /// </summary>
+    public void 立即关闭()
+    {
+        var rt = transform as RectTransform;
+        UI落下动画.停止(rt);       // 结束还没播完的“打开”类动画
+        UI落下动画.取消收起(rt);   // 丢掉待执行的收起/折叠与它的隐藏回调
+        if (结果特效协程 != null) { StopCoroutine(结果特效协程); 结果特效协程 = null; }
+        展示结束时刻 = -1f;        // 解除展示期保护
+        gameObject.SetActive(false);
+    }
 
     /// <summary>切换面板显隐（按钮点一下）</summary>
     public void Toggle() { gameObject.SetActive(!gameObject.activeSelf); }
@@ -355,7 +380,16 @@ public class 交换宝 : MonoBehaviour
             
             入口按钮.onClick.AddListener(() => {
                 bool nowActive = 面板根.gameObject.activeSelf;
-                面板根.gameObject.SetActive(!nowActive);
+                if (nowActive)
+                {
+                    // 关闭：先向上收起再隐藏（面板根就是这个物体时才走带收起动画的 Close()）
+                    if (面板根 == transform) Close();
+                    else 面板根.gameObject.SetActive(false);
+                }
+                else
+                {
+                    面板根.gameObject.SetActive(true);
+                }
                 Debug.Log($"[交换宝] 🖱️ 入口点击！面板 active={!nowActive}");
                 // 首次打开时 Start 还没跑（全部类型为空），这时刷新会把选择图标清成空，等 Start 自己刷新
                 if(!nowActive && 全部类型.Count > 0) 刷新选择显示();
@@ -601,6 +635,10 @@ public class 交换宝 : MonoBehaviour
 
         // 面板重新打开后重新绑定数量文本（OnDisable 时反注册过）
         if (全部类型.Count > 0) 注册数量文本(当前类型);
+
+        // 打开面板：整体从上方落下（与鱼图鉴同一套动效；不阻塞点击，暂停/时间缩放时也正常）
+        // 用自身 transform：面板显隐本来就是切自己（见 场景加载后补绑入口按钮），整块内容（含「气泡」）一起动
+        UI落下动画.Play(transform as RectTransform);
     }
 
     void Update()
@@ -1088,6 +1126,9 @@ public class 交换宝 : MonoBehaviour
 
         if (选择图标 != null && 选择图标.enabled)
         {
+            // 切换宝物：图标也从上方落下来（和鱼图鉴翻页一致）
+            UI落下动画.Play(选择图标.rectTransform, UI落下动画.翻页时长);
+
             if (选择弹动协程 != null) StopCoroutine(选择弹动协程);
             选择弹动协程 = StartCoroutine(轻弹(选择图标.rectTransform, 0.18f, 1.18f));
         }
@@ -1319,6 +1360,8 @@ public class 交换宝 : MonoBehaviour
         }
 
         if (选择抖动协程 != null) StopCoroutine(选择抖动协程);
+        // 抖动只改写 localPosition，先把可能还在播的下落动效结束并归位，两者不打架
+        UI落下动画.停止(rt);
         Debug.LogWarning($"[抖动诊断] f{Time.frameCount} 触发抖动：基准={选择图标初始位置} 当前={rt.localPosition} 父级={rt.parent?.name}");
         rt.localPosition = 选择图标初始位置; // 杀掉旧抖动后强制归位，消除上一次未还原的偏移
         选择抖动协程 = StartCoroutine(左右抖动(rt, 选择图标初始位置));

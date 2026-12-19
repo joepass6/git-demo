@@ -4944,13 +4944,13 @@ MonoBehaviour:
     weight: 40
   - kindId: 2
     prefab: {fileID: 4842934446307366073, guid: c7ac56396861a3e449925b5d9d7ce9c9, type: 3}
-    weight: 40
+    weight: 30
   - kindId: 3
     prefab: {fileID: 4842934446307366073, guid: 775a12823ed341a48bbeede4f3747159, type: 3}
-    weight: 15
+    weight: 20
   - kindId: 4
     prefab: {fileID: 4842934446307366073, guid: e44d0d2a19d4c4a4f88921bc25eb75c1, type: 3}
-    weight: 5
+    weight: 10
   spawnCount: 1
   bonusDestroyTime: 0
   bonusDropCount: 0

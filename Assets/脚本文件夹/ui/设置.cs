@@ -163,6 +163,9 @@
      BindWindowToggles();
      SyncTopMostToggle();
      BindCloseButton();
+
+     // 打开设置页：从顶部向下展开（设置页是独立 Canvas，不用图鉴/交换宝那套整体下落）
+     UI落下动画.展开(面板Rect);
  }
 
  Button 关闭按钮;
@@ -229,6 +232,11 @@
  {
      if (置顶Toggle == null) return;
      置顶Toggle.SetIsOnWithoutNotify(windowController != null && windowController.IsTopMost());
+ }
+
+ RectTransform 面板Rect
+ {
+     get { return (panel != null ? panel : gameObject).transform as RectTransform; }
  }
 
  // 设置菜单（设置页面）关闭时，把它内部打开过的子页面一起收起，避免下次打开时还停在上次的状态。
@@ -321,7 +329,10 @@ public void Click_关闭游戏()
 
 public void ClosePanel()
 {
-  panel.SetActive(false);
+    // 先朝顶部折叠收起，动画结束再隐藏；OnDisable 里的级联收起逻辑不变，只是晚 0.24 秒执行
+    GameObject 目标 = panel != null ? panel : gameObject;
+    if (UI落下动画.折叠(面板Rect, () => { if (目标 != null) 目标.SetActive(false); })) return;
+    if (目标 != null) 目标.SetActive(false);
 }
 
 public void Click_分辨率()

@@ -1,0 +1,448 @@
+珊瑚出鱼权重改为按槽位 40/30/20/10  DRY-RUN 清单
+生成时间: 2026-12-19 22:08:53
+口径(用户 2026-12-19): 4槽=40/30/20/10；3槽=40/30/20；2槽=40/30；1槽=100(=40归一化100%)。
+覆盖上一版「全部 25」。只改 weight，不动 fish/kindId/顺序/条数。
+
+写入位置: 1) game_config.json corals[].entries[].weight
+          2) Assets\预制体\珊瑚预制体\<珊瑚>.prefab ObjectSpawner.spawnEntries[].weight
+归一化后占比: 4槽 40/30/20/10% ; 3槽 44.4/33.3/22.2% ; 2槽 57.1/42.9% ; 1槽 100%
+================================================================================================
+
+## 丛生管虫   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\丛生管虫.prefab
+  槽位1 | 预制体: kind1 蓝面神仙鱼 = 25 | JSON: kind1 蓝面神仙鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 眼镜仙 = 25 | JSON: kind2 眼镜仙 = 25 | → 30
+  槽位3 | 预制体: kind3 国王神仙鱼 = 25 | JSON: kind3 国王神仙鱼 = 25 | → 20
+
+## 亡灵珊瑚   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\亡灵珊瑚.prefab
+  槽位1 | 预制体: kind1 白尾倒吊 = 25 | JSON: kind1 白尾倒吊 = 25 | → 40
+  槽位2 | 预制体: kind2 白线鲈 = 25 | JSON: kind2 白线鲈 = 25 | → 30
+  槽位3 | 预制体: kind3 白星石斑鱼 = 25 | JSON: kind3 白星石斑鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 白针狮子鱼 = 25 | JSON: kind4 白针狮子鱼 = 25 | → 10
+
+## 信号塔   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\信号塔.prefab
+  槽位1 | 预制体: kind1 鼠标鱼 = 25 | JSON: kind1 鼠标鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 计算机鱼 = 25 | JSON: kind2 计算机鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 键盘鱼 = 25 | JSON: kind3 键盘鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 音箱鱼 = 25 | JSON: kind4 音箱鱼 = 25 | → 10
+
+## 农神庙   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\农神庙.prefab
+  槽位1 | 预制体: kind1 白尾倒吊 = 25 | JSON: kind1 白尾倒吊 = 25 | → 40
+  槽位2 | 预制体: kind2 白线鲈 = 25 | JSON: kind2 白线鲈 = 25 | → 30
+  槽位3 | 预制体: kind3 白星石斑鱼 = 25 | JSON: kind3 白星石斑鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 白针狮子鱼 = 25 | JSON: kind4 白针狮子鱼 = 25 | → 10
+
+## 千手佛海葵   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\千手佛海葵.prefab
+  槽位1 | 预制体: kind1 瑰丽 = 25 | JSON: kind1 瑰丽 = 25 | → 40
+  槽位2 | 预制体: kind2 丝鳍高身天竺鲷 = 25 | JSON: kind2 丝鳍高身天竺鲷 = 25 | → 30
+  槽位3 | 预制体: kind3 考氏鳍竺鲷 = 25 | JSON: kind3 考氏鳍竺鲷 = 25 | → 20
+  槽位4 | 预制体: kind4 松球鱼 = 25 | JSON: kind4 松球鱼 = 25 | → 10
+
+## 叉枝干星珊瑚   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\叉枝干星珊瑚.prefab
+  槽位1 | 预制体: kind1 多彩神仙鱼 = 25 | JSON: kind1 多彩神仙鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 金点蓝嘴神仙鱼 = 25 | JSON: kind2 金点蓝嘴神仙鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 阿拉伯神仙鱼 = 25 | JSON: kind3 阿拉伯神仙鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 半月神仙鱼 = 25 | JSON: kind4 半月神仙鱼 = 25 | → 10
+
+## 图腾海葵   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\图腾海葵.prefab
+  槽位1 | 预制体: kind1 脸谱鱼 = 25 | JSON: kind1 脸谱鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 鬼脸鱼 = 25 | JSON: kind2 鬼脸鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 鹰脸谱鱼 = 25 | JSON: kind3 鹰脸谱鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 牛脸谱鱼 = 25 | JSON: kind4 牛脸谱鱼 = 25 | → 10
+
+## 土象魔法珊瑚   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\土象魔法珊瑚.prefab
+  槽位1 | 预制体: kind1 金牛座 = 25 | JSON: kind1 金牛座 = 25 | → 40
+  槽位2 | 预制体: kind2 处女座 = 25 | JSON: kind2 处女座 = 25 | → 30
+  槽位3 | 预制体: kind3 摩羯座 = 25 | JSON: kind3 摩羯座 = 25 | → 20
+
+## 多腕葵花海星   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\多腕葵花海星.prefab
+  槽位1 | 预制体: kind1 拉氏丝隆头鱼 = 25 | JSON: kind1 拉氏丝隆头鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 盖普提鱼 = 25 | JSON: kind2 盖普提鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 凹尾副唇鱼 = 25 | JSON: kind3 凹尾副唇鱼 = 25 | → 20
+
+## 大榔头珊瑚   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\大榔头珊瑚.prefab
+  槽位1 | 预制体: kind1 马鞍刺盖鱼 = 25 | JSON: kind1 马鞍刺盖鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 皇后神仙鱼 = 25 | JSON: kind2 皇后神仙鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 红海虎皮王雄鱼 = 25 | JSON: kind3 红海虎皮王雄鱼 = 25 | → 20
+
+## 大砗磲   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\大砗磲.prefab
+  槽位1 | 预制体: kind1 澳洲龙虾 = 25 | JSON: kind1 澳洲龙虾 = 25 | → 40
+  槽位2 | 预制体: kind2 澳洲帝王蝶鱼 = 25 | JSON: kind2 澳洲帝王蝶鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 白边纤齿鲈 = 25 | JSON: kind3 白边纤齿鲈 = 25 | → 20
+  槽位4 | 预制体: kind4 澳洲叶海马 = 25 | JSON: kind4 澳洲叶海马 = 25 | → 10
+
+## 寺庙   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\寺庙.prefab
+  槽位1 | 预制体: kind1 元宝鱼 = 25 | JSON: kind1 元宝鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 钞票鱼 = 25 | JSON: kind2 钞票鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 爆竹鱼 = 25 | JSON: kind3 爆竹鱼 = 25 | → 20
+
+## 摇钱树   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\摇钱树.prefab
+  槽位1 | 预制体: kind1 寿星鱼 = 25 | JSON: kind1 寿星鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 财神鱼 = 25 | JSON: kind2 财神鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 门神鱼 = 25 | JSON: kind3 门神鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 神仙鱼 = 25 | JSON: kind4 神仙鱼 = 25 | → 10
+
+## 教堂   槽位 2 → 40/30
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\教堂.prefab
+  槽位1 | 预制体: kind1 婚纱鱼 = 25 | JSON: kind1 婚纱鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 戒指鱼 = 25 | JSON: kind2 戒指鱼 = 25 | → 30
+
+## 日本黑珊瑚   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\日本黑珊瑚.prefab
+  槽位1 | 预制体: kind1 红长鲈 = 25 | JSON: kind1 红长鲈 = 25 | → 40
+  槽位2 | 预制体: kind2 杂点低纹鳍 = 25 | JSON: kind2 杂点低纹鳍 = 25 | → 30
+  槽位3 | 预制体: kind3 白点斑 = 25 | JSON: kind3 白点斑 = 25 | → 20
+  槽位4 | 预制体: kind4 线鳍 = 25 | JSON: kind4 线鳍 = 25 | → 10
+
+## 气泡珊瑚   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\气泡珊瑚.prefab
+  槽位1 | 预制体: kind1 黄身海猪鱼 = 25 | JSON: kind1 黄身海猪鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 包氏鹦嘴鱼 = 25 | JSON: kind2 包氏鹦嘴鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 驼背鲈 = 25 | JSON: kind3 驼背鲈 = 25 | → 20
+  槽位4 | 预制体: kind4 珊瑚石斑鱼 = 25 | JSON: kind4 珊瑚石斑鱼 = 25 | → 10
+
+## 气泡藻   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\气泡藻.prefab
+  槽位1 | 预制体: kind1 箭蟹 = 25 | JSON: kind1 箭蟹 = 25 | → 40
+  槽位2 | 预制体: kind2 琵琶虾 = 25 | JSON: kind2 琵琶虾 = 25 | → 30
+  槽位3 | 预制体: kind3 雀尾螳螂虾 = 25 | JSON: kind3 雀尾螳螂虾 = 25 | → 20
+  槽位4 | 预制体: kind4 柄真寄居蟹 = 25 | JSON: kind4 柄真寄居蟹 = 25 | → 10
+
+## 水象魔法珊瑚   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\水象魔法珊瑚.prefab
+  槽位1 | 预制体: kind1 巨蟹座 = 25 | JSON: kind1 巨蟹座 = 25 | → 40
+  槽位2 | 预制体: kind2 天蝎座 = 25 | JSON: kind2 天蝎座 = 25 | → 30
+  槽位3 | 预制体: kind3 双鱼座 = 25 | JSON: kind3 双鱼座 = 25 | → 20
+
+## 沉船   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\沉船.prefab
+  槽位1 | 预制体: kind1 钥匙鱼 = 25 | JSON: kind1 钥匙鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 宝箱鱼 = 25 | JSON: kind2 宝箱鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 大王章鱼 = 25 | JSON: kind3 大王章鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 金杯鱼 = 25 | JSON: kind4 金杯鱼 = 25 | → 10
+
+## 法维亚棘星珊瑚   槽位 2 → 40/30
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\法维亚棘星珊瑚.prefab
+  槽位1 | 预制体: kind1 四间雀 = 25 | JSON: kind1 四间雀 = 25 | → 40
+  槽位2 | 预制体: kind2 条纹细唇隆头鱼 = 25 | JSON: kind2 条纹细唇隆头鱼 = 25 | → 30
+
+## 洞穴珊瑚   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\洞穴珊瑚.prefab
+  槽位1 | 预制体: kind1 斑点鹰鱼 = 25 | JSON: kind1 斑点鹰鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 斑点圆魟 = 25 | JSON: kind2 斑点圆魟 = 25 | → 30
+  槽位3 | 预制体: kind3 斑马鳚 = 25 | JSON: kind3 斑马鳚 = 25 | → 20
+
+## 海带   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\海带.prefab
+  槽位1 | 预制体: kind1 澳洲珍珠蝴蝶鱼 = 25 | JSON: kind1 澳洲珍珠蝴蝶鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 八带蝴蝶鱼 = 25 | JSON: kind2 八带蝴蝶鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 白点宽吻鲀 = 25 | JSON: kind3 白点宽吻鲀 = 25 | → 20
+  槽位4 | 预制体: kind4 白点神仙鱼 = 25 | JSON: kind4 白点神仙鱼 = 25 | → 10
+
+## 海盗宝箱   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\海盗宝箱.prefab
+  槽位1 | 预制体: kind1 海盗鱼 = 25 | JSON: kind1 海盗鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 藏宝图鱼 = 25 | JSON: kind2 藏宝图鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 金币鱼 = 25 | JSON: kind3 金币鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 弯刀鱼 = 25 | JSON: kind4 弯刀鱼 = 25 | → 10
+
+## 海胆   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\海胆.prefab
+  槽位1 | 预制体: kind1 本氏蝶鱼 = 25 | JSON: kind1 本氏蝶鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 人字蝶鱼 = 25 | JSON: kind2 人字蝶鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 红海红尾蝶鱼 = 25 | JSON: kind3 红海红尾蝶鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 太平洋天皇蝶鱼 = 25 | JSON: kind4 太平洋天皇蝶鱼 = 25 | → 10
+
+## 海膜   槽位 2 → 40/30
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\海膜.prefab
+  槽位1 | 预制体: kind1 海龟 = 25 | JSON: kind1 海龟 = 25 | → 40
+  槽位2 | 预制体: kind2 薄荷虾 = 25 | JSON: kind2 薄荷虾 = 25 | → 30
+
+## 海菖蒲   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\海菖蒲.prefab
+  槽位1 | 预制体: kind1 白耳豆娘鱼 = 25 | JSON: kind1 白耳豆娘鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 白口裸胸鳝 = 25 | JSON: kind2 白口裸胸鳝 = 25 | → 30
+  槽位3 | 预制体: kind3 白面蝴蝶鱼 = 25 | JSON: kind3 白面蝴蝶鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 白鳍鲨 = 25 | JSON: kind4 白鳍鲨 = 25 | → 10
+
+## 深红海葵   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\深红海葵.prefab
+  槽位1 | 预制体: kind1 尖吻鲀 = 25 | JSON: kind1 尖吻鲀 = 25 | → 40
+  槽位2 | 预制体: kind2 虎皮鲨 = 25 | JSON: kind2 虎皮鲨 = 25 | → 30
+  槽位3 | 预制体: kind3 大西洋蓝枪鱼 = 25 | JSON: kind3 大西洋蓝枪鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 澳洲草莓鱼 = 25 | JSON: kind4 澳洲草莓鱼 = 25 | → 10
+
+## 澳大利亚沙群海葵   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\澳大利亚沙群海葵 .prefab
+  槽位1 | 预制体: kind1 小丑鱼 = 25 | JSON: kind1 小丑鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 蓝丝绒雀鲷 = 25 | JSON: kind2 蓝丝绒雀鲷 = 25 | → 30
+  槽位3 | 预制体: kind3 蠕纹篮子鱼 = 25 | JSON: kind3 蠕纹篮子鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 三角炮弹鱼 = 25 | JSON: kind4 三角炮弹鱼 = 25 | → 10
+
+## 澳洲球形海绵   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\澳洲球形海绵.prefab
+  槽位1 | 预制体: kind1 三棱糙身鲀 = 25 | JSON: kind1 三棱糙身鲀 = 25 | → 40
+  槽位2 | 预制体: kind2 黑炮弹鱼 = 25 | JSON: kind2 黑炮弹鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 圆斑星鲽 = 25 | JSON: kind3 圆斑星鲽 = 25 | → 20
+  槽位4 | 预制体: kind4 澳大利亚雀鲷 = 25 | JSON: kind4 澳大利亚雀鲷 = 25 | → 10
+
+## 火珊瑚   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\火珊瑚.prefab
+  槽位1 | 预制体: kind1 棕海马 = 25 | JSON: kind1 棕海马 = 25 | → 40
+  槽位2 | 预制体: kind2 带刺鲀 = 25 | JSON: kind2 带刺鲀 = 25 | → 30
+  槽位3 | 预制体: kind3 菲律宾叉鼻鲀 = 25 | JSON: kind3 菲律宾叉鼻鲀 = 25 | → 20
+  槽位4 | 预制体: kind4 福氏角箱鲀 = 25 | JSON: kind4 福氏角箱鲀 = 25 | → 10
+
+## 火箭   槽位 1 → 100
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\火箭.prefab
+  槽位1 | 预制体: kind1 地球鱼 = 25 | JSON: kind1 地球鱼 = 25 | → 100
+
+## 火象魔法珊瑚   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\火象魔法珊瑚.prefab
+  槽位1 | 预制体: kind1 白羊座 = 25 | JSON: kind1 白羊座 = 25 | → 40
+  槽位2 | 预制体: kind2 狮子座 = 25 | JSON: kind2 狮子座 = 25 | → 30
+  槽位3 | 预制体: kind3 射手座 = 25 | JSON: kind3 射手座 = 25 | → 20
+
+## 牧场   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\牧场.prefab
+  槽位1 | 预制体: kind1 奶牛鱼 = 25 | JSON: kind1 奶牛鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 猪猪鱼 = 25 | JSON: kind2 猪猪鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 母鸡鱼 = 25 | JSON: kind3 母鸡鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 绵羊鱼 = 25 | JSON: kind4 绵羊鱼 = 25 | → 10
+
+## 狗狗珊瑚   槽位 2 → 40/30
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\狗狗珊瑚.prefab
+  槽位1 | 预制体: kind1 长毛狗 = 25 | JSON: kind1 长毛狗 = 25 | → 40
+  槽位2 | 预制体: kind2 猎犬 = 25 | JSON: kind2 猎犬 = 25 | → 30
+
+## 猫尾海葵   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\猫尾海葵.prefab
+  槽位1 | 预制体: kind1 白尾倒吊 = 25 | JSON: kind1 白尾倒吊 = 25 | → 40
+  槽位2 | 预制体: kind2 白线鲈 = 25 | JSON: kind2 白线鲈 = 25 | → 30
+  槽位3 | 预制体: kind3 白星石斑鱼 = 25 | JSON: kind3 白星石斑鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 白针狮子鱼 = 25 | JSON: kind4 白针狮子鱼 = 25 | → 10
+
+## 猫爪海葵   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\猫爪海葵.prefab
+  槽位1 | 预制体: kind1 白猫鱼 = 25 | JSON: kind1 白猫鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 大橘鱼 = 25 | JSON: kind2 大橘鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 狸猫鱼 = 25 | JSON: kind3 狸猫鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 黑猫 = 25 | JSON: kind4 黑猫 = 25 | → 10
+
+## 球珊瑚   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\球珊瑚.prefab
+  槽位1 | 预制体: kind1 斑鮟鱇 = 25 | JSON: kind1 斑鮟鱇 = 25 | → 40
+  槽位2 | 预制体: kind2 班达乌贼 = 25 | JSON: kind2 班达乌贼 = 25 | → 30
+  槽位3 | 预制体: kind3 斑点鹦鹉鱼 = 25 | JSON: kind3 斑点鹦鹉鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 斑点九棘鲈 = 25 | JSON: kind4 斑点九棘鲈 = 25 | → 10
+
+## 瓣叶状珊瑚   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\瓣叶状珊瑚.prefab
+  槽位1 | 预制体: kind1 斑琴虾蛄 = 25 | JSON: kind1 斑琴虾蛄 = 25 | → 40
+  槽位2 | 预制体: kind2 斑纹天竺鲷 = 25 | JSON: kind2 斑纹天竺鲷 = 25 | → 30
+  槽位3 | 预制体: kind3 眼斑雪冰鱼 = 25 | JSON: kind3 眼斑雪冰鱼 = 25 | → 20
+
+## 白珊瑚   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\白珊瑚.prefab
+  槽位1 | 预制体: kind1 澳大利亚箱形水母 = 25 | JSON: kind1 澳大利亚箱形水母 = 25 | → 40
+  槽位2 | 预制体: kind2 奥特曼青蛙鱼 = 25 | JSON: kind2 奥特曼青蛙鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 凹纹炮弹鱼 = 25 | JSON: kind3 凹纹炮弹鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 翱翔飞鱼 = 25 | JSON: kind4 翱翔飞鱼 = 25 | → 10
+
+## 短须飞盘珊瑚   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\短须飞盘珊瑚.prefab
+  槽位1 | 预制体: kind1 红海蝴蝶鱼 = 25 | JSON: kind1 红海蝴蝶鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 白脚斜纹蝶鱼 = 25 | JSON: kind2 白脚斜纹蝶鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 坦克蝶 = 25 | JSON: kind3 坦克蝶 = 25 | → 20
+  槽位4 | 预制体: kind4 金口马夫鱼 = 25 | JSON: kind4 金口马夫鱼 = 25 | → 10
+
+## 竹子   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\竹子.prefab
+  槽位1 | 预制体: kind1 熊猫鱼 = 25 | JSON: kind1 熊猫鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 小熊猫鱼 = 25 | JSON: kind2 小熊猫鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 竹笋鱿鱼 = 25 | JSON: kind3 竹笋鱿鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 侠客鱼 = 25 | JSON: kind4 侠客鱼 = 25 | → 10
+
+## 竹笋凤凰螺   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\竹笋凤凰螺.prefab
+  槽位1 | 预制体: kind1 凹吻篮子鱼 = 25 | JSON: kind1 凹吻篮子鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 翱翔真豹鲂鮄 = 25 | JSON: kind2 翱翔真豹鲂鮄 = 25 | → 30
+  槽位3 | 预制体: kind3 凹指招潮蟹 = 25 | JSON: kind3 凹指招潮蟹 = 25 | → 20
+  槽位4 | 预制体: kind4 澳洲彩虹蝴蝶鱼 = 25 | JSON: kind4 澳洲彩虹蝴蝶鱼 = 25 | → 10
+
+## 羽毛藻   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\羽毛藻.prefab
+  槽位1 | 预制体: kind1 黑线章鱼 = 25 | JSON: kind1 黑线章鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 蓝圈章鱼 = 25 | JSON: kind2 蓝圈章鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 帛琉鹦鹉螺 = 25 | JSON: kind3 帛琉鹦鹉螺 = 25 | → 20
+  槽位4 | 预制体: kind4 拟刺尾鱼 = 25 | JSON: kind4 拟刺尾鱼 = 25 | → 10
+
+## 自动贩卖机   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\自动贩卖机.prefab
+  槽位1 | 预制体: kind1 可乐鱼 = 25 | JSON: kind1 可乐鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 橙汁鱼 = 25 | JSON: kind2 橙汁鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 葡萄汁鱼 = 25 | JSON: kind3 葡萄汁鱼 = 25 | → 20
+
+## 葡萄藻   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\葡萄藻.prefab
+  槽位1 | 预制体: kind1 白尾倒吊 = 25 | JSON: kind1 白尾倒吊 = 25 | → 40
+  槽位2 | 预制体: kind2 白线鲈 = 25 | JSON: kind2 白线鲈 = 25 | → 30
+  槽位3 | 预制体: kind3 白星石斑鱼 = 25 | JSON: kind3 白星石斑鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 白针狮子鱼 = 25 | JSON: kind4 白针狮子鱼 = 25 | → 10
+
+## 葡萄藻 33   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\葡萄藻 33.prefab
+  槽位1 | 预制体: kind1 白尾倒吊 = 25 | JSON: kind1 白尾倒吊 = 25 | → 40
+  槽位2 | 预制体: kind2 白线鲈 = 25 | JSON: kind2 白线鲈 = 25 | → 30
+  槽位3 | 预制体: kind3 白星石斑鱼 = 25 | JSON: kind3 白星石斑鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 白针狮子鱼 = 25 | JSON: kind4 白针狮子鱼 = 25 | → 10
+
+## 许愿井   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\许愿井.prefab
+  槽位1 | 预制体: kind1 白尾倒吊 = 25 | JSON: kind1 白尾倒吊 = 25 | → 40
+  槽位2 | 预制体: kind2 白线鲈 = 25 | JSON: kind2 白线鲈 = 25 | → 30
+  槽位3 | 预制体: kind3 白星石斑鱼 = 25 | JSON: kind3 白星石斑鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 白针狮子鱼 = 25 | JSON: kind4 白针狮子鱼 = 25 | → 10
+
+## 长须飞盘珊瑚   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\长须飞盘珊瑚.prefab
+  槽位1 | 预制体: kind1 斑竹花蛇鳗 = 25 | JSON: kind1 斑竹花蛇鳗 = 25 | → 40
+  槽位2 | 预制体: kind2 黄背蓝肚神仙鱼 = 25 | JSON: kind2 黄背蓝肚神仙鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 火焰神仙鱼 = 25 | JSON: kind3 火焰神仙鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 可可仙 = 25 | JSON: kind4 可可仙 = 25 | → 10
+
+## 雕像   槽位 2 → 40/30
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\雕像.prefab
+  槽位1 | 预制体: kind1 小鬼鱼 = 25 | JSON: kind1 小鬼鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 天使鱼 = 25 | JSON: kind2 天使鱼 = 25 | → 30
+
+## 雷达   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\雷达.prefab
+  槽位1 | 预制体: kind1 星空鱼 = 25 | JSON: kind1 星空鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 土星鱼 = 25 | JSON: kind2 土星鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 太阳鱼 = 25 | JSON: kind3 太阳鱼 = 25 | → 20
+
+## 非洲馒头海星   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\非洲馒头海星.prefab
+  槽位1 | 预制体: kind1 金带锦鱼 = 25 | JSON: kind1 金带锦鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 墨西哥海猪鱼 = 25 | JSON: kind2 墨西哥海猪鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 黄尾阿南鱼 = 25 | JSON: kind3 黄尾阿南鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 月尾副唇鱼 = 25 | JSON: kind4 月尾副唇鱼 = 25 | → 10
+
+## 面包海星   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\面包海星.prefab
+  槽位1 | 预制体: kind1 哈氏锦鱼 = 25 | JSON: kind1 哈氏锦鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 眼斑拟唇鱼 = 25 | JSON: kind2 眼斑拟唇鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 鳃斑盔鱼 = 25 | JSON: kind3 鳃斑盔鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 四线拉隆鱼 = 25 | JSON: kind4 四线拉隆鱼 = 25 | → 10
+
+## 风象魔法珊瑚   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\风象魔法珊瑚.prefab
+  槽位1 | 预制体: kind1 双子座 = 25 | JSON: kind1 双子座 = 25 | → 40
+  槽位2 | 预制体: kind2 天秤座 = 25 | JSON: kind2 天秤座 = 25 | → 30
+  槽位3 | 预制体: kind3 水瓶座 = 25 | JSON: kind3 水瓶座 = 25 | → 20
+
+## 餐具   槽位 3 → 40/30/20
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\餐具.prefab
+  槽位1 | 预制体: kind1 牛排鱼 = 25 | JSON: kind1 牛排鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 西兰花鱼 = 25 | JSON: kind2 西兰花鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 红酒鱼 = 25 | JSON: kind3 红酒鱼 = 25 | → 20
+
+## 餐刀海葵   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\餐刀海葵.prefab
+  槽位1 | 预制体: kind1 煎蛋鱼 = 25 | JSON: kind1 煎蛋鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 汉堡鱼 = 25 | JSON: kind2 汉堡鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 薯条鱼 = 25 | JSON: kind3 薯条鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 披萨鱼 = 25 | JSON: kind4 披萨鱼 = 25 | → 10
+
+## 餐叉海葵   槽位 4 → 40/30/20/10
+  [JSON]   Assets\StreamingAssets\HotUpdate\game_config.json
+  [预制体] Assets\预制体\珊瑚预制体\餐叉海葵.prefab
+  槽位1 | 预制体: kind1 布丁鱼 = 25 | JSON: kind1 布丁鱼 = 25 | → 40
+  槽位2 | 预制体: kind2 热狗鱼 = 25 | JSON: kind2 热狗鱼 = 25 | → 30
+  槽位3 | 预制体: kind3 奶酪鱼 = 25 | JSON: kind3 奶酪鱼 = 25 | → 20
+  槽位4 | 预制体: kind4 烤鱼 = 25 | JSON: kind4 烤鱼 = 25 | → 10
+
+================================================================================================
+
+## 跳过与说明
+  - 无跳过：56 个珊瑚都有槽位，JSON 与预制体条数逐条一致（198 = 198）。
+  - 1 槽珊瑚（火箭）写 100，与「40 归一化」等价，出鱼仍 100%。
+  - 未改条目数量/顺序/kindId/fish/prefab 引用；未改其它字段。
+  - 未动场景、未动其它预制体、未打包、未操作编辑器。
+
+## 汇总
+  珊瑚数: 56（预制体 56 / JSON 56）
+  预制体待改槽位: 198
+  JSON 待改槽位: 198
+  改动文件数: 1 + 56 = 57
+
+## 执行结果（已落盘）
+  2026-12-19 已写入: game_config.json + 56 个珊瑚预制体，198 个槽位（预制体侧）

@@ -4940,16 +4940,16 @@ MonoBehaviour:
   spawnEntries:
   - kindId: 1
     prefab: {fileID: 4842934446307366073, guid: 6787f4dc9dcb96128a79bc2a75d6c3a9, type: 3}
-    weight: 60
+    weight: 40
   - kindId: 2
     prefab: {fileID: 4842934446307366073, guid: d3b4eb81d8f49900e4c368bacc409f39, type: 3}
     weight: 30
   - kindId: 3
     prefab: {fileID: 4842934446307366073, guid: 33459f7738606a976ff464435239b911, type: 3}
-    weight: 5
+    weight: 20
   - kindId: 4
     prefab: {fileID: 4842934446307366073, guid: 8f1768abc34d0682dc3bee80cb3f8b59, type: 3}
-    weight: 5
+    weight: 10
   spawnCount: 1
   bonusDestroyTime: 0
   bonusDropCount: 0

@@ -4941,10 +4941,10 @@ MonoBehaviour:
   spawnEntries:
   - kindId: 1
     prefab: {fileID: 4842934446307366073, guid: 35c5647c5a146084664f7b502104edb7, type: 3}
-    weight: 30
+    weight: 40
   - kindId: 2
     prefab: {fileID: 4842934446307366073, guid: 04a42b6cc1cdeec087b6821d32f20666, type: 3}
-    weight: 40
+    weight: 30
   - kindId: 3
     prefab: {fileID: 4842934446307366073, guid: 6ac27c3cebb3a54516d5b3952fb695f0, type: 3}
     weight: 20

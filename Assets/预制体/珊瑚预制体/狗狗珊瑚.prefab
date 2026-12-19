@@ -4940,7 +4940,7 @@ MonoBehaviour:
   spawnEntries:
   - kindId: 1
     prefab: {fileID: 4842934446307366073, guid: 668b3df7f6f6d533640e673a5ac6947d, type: 3}
-    weight: 50
+    weight: 40
   - kindId: 2
     prefab: {fileID: 4842934446307366073, guid: be0e53ea2cad89e9866d4571f719de6f, type: 3}
     weight: 30

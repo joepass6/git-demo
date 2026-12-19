@@ -4940,13 +4940,13 @@ MonoBehaviour:
   spawnEntries:
   - kindId: 1
     prefab: {fileID: 4842934446307366073, guid: 50d9b07bd611d9613c4ba60687855f67, type: 3}
-    weight: 45
+    weight: 40
   - kindId: 2
     prefab: {fileID: 4842934446307366073, guid: 9a92fe6c29865ce42788b77179de2960, type: 3}
-    weight: 45
+    weight: 30
   - kindId: 3
     prefab: {fileID: 4842934446307366073, guid: fa308a59ae91fecefa50a7e17e15af2f, type: 3}
-    weight: 2
+    weight: 20
   spawnCount: 1
   bonusDestroyTime: 0
   bonusDropCount: 0
