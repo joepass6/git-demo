@@ -111,6 +111,8 @@ public class ClearSaveSystem : MonoBehaviour
 
         // -------- Step 4: 只清图鉴标记，保留显示与偏好设置 --------
         // 不能 DeleteAll()：那会把 WindowTopMost、ClockNudgeOffsetX/Y、语言、音量一起清掉。
+        // 图鉴有两份存储：save.json 的 seenFish（真正显示依据）+ PlayerPrefs 的 FishFound_* 旧标记，
+        // 这里先把旧标记删干净，Step 5 再清内存里的 seenFish，Step 11 写空存档。
         FishJournalPage.ClearAllFound();
         Debug.Log("[清除存档] 已清 FishFound_* 图鉴标记（PlayerPrefs 其余键保留）");
 
@@ -130,10 +132,7 @@ public class ClearSaveSystem : MonoBehaviour
         // -------- Step 7.5: 销毁场上所有鱼（含无 鱼运动、只有 fishAnimator 的鱼）--------
         ClearAllFish();
 
-        // -------- Step 8: 刷新图鉴 UI --------
-        var allPages = FindObjectsOfType<FishJournalPage>(true);
-        foreach (var page in allPages) page.Refresh();
-        Debug.Log($"[清除存档] 已刷新 {allPages.Length} 个图鉴页面");
+        // 图鉴 UI 的刷新放到 Step 10 之后（见 Step 8），保证鱼/珊瑚都清完后最后刷一次。
 
         // -------- Step 9: 重置珊瑚数量文本（多框需求时每个框的值都要清） --------
         var placers = FindObjectsOfType<DragAndPlaceSystem>();
@@ -173,6 +172,12 @@ public class ClearSaveSystem : MonoBehaviour
         ObjectSpawner.CloseAllPanels();
         ObjectSpawner.ClearCurrentSpawner();
         Debug.Log("[清除存档] 已关闭珊瑚详情面板并清空 CurrentSpawner");
+
+        // -------- Step 8: 刷新图鉴 UI（放在清完鱼/珊瑚之后，本次会话立刻全部变黑）--------
+        // 图鉴显示依据是 GameStats.seenFish，Step 5 已清空；这里把 32 个图鉴格重新按空档刷黑。
+        var allPages = FindObjectsOfType<FishJournalPage>(true);
+        foreach (var page in allPages) page.Refresh();
+        Debug.Log($"[清除存档] 已刷新 {allPages.Length} 个图鉴页面（seen={GameStats.SeenFishCount}）");
 
         // -------- Step 11: 写空玩法存档覆盖本地 + 云端（显式带回保留的窗口状态）--------
         if (saveSys != null)

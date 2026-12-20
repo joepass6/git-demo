@@ -4,7 +4,7 @@
 // 游戏启动时自动创建，无需在场景里挂物体。
 // 与官方版的行为差异：Steam 未运行 / 初始化失败时不退出游戏，
 // 而是静默降级为纯本地模式（成就与云存档全部 no-op）。
-// 上架前把项目根目录 steam_appid.txt 里的 480 换成正式 App ID 即可。
+// 正式 AppID = 5694430，与项目根目录 steam_appid.txt 保持一致（仅开发用，不随包发布）。
 #if !(UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX || STEAMWORKS_WIN || STEAMWORKS_LIN_OSX)
 #define DISABLESTEAMWORKS
 #endif
@@ -20,6 +20,9 @@ public class SteamManager : MonoBehaviour
 #if !DISABLESTEAMWORKS
     static SteamManager s_instance;
     static bool s_everInitialized;
+
+    /// <summary>正式 AppID（必须与 steam_appid.txt 一致）。</summary>
+    const uint AppIdValue = 5694430u;
 
     /// <summary>SteamAPI 是否初始化成功（Steam 没开时为 false，所有 Steam 功能据此降级）。</summary>
     public static bool Initialized { get; private set; }
@@ -63,8 +66,9 @@ public class SteamManager : MonoBehaviour
         // RestartAppIfNecessary 必须尽早执行：Steam 未运行时拉起客户端重启游戏，本次进程应退出。
         try
         {
-            if (SteamAPI.RestartAppIfNecessary(AppId_t.Invalid))
+            if (SteamAPI.RestartAppIfNecessary(new AppId_t(AppIdValue)))
             {
+                Debug.Log("[Steam] 非 Steam 启动，已请求通过 Steam 客户端重启游戏，本进程退出");
                 Application.Quit();
                 return;
             }
@@ -88,7 +92,7 @@ public class SteamManager : MonoBehaviour
 
         if (!SteamAPI.Init())
         {
-            Debug.LogWarning("[Steam] SteamAPI.Init() 失败（Steam 未登录/未授权该 AppID），本次运行使用纯本地模式");
+            Debug.LogWarning($"[Steam] SteamAPI.Init() 失败（Steam 未登录/未授权 AppID {AppIdValue}），本次运行使用纯本地模式；云开关状态：{CloudStatusText()}");
             yield break;
         }
 
@@ -98,10 +102,27 @@ public class SteamManager : MonoBehaviour
         m_warningHook = new SteamAPIWarningMessageHook_t(OnDebugTextHook);
         SteamClient.SetWarningMessageHook(m_warningHook);
 
-        Debug.Log("[Steam] SteamAPI 初始化成功（成就/云存档可用）");
+        Debug.Log($"[Steam] SteamAPI 初始化成功（AppID {AppIdValue}，成就/云存档可用）；云开关状态：{CloudStatusText()}");
 
         // 初始化前（首帧生成鱼/放置珊瑚）触发的成就先记在本地 pending，这里补发
         SteamAchievements.FlushPending();
+    }
+
+    /// <summary>
+    /// 打印玩家/游戏级别的云同步开关，用于判断云存档是否被关闭。
+    /// Steam 未初始化时这些接口会抛异常，这里静默降级为「无法查询」。
+    /// </summary>
+    static string CloudStatusText()
+    {
+        try
+        {
+            return $"IsCloudEnabledForAccount={SteamRemoteStorage.IsCloudEnabledForAccount()}，" +
+                   $"IsCloudEnabledForApp={SteamRemoteStorage.IsCloudEnabledForApp()}";
+        }
+        catch (System.Exception e)
+        {
+            return $"无法查询（{e.Message}）";
+        }
     }
 
     [AOT.MonoPInvokeCallback(typeof(SteamAPIWarningMessageHook_t))]

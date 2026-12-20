@@ -91,21 +91,33 @@ public class FishJournalPage : MonoBehaviour
     {
         var keys = CollectFoundKeys();
 
+        // 存档里记录过的鱼种也要删旧标记：图鉴页/生成器可能因为热更换预制体、
+        // 鱼种下架而扫不到它的 key，残留标记会在下次读档被 MigrateLegacyFoundMarks 灌回图鉴。
+        foreach (string name in GameStats.GetSeenFishSnapshot())
+            if (!string.IsNullOrEmpty(name)) keys.Add(FoundPrefix + name);
+
         foreach (var k in keys) PlayerPrefs.DeleteKey(k);
         s_registeredKeys.Clear();
         PlayerPrefs.Save();
         Debug.Log($"[FishJournalPage] 已清除 {keys.Count} 个 FishFound_* 图鉴标记");
     }
 
+    // 旧标记迁移只许成功一次：迁完后写这个标记，之后图鉴只认 save.json 的 seenFish。
+    // 否则清档（或一键打包清空 save.json）后残留的 FishFound_* 会在每次读档被重新并回
+    // GameStats.seenFish，图鉴又亮回清档前的样子（= 清除记录没生效）。
+    const string MigratedKey = "FishFound_MigratedV1";
+
     /// <summary>
     /// 旧存档迁移：把 PlayerPrefs 里的 FishFound_* 旧解锁标记并入 GameStats.seenFish，
     /// 让老玩家读档后图鉴里已经见过的鱼直接是亮的。
     /// 只认当前图鉴页/珊瑚生成器里真实存在的鱼种，且必须有实际标记（不会凭空点亮）；
-    /// 只登记图鉴、不解锁 Steam 成就。成功读档后调用一次即可（重复调用无副作用）。
+    /// 只登记图鉴、不解锁 Steam 成就。仅在首次运行时执行一次，之后以存档为准。
     /// </summary>
     /// <returns>本次新并入的鱼种数量。</returns>
     public static int MigrateLegacyFoundMarks()
     {
+        if (PlayerPrefs.GetInt(MigratedKey, 0) == 1) return 0;   // 已迁移过：不再读旧标记
+
         int migrated = 0;
         foreach (string fullKey in CollectFoundKeys())
         {
@@ -122,6 +134,10 @@ public class FishJournalPage : MonoBehaviour
 
         if (migrated > 0)
             Debug.Log($"[FishJournalPage] 旧图鉴标记迁移：{migrated} 种鱼并入已见列表");
+
+        // 无论有没有迁出东西都记为“已迁移”，避免之后残留/新建的旧标记再把图鉴点亮
+        PlayerPrefs.SetInt(MigratedKey, 1);
+        PlayerPrefs.Save();
         return migrated;
     }
 

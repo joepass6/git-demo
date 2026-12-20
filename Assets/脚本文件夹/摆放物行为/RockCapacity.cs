@@ -34,10 +34,15 @@ public class RockCapacity : MonoBehaviour
     int used;                       // 已放置数量（enabled ObjectSpawner）
 
     // ===== 石头子物体高亮状态追踪 =====
-    // 记录每次 SetVisible(true) 时被我们临时激活 + 抬层级的子物体，
-    // SetVisible(false) 时只恢复这些（不动策划本来就 active 的子物体）
-    HashSet<GameObject> activatedChildren = new HashSet<GameObject>();
+    // 记录高亮前每个直接子物体原本的 activeSelf（含美术默认隐藏的白色"点亮"剪影），
+    // 以及被临时抬过 sortingOrder 的 SpriteRenderer。
+    // 恢复时按记录原样写回，而不是"只把临时激活的关掉"：
+    // 万一中途漏掉一次还原、或同一个子物体被重复激活，下一次 SetVisible(false)
+    // 仍能按原始状态把石头彻底还原，不会出现白色剪影永久留在石头上的情况。
+    Dictionary<GameObject, bool> originalChildActive = new Dictionary<GameObject, bool>();
+    HashSet<GameObject> activatedChildren = new HashSet<GameObject>(); // 仅用于给描边壳排除"临时点亮的白色剪影"
     Dictionary<SpriteRenderer, int> originalChildOrders = new Dictionary<SpriteRenderer, int>();
+    bool childHighlighted;
 
     // ===== 搬家期间统计占用时要忽略的物体（正被搬起的珊瑚自己，否则它无法放回原石头）=====
     static GameObject carryIgnore;
@@ -227,6 +232,15 @@ public class RockCapacity : MonoBehaviour
         if (visible)
         {
             if (!ResolveUILabel()) return;
+
+            // 上一块石头的高亮没收尾（面板关闭 / 翻页 / 脚本被禁用等）时先还原它：
+            // 保证场景里最多只有"当前悬停"这一块是亮的，也顺手清掉残留的白色
+            if (currentShown != null && currentShown != this)
+            {
+                currentShown.HighlightChildren(false);
+                currentShown.ApplyOutline(false);
+            }
+
             currentShown = this;
             RefreshLabel();
             uiLabelGo.SetActive(true);
@@ -237,26 +251,32 @@ public class RockCapacity : MonoBehaviour
         }
         else
         {
-            // 只有"当前正显示的是我"时才收起：接触点从一块石头切到另一块时，
+            // 高亮/白色剪影属于这块石头本身：即使共享 UI 正显示的是另一块石头，
+            // 也必须还原自己，否则切换时漏掉一次就会"一直白着回不去"
+            HighlightChildren(false);
+
+            // 只有"当前正显示的是我"时才收起共享 UI：接触点从一块石头切到另一块时，
             // 旧石头的 SetVisible(false) 不能把新石头刚刷出的数字关掉
             if (currentShown != this) return;
             currentShown = null;
             if (uiLabelGo != null) uiLabelGo.SetActive(false);
-
-            // ===== 恢复之前激活的子物体 =====
-            HighlightChildren(false);
         }
     }
 
     /// <summary>
-    /// visible=true：激活岩石所有默认 inactive 的子物体，并把它们的 SpriteRenderer.sortingOrder
-    /// 抬到父岩石 +10，保证显示在最上层。
-    /// visible=false：恢复之前由本组件激活的子物体状态和层级。
+    /// visible=true：激活岩石所有默认 inactive 的子物体（美术的白色"点亮"剪影），并把它们的
+    /// SpriteRenderer.sortingOrder 抬到父岩石 +10，保证显示在最上层。
+    /// visible=false：按高亮前记录的原始 activeSelf / sortingOrder 原样恢复。
+    /// 幂等：重复 true 不会用"已点亮后的状态"覆盖原始记录；重复 false 也不会误伤其它子物体。
     /// </summary>
     void HighlightChildren(bool visible)
     {
         if (visible)
         {
+            // 已经处于高亮：保留上一次记录的原始状态，不能清掉重记
+            // （此刻白色剪影已经是激活的，重记后 false 就永远关不掉它 —— 这正是"石头一直白着"的根因）
+            if (childHighlighted) return;
+
             // 缓存父岩石的 sortingOrder（取自身所有 SpriteRenderer 里最大的）
             SpriteRenderer[] parentSrs = GetComponentsInChildren<SpriteRenderer>(true);
             int parentOrder = -9999;
@@ -266,15 +286,17 @@ public class RockCapacity : MonoBehaviour
             }
             if (parentOrder == -9999) parentOrder = 0;
 
-            // 遍历所有子物体（含未激活），激活那些默认 inactive 的 + 抬层级
+            // 遍历所有子物体（含未激活），记下原始 activeSelf，激活默认 inactive 的 + 抬层级
+            originalChildActive.Clear();
             activatedChildren.Clear();
             originalChildOrders.Clear();
 
             for (int i = 0; i < transform.childCount; i++)
             {
                 GameObject child = transform.GetChild(i).gameObject;
-                bool wasInactive = !child.activeSelf;
-                if (wasInactive)
+                bool wasActive = child.activeSelf;
+                originalChildActive[child] = wasActive;
+                if (!wasActive)
                 {
                     child.SetActive(true);
                     activatedChildren.Add(child);
@@ -288,19 +310,35 @@ public class RockCapacity : MonoBehaviour
                     sr.sortingOrder = parentOrder + 10;
                 }
             }
+
+            childHighlighted = true;
         }
         else
         {
-            // 恢复子物体 active 状态
-            foreach (var child in activatedChildren)
-                if (child != null) child.SetActive(false);
+            // 恢复子物体 active 状态（按高亮前的原始值，而不是反着猜）
+            foreach (var kv in originalChildActive)
+                if (kv.Key != null) kv.Key.SetActive(kv.Value);
+            originalChildActive.Clear();
             activatedChildren.Clear();
 
             // 恢复 sortingOrder
             foreach (var kv in originalChildOrders)
                 if (kv.Key != null) kv.Key.sortingOrder = kv.Value;
             originalChildOrders.Clear();
+
+            childHighlighted = false;
         }
+    }
+
+    /// <summary>该渲染器是否属于高亮时被临时点亮的白色剪影（描边壳要跳过它）</summary>
+    bool IsUnderActivatedChild(Transform t)
+    {
+        foreach (var child in activatedChildren)
+        {
+            if (child == null) continue;
+            if (t == child.transform || t.IsChildOf(child.transform)) return true;
+        }
+        return false;
     }
 
     /// <summary>给/撤某块石头的白色描边（拖拽和搬家接触提亮时调用）。没挂组件的物体忽略</summary>
@@ -336,6 +374,10 @@ public class RockCapacity : MonoBehaviour
             foreach (SpriteRenderer sr in srs)
             {
                 if (sr == null || sr.sprite == null) continue;
+
+                // 高亮时被临时点亮的白色剪影不建壳：它本身就是白色亮图，
+                // 再套一圈放大的白壳会多出一层错位的白边（还会被抬到最上层）
+                if (IsUnderActivatedChild(sr.transform)) continue;
 
                 int shellOrder = sr.sortingOrder - 1;
 

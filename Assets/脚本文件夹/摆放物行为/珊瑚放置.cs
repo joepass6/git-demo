@@ -259,6 +259,9 @@ public class DragAndPlaceSystem : MonoBehaviour
         all.Remove(this);
         // 反馈动画会改文本的字号/位置/颜色，被禁用时协程会中断，这里先把它们恢复到基准
         StopAllRequirementFeedback();
+        // 拖动中被面板关闭 / 翻页（所在页 SetActive(false)）时：本脚本不再 Update，
+        // 必须先把悬停石头的容量 UI + 白色高亮 + 描边收干净，否则石头会一直白着回不去
+        HideHoverRock();
         // 拖动中被面板关闭/禁用时 Update 不再执行，预览体会永久残留，这里兜底销毁
         if (currentDragObject != null)
         {
@@ -964,6 +967,15 @@ public class DragAndPlaceSystem : MonoBehaviour
         }
     }
 
+    /// <summary>收起当前悬停石头的容量 UI + 白色高亮 + 描边，并清空悬停记录（幂等）</summary>
+    void HideHoverRock()
+    {
+        if (currentHoverRock == null) return;
+        RockCapacity.SetVisible(currentHoverRock, false);
+        RockCapacity.SetOutline(currentHoverRock, false);
+        currentHoverRock = null;
+    }
+
     void EndDrag()
     {
         Debug.Log("[DragAndPlace] EndDrag 结束拖拽!");
@@ -973,13 +985,8 @@ public class DragAndPlaceSystem : MonoBehaviour
         // 记下预览时高亮的那块：容量判定和落位都要和"看到的"一致
         GameObject preferredRock = currentHoverRock;
 
-        // ===== 隐藏 RockCapacity 的容量提示和描边 =====
-        if (currentHoverRock != null)
-        {
-            RockCapacity.SetVisible(currentHoverRock, false);
-            RockCapacity.SetOutline(currentHoverRock, false);
-            currentHoverRock = null;
-        }
+        // ===== 隐藏 RockCapacity 的容量提示和描边（含白色高亮还原）=====
+        HideHoverRock();
 
         // 松开后恢复原本颜色
         RestoreColor();

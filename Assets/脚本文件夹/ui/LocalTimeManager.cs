@@ -272,6 +272,20 @@ public class LocalTimeManager : MonoBehaviour
             }
         }
 
+        // 关闭分支：目标自己有关闭动效时交给它（鱼图鉴 = 先向上收起、动画结束再隐藏）
+        // ClosePanel 内部若播不成（动效关闭 / 未激活 / 动效被打断后已自行还原）会立刻 SetActive(false)，
+        // 所以这里不存在“点了徽章没反应”的死路。
+        if (!shouldOpen)
+        {
+            var pager = pair.targetObject.GetComponent<FishInfoPager>();
+            if (pager != null)
+            {
+                pager.ClosePanel();
+                OnButtonClicked?.Invoke(index);   // 保留原教程事件钩子
+                return;
+            }
+        }
+
         pair.targetObject.SetActive(shouldOpen);
 
         // 触发教程事件钩子

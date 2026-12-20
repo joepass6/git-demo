@@ -1515,7 +1515,9 @@ public class DesktopWindowController : MonoBehaviour
     //   注意 UiBaseScaleRatio 改为 1.08（2026-12-17）后 ws=0.75 时 sf=1.096，画布值随之变小
     //   （≈444.6），但像素位置由世界投影决定、不受 sf 影响，所以放大 UI 与上移面板互不干扰。
     // 2026-12-12 追加手调：x 再左移 6px（ws=0.75 时 1 世界单位=113.84px）：-0.1036 - 6÷113.84 = -0.1563。
-    static readonly Vector2 面板世界微调 = new Vector2(-0.1563f, -0.2002f);
+    // 2026-12-19 追加手调：用户要求「打包版整块再往上」，y 再上移 25px（ws=0.75 时 1 世界单位=113.84px）：
+    //   -0.2002 + 25÷113.84 = 0.0194（x 不变）。
+    static readonly Vector2 面板世界微调 = new Vector2(-0.1563f, 0.0194f);
 
     /// <summary>
     /// 时钟想钉到的世界点：塔主体中心 x + 取景包围盒顶边 y − 顶部留白，返回值相对 centerTarget。

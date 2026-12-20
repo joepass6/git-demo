@@ -323,23 +323,37 @@ public class 鱼运动 : MonoBehaviour
     private GameObject sourcePrefab;   // 来源预制体（回池分组用，池化生成时记录）
     private float lifeEndTime;         // 存活结束的绝对时间戳（Time.time + 存活秒数）
 
-    // ==================== 缩小窗隐藏期间的产出补偿 ====================
-    // 最小档会把「场景」整根 SetActive(false)，鱼的 Update 停止，掉落计时与寿命计时都停摆。
-    // 恢复时按隐藏时长补回计时，并在原位补发掉落物（隐藏期间不生成任何可见物体）。
+    // ==================== 缩小窗/挂坠隐藏期间的产出 ====================
+    // 最小档（缩小窗 / 挂件）与挂坠形态会把「场景」整根 SetActive(false)，鱼的 Update 停止，
+    // 掉落计时与寿命计时一起停摆。这里按隐藏时长把掉落计时补回来：
+    // 隐藏期本该产出的掉落一个都不丢，回到普通窗口后分帧补发（不瞬间爆量）。
     static float s_隐藏开始 = -1f;
     static float s_上次隐藏时长;
     static int s_隐藏世代;
 
-    const int 恢复最多补发 = 3;       // 单条鱼一次恢复最多补发 3 个，避免恢复瞬间爆量
-    const int 整次恢复最多补发 = 12;  // 一次恢复全场合计上限，防止鱼多时一次性堆满屏
+    // 隐藏开始时还活着的鱼：只有它们真被隐藏过，才吃这次隐藏时长的产出补偿。
+    // 池里的鱼、恢复之后才生成的鱼没经历过隐藏，补了就会凭空多出几十上百个掉落。
+    static readonly HashSet<鱼运动> s_隐藏时存活 = new HashSet<鱼运动>();
+
+    const int 恢复最多补发 = 3;         // 单条鱼每帧最多补发 3 个（只是节奏，超出部分留到下一帧，不再丢弃）
+    const int 整次恢复最多补发 = 12;    // 每帧全场合计上限（只是节奏，超出部分留到下一帧，不再丢弃）
+    const int 隐藏期单鱼最多积压 = 10;  // 长时间挂机兜底：单条鱼的积压上限，避免一次恢复堆满屏
+    const int 隐藏期全场最多积压 = 60;  // 长时间挂机兜底：一次恢复全场的积压上限
     static int s_补发帧 = -1;
     static int s_补发数;
+    static int s_待补发名额;
     bool 已初始化;
     int 已补偿隐藏世代 = -1;
 
     public static void 记录隐藏开始()
     {
-        if (s_隐藏开始 < 0f) s_隐藏开始 = Time.unscaledTime;
+        if (s_隐藏开始 >= 0f) return;
+        s_隐藏开始 = Time.unscaledTime;
+
+        // 趁还没被失活，记下这次真正会被隐藏的鱼（池里待复用的 inactive 鱼不算）
+        s_隐藏时存活.Clear();
+        foreach (鱼运动 f in aliveFish)
+            if (f != null && f.已初始化 && f.gameObject.activeInHierarchy) s_隐藏时存活.Add(f);
     }
 
     public static void 记录隐藏结束()
@@ -348,6 +362,11 @@ public class 鱼运动 : MonoBehaviour
         s_上次隐藏时长 = Time.unscaledTime - s_隐藏开始;
         s_隐藏开始 = -1f;
         s_隐藏世代++;
+        s_待补发名额 = 隐藏期全场最多积压;
+
+        // 恢复后相机正交尺寸/视口已回到普通档（最小档的视口世界范围是正常档的数倍），
+        // 掉落区域缓存必须作废重算，否则补发的第一波会按旧视口落在画面外。
+        清空掉落区域缓存();
     }
 
     private void OnEnable()
@@ -361,13 +380,16 @@ public class 鱼运动 : MonoBehaviour
         if (已补偿隐藏世代 == s_隐藏世代) return;
         已补偿隐藏世代 = s_隐藏世代;
 
+        // 没被这次隐藏关掉过的鱼（池里待复用 / 恢复后新生成）不补
+        if (!s_隐藏时存活.Contains(this)) return;
+
         float 隐藏秒 = s_上次隐藏时长;
         if (隐藏秒 <= 0.1f) return;
 
         // 寿命顺延：不因隐藏期间“超时”而被回池（否则恢复瞬间鱼先消失，补发也丢了）
         if (lifeEndTime > 0f) lifeEndTime += 隐藏秒;
 
-        // 掉落计时补回
+        // 掉落计时补回：隐藏期间本该产出的量全部记账，不再被“防爆量”直接丢掉
         dropTimer += 隐藏秒;
         if (dropInterval <= 0.01f) return;
 
@@ -375,8 +397,18 @@ public class 鱼运动 : MonoBehaviour
         if (次 <= 0) return;
 
         dropTimer -= 次 * dropInterval;
+
+        // 只受“长时间挂机”的积压上限约束（一次性恢复最多 60 个，单鱼 10 个）
+        int 实发 = Mathf.Min(次, Mathf.Min(隐藏期单鱼最多积压, Mathf.Max(0, s_待补发名额)));
+        s_待补发名额 -= 实发;
+        if (实发 <= 0) return;
+        if (实发 < 次)
+            Debug.LogWarning($"[{name}] 缩小窗隐藏 {隐藏秒:F1}s 应补 {次} 个掉落，受积压上限限制本次补 {实发} 个");
+        else
+            Debug.Log($"[{name}] 缩小窗隐藏 {隐藏秒:F1}s → 补发 {实发} 个掉落");
+
         // 不在 OnEnable 当帧生成：等相机/视口恢复一帧后再补发，落点才正确
-        待补发掉落 = Mathf.Min(次, 恢复最多补发);
+        待补发掉落 = 实发;
         待补发起始帧 = Time.frameCount;
     }
 
@@ -468,19 +500,20 @@ public class 鱼运动 : MonoBehaviour
         // 本体的 sortingLayer/order 可能被子类动态改（椭圆轨道/轨道环绕的遮挡换层），每帧同步给粒子
         同步特效排序();
 
-        // 缩小窗恢复后的补发掉落（延后一帧，等相机/视口恢复）
+        // 缩小窗/挂坠恢复后的补发掉落（延后一帧，等相机/视口恢复）。
+        // 分帧发：单鱼每帧最多 3 个、全场每帧最多 12 个；超出的留到下一帧继续发，绝不丢弃。
         if (待补发掉落 > 0 && Time.frameCount > 待补发起始帧 + 1)
         {
-            int n = 待补发掉落;
-            待补发掉落 = 0;
             if (s_补发帧 != Time.frameCount)
             {
                 s_补发帧 = Time.frameCount;
                 s_补发数 = 0;
             }
+            int n = Mathf.Min(待补发掉落, 恢复最多补发);
             for (int i = 0; i < n && s_补发数 < 整次恢复最多补发; i++)
             {
                 s_补发数++;
+                待补发掉落--;
                 Drop();
             }
         }
@@ -790,6 +823,13 @@ public class 鱼运动 : MonoBehaviour
     static Bounds? s_validDropBounds;
     static float s_boundsCacheTime;
     const float BoundsRefreshInterval = 3f; // 每 3 秒刷新一次（珊瑚可能被移动）
+
+    /// <summary>作废有效掉落区域缓存：窗口档位/相机视口变化后立刻按新视口重算。</summary>
+    public static void 清空掉落区域缓存()
+    {
+        s_validDropBounds = null;
+        s_boundsCacheTime = 0f;
+    }
 
     /// <summary>检测位置是否和障碍物（Obstacle 或 extraObstacleTag）的碰撞体重叠</summary>
     bool IsPositionBlocked(Vector2 pos)
