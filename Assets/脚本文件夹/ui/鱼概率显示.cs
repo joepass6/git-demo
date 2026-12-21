@@ -21,6 +21,13 @@ public class FishJournalPage : MonoBehaviour
     public Image dropItemImage;               // 掉落物图片
     public TextMeshProUGUI pageNumberText;    // 页码
 
+    [Header("悬停信息卡 —— 图鉴 32 格统一")]
+    [Tooltip("旧版：把三块独立数值气泡收进鱼格右上角的深色卡片。图鉴已统一为单张 250x400 气泡卡，必须保持关闭，否则卡片会被搬到 (118,190) 并关掉气泡底图")]
+    public bool 启用旧数值重排 = false;
+
+    [Tooltip("把卡片死死钉在本格正下方：每帧写回场景设计位置，不受悬停缩放/页面下落动画影响")]
+    public bool 卡面吸附 = true;
+
     // ===== 图鉴收集：哪些鱼被发现过 =====
     static readonly string FoundPrefix = "FishFound_";
     // 追踪所有登记过的 PlayerPrefs key（兼容 Unity 旧版本没有 PlayerPrefs.Count/GetKey）
@@ -143,8 +150,24 @@ public class FishJournalPage : MonoBehaviour
 
     void Reset() { AutoBind(); Refresh(); }
     void OnValidate() { AutoBind(); Refresh(); }
-    void OnEnable() { HotUpdateManager.Applied += Refresh; AutoBind(); Refresh(); }
-    void OnDisable() { HotUpdateManager.Applied -= Refresh; }
+    void OnEnable()
+    {
+        HotUpdateManager.Applied += Refresh;
+        HoverTooltip.OnHoverEnter -= 悬停提层;
+        HoverTooltip.OnHoverEnter += 悬停提层;
+        HoverTooltip.OnHoverExit -= 悬停还原层级;
+        HoverTooltip.OnHoverExit += 悬停还原层级;
+        缓存卡片基准();
+        AutoBind();
+        Refresh();
+    }
+    void OnDisable()
+    {
+        HotUpdateManager.Applied -= Refresh;
+        HoverTooltip.OnHoverEnter -= 悬停提层;
+        HoverTooltip.OnHoverExit -= 悬停还原层级;
+        还原层级(卡片父级);          // 悬停中被隐藏（翻页/关面板）也要把鱼格层级还回去
+    }
     void Start()   { AutoBind(); Refresh(); }
 
     void AutoBind()
@@ -350,6 +373,95 @@ public class FishJournalPage : MonoBehaviour
 
     Image m_statCard;
 
+    // ===== 悬停信息卡：锁死在本格正下方 + 悬停时提到本页最上层 =====
+    // 图鉴 32 格的气泡卡是「容器/Image」这一层（三行文字共用一张 250x400 卡）。
+    // 卡片本体在设计值上是“鱼格中心 + (-4.8,-290.8)”，运行时一律锁回设计值：
+    // 旧数值重排、HoverTooltip 的悬停钉住、页面下落动画都可能把这一层改走。
+    RectTransform 卡片;
+    RectTransform 卡片父级;
+    Vector2 卡片基准位置;
+    Vector3 卡片基准缩放;
+    Vector3 父级基准本地位置;
+    Vector3 父级基准缩放;
+    int 悬停前层级 = -1;
+
+    void 缓存卡片基准()
+    {
+        if (卡片 != null) return;
+        Transform img = transform.Find("Image");          // 容器/Image = 三行文字共用的气泡卡
+        if (img == null) return;
+        卡片 = img as RectTransform;
+        卡片父级 = transform as RectTransform;
+        if (卡片 != null) { 卡片基准位置 = 卡片.anchoredPosition; 卡片基准缩放 = 卡片.localScale; }
+        if (卡片父级 != null)
+        {
+            // 「容器」此刻可能已被 HoverTooltip 按 1/m 补偿过（悬停中重新激活时），
+            // 乘回 m 才是场景设计值；鱼格本身没缩放时 m=1，等于直接读设计值。
+            float m = 鱼格缩放();
+            父级基准本地位置 = 卡片父级.localPosition * m;
+            父级基准缩放 = 卡片父级.localScale * m;
+        }
+    }
+
+    /// <summary>本格「鱼N」当前的悬停放大倍数（设计值 1，悬停时 HoverTooltip 会写到 hoverScale）。</summary>
+    float 鱼格缩放()
+    {
+        Transform 鱼格 = transform.parent;
+        if (鱼格 == null) return 1f;
+        float m = 鱼格.localScale.x;
+        return m > 0.0001f ? m : 1f;
+    }
+
+    void LateUpdate()
+    {
+        if (!卡面吸附 || !Application.isPlaying) return;
+        缓存卡片基准();
+        if (卡片 == null || 卡片父级 == null) return;
+        if (!卡片.gameObject.activeInHierarchy) return;   // 卡片未显示（未悬停）时不动
+
+        // 卡片本体（容器/Image）：只在被搬走时才写回设计值，避免每帧无谓写入
+        if (卡片.anchoredPosition != 卡片基准位置) 卡片.anchoredPosition = 卡片基准位置;
+        if (卡片.localScale != 卡片基准缩放) 卡片.localScale = 卡片基准缩放;
+
+        var bg = 卡片.GetComponent<Image>();
+        if (bg != null && !bg.enabled) bg.enabled = true;  // 旧数值重排会关掉气泡底图
+
+        // 「容器」刚性贴住本格鱼格：按 1/m 反向补偿鱼格悬停放大的 m 倍。
+        //   世界尺寸 = m × (设计 ÷ m) = 设计（卡片永远是 250x400，不会被放大 1.1）
+        //   世界位置 = 鱼格当前位置 + 设计偏移（0,-6.4），随页面下落动画一起走
+        // 这样 HoverTooltip 把世界坐标冻在半空、旧数值重排把卡片搬到 (118,190)，
+        // 都会被这一帧的写回覆盖 → 8 页 32 格严格贴在自己格子正下方。
+        float m = 鱼格缩放();
+        Vector3 期望缩放 = 父级基准缩放 / m;
+        Vector3 期望位置 = 父级基准本地位置 / m;
+        if (卡片父级.localScale != 期望缩放) 卡片父级.localScale = 期望缩放;
+        if (卡片父级.localPosition != 期望位置) 卡片父级.localPosition = 期望位置;
+    }
+
+    void 悬停提层(HoverTooltip t)
+    {
+        if (t == null || 卡片父级 == null) return;
+        if (t.transform != transform.parent) return;      // 只认本格「鱼N」上的悬停
+        if (悬停前层级 < 0) 悬停前层级 = transform.parent.GetSiblingIndex();
+        transform.parent.SetAsLastSibling();              // 卡片不再被后绘制的鱼格/珊瑚图像盖住
+    }
+
+    void 悬停还原层级(HoverTooltip t)
+    {
+        if (t == null || 卡片父级 == null) return;
+        if (t.transform != transform.parent) return;
+        还原层级(卡片父级);
+    }
+
+    void 还原层级(RectTransform 父级)
+    {
+        if (父级 == null || 悬停前层级 < 0) return;
+        var 页 = 父级.parent;
+        int max = 页 != null ? 页.childCount - 1 : 悬停前层级;
+        父级.SetSiblingIndex(Mathf.Clamp(悬停前层级, 0, max));
+        悬停前层级 = -1;
+    }
+
     /// <summary>
     /// 图鉴里的“出现概率 / 停留时间 / 掉宝时间”原本是三个独立小气泡，挂在鱼格正下方。
     /// 三个气泡的底图是浅色的『气泡框』贴图，而数值文字是白色，叠在一起几乎看不见；
@@ -361,6 +473,9 @@ public class FishJournalPage : MonoBehaviour
     void ApplyReadableStatLayout()
     {
         if (!Application.isPlaying) return;
+        // 图鉴 32 格已统一成“三行共用一张 250x400 气泡卡”，这 32 格必须严格贴在各自鱼格正下方，
+        // 绝不能再走旧版“三块独立气泡”重排（旧版会把卡片搬到鱼格右上 (118,190) 并关掉气泡底图）。
+        if (!启用旧数值重排) return;
 
         Transform pProb  = probabilityText != null ? probabilityText.transform.parent : null;
         Transform pStay  = stayTimeText    != null ? stayTimeText.transform.parent    : null;

@@ -1,0 +1,102 @@
+﻿key,简体中文,繁体中文,English,德语,法语,西班牙语,俄语,日语,韩语
+转换,转换,轉換,Convert,Konvertieren,Convertir,Convertir,Конвертировать,変換,변환
+消耗100,消耗100,消耗100,Cost 100,Kosten 100,Coût 100,Costo 100,Стоимость 100,コスト100,비용 100
+拥有数量：0,拥有数量：0,擁有數量：0,Owned: 0,Besitz: 0,Possédé : 0,En propiedad: 0,В наличии: 0,所有数：0,보유 수: 0
+正式版解锁更多珊瑚,正式版解锁更多珊瑚,正式版解鎖更多珊瑚,Unlock more corals in the full version,Schalte mehr Korallen in der Vollversion frei,Débloquez plus de coraux dans la version complète,Desbloquea más corales en la versión completa,Разблокируйте больше кораллов в полной версии,フルバージョンでより多くのサンゴをアンロック,정식 버전에서 더 많은 산호를 잠금 해제하세요
+放大,放大,放大,Zoom In,Vergrößern,Agrandir,Acercar,Увеличить,拡大,확대
+缩小,缩小,縮小,Zoom Out,Verkleinern,Réduire,Alejar,Уменьшить,縮小,축소
+顺时针转,顺时针转,順時針轉,Rotate Clockwise,Im Uhrzeigersinn,Rotation horaire,Girar a la derecha,По часовой,時計回り,시계 방향
+翻转,翻转,翻轉,Flip,Spiegeln,Retourner,Voltear,Отразить,反転,뒤집기
+逆时针转,逆时针转,逆時針轉,Rotate Counterclockwise,Gegen den Uhrzeigersinn,Rotation antihoraire,Girar a la izquierda,Против часовой,反時計回り,반시계 방향
+关闭,关闭,關閉,Close,Schließen,Fermer,Cerrar,Закрыть,閉じる,닫기
+卖掉,卖掉,賣掉,Sell,Verkaufen,Vendre,Vender,Продать,売却,판매
+搬家,搬家,搬家,Move,Verschieben,Déplacer,Mover,Переместить,移動,이동
+音效音量,音效音量,音效音量,SFX Volume,SFX-Lautstärke,Volume des effets,Volumen de efectos,Громкость эффектов,効果音の音量,효과음 볼륨
+背景音量,背景音量,背景音量,Music Volume,Musik-Lautstärke,Volume de la musique,Volumen de música,Громкость музыки,音楽の音量,배경음악 볼륨
+清除存档,清除存档,清除存檔,Clear Save Data,Spielstand löschen,Effacer la sauvegarde,Borrar guardado,Удалить сохранение,セーブデータ削除,저장 데이터 삭제
+语言,语言,語言,Language,Sprache,Langue,Idioma,Язык,言語,언어
+感谢名单,感谢名单,感謝名單,Credits,Credits,Crédits,Créditos,Титры,クレジット,크레딧
+场上没有鱼！,场上没有鱼！,場上沒有魚！,No fish in the tank!,Keine Fische im Becken!,Aucun poisson dans le bassin !,¡No hay peces en el tanque!,В аквариуме нет рыб!,水槽に魚がいません！,수조에 물고기가 없습니다!
+加入玩家社区,加入玩家社区,加入玩家社群,Join the Community,Community beitreten,Rejoindre la communauté,Unirse a la comunidad,Вступить в сообщество,コミュニティに参加,커뮤니티 가입
+退出游戏,退出游戏,退出遊戲,Quit Game,Spiel beenden,Quitter le jeu,Salir del juego,Выйти из игры,ゲーム終了,게임 종료
+fz,放置,放置,Place,Platzieren,Placer,Colocar,Разместить,配置,배치
+现有数量：{0},现有数量：{0},現有數量：{0},Owned: {0},Besitz: {0},Possédé : {0},En propiedad: {0},В наличии: {0},所持数：{0},보유 수: {0}
+需要数量：{0},需要数量：{0},需要數量：{0},Required: {0},Benötigt: {0},Requis : {0},Necesario: {0},Требуется: {0},必要数：{0},필요 수: {0}
+拥有数量：{0},拥有数量：{0},擁有數量：{0},Owned: {0},Besitz: {0},Possédé : {0},En propiedad: {0},В наличии: {0},所有数：{0},보유 수: {0}
+可以放置{0},可以放置{0},可以放置{0},Can place {0},Verfügbar: {0},Placeable : {0},Disponible: {0},Можно разместить: {0},配置可能 {0},배치 가능 {0}
+已放置{0},已放置{0},已放置{0},Placed {0},Platziert: {0},Placé : {0},Colocado: {0},Размещено: {0},配置済み {0},배치 완료 {0}
+珊瑚调节,珊瑚调节,珊瑚調節,Adjust Coral,Koralle anpassen,Ajuster le corail,Ajustar coral,Настройка коралла,サンゴ調整,산호 조정
+出现概率：,出现概率：,出現概率：,Spawn Rate:,Spawnrate:,Apparition:,Aparición:,Появление:,出現率：,등장 확률:
+掉宝时间：,掉宝时间：,掉寶時間：,Drop Time:,Drop-Zeit:,Intervalle:,Intervalo:,Выпадение:,ドロップ間隔：,드롭 간격:
+停留时间：,停留时间：,停留時間：,Stay Time:,Verweilzeit:,Présence:,Estancia:,Пребывание:,滞在時間：,체류 시간:
+教程,教程,教程,Tutorial,Tutorial,Tutoriel,Tutorial,Учебник,チュートリアル,튜토리얼
+开机自启动,开机自启动,開機自啟動,Auto Start,Autostart,Démarrage automatique,Autoinicio,Автозагрузка,自動起動,자동 시작
+神明显示开关,神明显示开关,神明顯示開關,Show Deity,Gottheit anzeigen,Afficher la divinité,Mostrar deidad,Показывать божество,神様を表示,신 표시
+可放置,可放置,可放置,Placeable,Platzierbar,Placeable,Colocable,Можно разместить,配置可能,배치 가능
+鱼图鉴,鱼图鉴,魚圖鑑,Fish Journal,Fisch-Enzyklopädie,Journal des poissons,Atlas de peces,Журнал рыб,魚図鑑,물고기 도감
+已放满！,已放满！,已放滿！,Full!,Voll!,Plein!,¡Lleno!,Полно!,満杯！,가득 찼습니다!
+现有宝物：,现有宝物：,現有寶物：,Owned:,Bestand:,En stock :,En stock:,Наличие:,現在の宝物：,현재 보물:
+需要的宝物：,需要的宝物：,需要的寶物：,Required:,Benötigt:,Requis :,Requerido:,Требуется:,必要な宝物：,필요한 보물:
+消耗：,消耗：,消耗：,Cost:,Kosten:,Coût:,Costo:,Стоимость:,コスト：,비용:
+设置,设置,設置,Settings,Einstellungen,Paramètres,Ajustes,Настройки,設定,설정
+是否置顶,是否置顶,是否置頂,Always on Top,Immer im Vordergrund,Toujours au premier plan,Siempre arriba,Всегда поверх,常に最前面,항상 위에 표시
+一键缩放,一键缩放,一鍵縮放,Quick Zoom,Schnellzoom,Zoom rapide,Zoom rápido,Быстрое масштабирование,クイックズーム,빠른 줌
+珊瑚选择界面,珊瑚选择界面,珊瑚選擇介面,Coral Selection,Korallenauswahl,Sélection de corail,Selección de coral,Выбор коралла,サンゴ選択,산호 선택
+多余宝物交换,多余宝物交换,多餘寶物交換,Excess Treasure Swap,überschüssiger Schatztausch,échange de trésors excédentaires,Intercambio de tesoros excedentes,Обмен лишними сокровищами,余剰宝物交換,잉여 보물 교환
+多余的鱼宝转换,多余的鱼宝转换,多餘的魚寶轉換,Convert Excess Fish Treasures,Überschüssige Fischschätze konvertieren,Convertir les trésors de poissons excédentaires,Convertir tesoros de peces excedentes,Конвертировать лишние сокровища рыб,余った魚の宝物を変換,남는 물고기 보물 변환
+英语,英语,英語,English,Englisch,Anglais,Inglés,Английский,英語,영어
+日语,日语,日語,Japanese,Japanisch,Japonais,Japonés,Японский,日本語,일본어
+韩语,韩语,韓語,Korean,Korean,Koréen,Coreano,Корейский,韓国語,한국어
+德语,德语,德語,German,Deutsch,Allemand,Alemán,Немецкий,ドイツ語,독일어
+法语,法语,法語,French,Französisch,Français,Francés,Французский,フランス語,프랑스어
+俄语,俄语,俄語,Russian,Russisch,Russe,Ruso,Русский,ロシア語,러시아어
+繁体,繁体,繁體,Traditional Chinese,Traditionelles Chinesisch,Chinois traditionnel,Chino tradicional,Традиционный китайский,繁体字,중국어 번체
+简中,简中,簡中,Simplified Chinese,Vereinfachtes Chinesisch,Chinois simplifié,Chino simplificado,Упрощенный китайский,簡体字,중국어 간체
+西班牙语,西班牙语,西班牙語,Spanish,Spanisch,Espagnol,Español,Испанский,スペイン語,스페인어
+随机宝物数量：{0},随机宝物数量：{0},隨機寶物數量：{0},Random Treasures: {0},Zufällige Schätze: {0},Trésors aléatoires : {0},Tesoros aleatorios: {0},Случайные сокровища: {0},ランダム宝物：{0},랜덤 보물: {0}
+放大,放大,放大,Zoom In,Vergrößern,Agrandir,Acercar,Увеличить,拡大,확대
+缩小,缩小,縮小,Zoom Out,Verkleinern,Réduire,Alejar,Уменьшить,縮小,축소
+逆时针转,逆时针转,逆時針轉,Rotate Counterclockwise,Gegen den Uhrzeigersinn,Rotation antihoraire,Girar a la izquierda,Против часовой,反時計回り,반시계 방향
+退出游戏,退出游戏,退出遊戲,Quit Game,Spiel beenden,Quitter le jeu,Salir del juego,Выйти из игры,ゲーム終了,게임 종료
+设置,设置,設置,Settings,Einstellungen,Paramètres,Ajustes,Настройки,設定,설정
+是否置顶,是否置顶,是否置頂,Always on Top,Immer im Vordergrund,Toujours au premier plan,Siempre arriba,Всегда поверх,常に最前面,항상 위에 표시
+一键\n缩放,一键缩放,一鍵縮放,Quick Zoom,Schnellzoom,Zoom rapide,Zoom rápido,Быстрое масштабирование,クイックズーム,빠른 줌
+珊瑚\n选择\n界面,珊瑚选择界面,珊瑚選擇介面,Coral Selection,Korallenauswahl,Sélection de corail,Selección de coral,Выбор коралла,サンゴ選択,산호 선택
+随机宝物数量：0,随机宝物数量：0,隨機寶物數量：0,Random Treasures: 0,Zufällige Schätze: 0,Trésors aléatoires : 0,Tesoros aleatorios: 0,Случайные сокровища: 0,ランダム宝物：0,랜덤 보물: 0
+消耗：,消耗：,消耗：,Cost:,Kosten:,Coût:,Costo:,Стоимость:,コスト：,비용:
+多余\n宝物\n交换,多余宝物交换,多餘寶物交換,Excess Treasure Swap,überschüssiger Schatztausch,échange de trésors excédentaires,Intercambio de tesoros excedentes,Обмен лишними сокровищами,余剰宝物交換,잉여 보물 교환
+是否显示神明,是否显示神明,是否顯示神明,Show Deity,Gottheit anzeigen,Afficher la divinité,Mostrar deidad,Показывать божество,神様を表示,신 표시
+下一页,下一页,下一頁,Next,Weiter,Suivant,Siguiente,Далее,次へ,다음
+上一页,上一页,上一頁,Previous,Zurück,Précédent,Anterior,Назад,前へ,이전
+不同的珊放在一起，会出现不同的鱼,不同的珊放在一起，会出现不同的鱼,不同的珊放在一起，會出現不同的魚,Different corals together attract different fish,Verschiedene Korallen zusammen bringen verschiedene Fische hervor,Différents coraux ensemble font apparaître différents poissons,Corales diferentes juntos atraen peces diferentes,Разные кораллы рядом привлекают разных рыб,違うサンゴを一緒に置くと違う魚が現れます,다른 산호를 함께 두면 다른 물고기가 나타납니다
+不同的鱼宝可以买不同的珊瑚,不同的鱼宝可以买不同的珊瑚,不同的魚寶可以買不同的珊瑚,Different fish treasures can buy different corals,Mit verschiedenen Fischschätzen kaufst du verschiedene Korallen,Différents trésors de poissons achètent différents coraux,Diferentes tesoros de peces compran diferentes corales,Разные сокровища рыб покупают разные кораллы,違う魚の宝物で違うサンゴを買えます,다른 물고기 보물로 다른 산호를 살 수 있습니다
+自动产生鱼,自动产生鱼,自動產生魚,Auto-spawns fish,Erzeugt automatisch Fische,Génère automatiquement des poissons,Genera peces automáticamente,Автоматически создаёт рыб,自動で魚が発生,자동으로 물고기 생성
+点击场景中的掉落物，可以收集起来,点击场景中的掉落物，可以收集起来,點擊場景中的掉落物，可以收集起來,Click dropped items on the screen to collect them,Klicke auf heruntergefallene Gegenstände um sie einzusammeln,Cliquez sur les objets tombés à l'écran pour les ramasser,Haz clic en los objetos caídos para recogerlos,Нажимайте на выпавшие предметы чтобы собрать их,画面に落ちたアイテムをクリックすると集められます,화면에 떨어진 아이템을 클릭해 모을 수 있습니다
+等待一会，鱼会自动掉落宝物,等待一会，鱼会自动掉落宝物,等待一會，魚會自動掉落寶物,Wait a while and fish will drop treasures,Warte kurz dann lassen Fische Schätze fallen,Attendez un peu et les poissons lacheront des trésors,Espera un poco y los peces soltarán tesoros,Подождите немного и рыбы начнут ронять сокровища,しばらく待つと魚が宝物を落とします,잠시 기다리면 물고기가 보물을 떨어뜨립니다
+或者是海神的宝物,或者是海神的宝物,或者是海神的寶物,Or the Sea God's treasure,Oder der Schatz des Meergottes,Ou le trésor du Dieu des mers,O el tesoro del Dios del mar,Или сокровище Морского бога,または海神の宝物,또는 바다신의 보물
+宝物放入到气泡框内，就会获得海神边框,宝物放入到气泡框内，就会获得海神边框,寶物放入到氣泡框內，就會獲得海神邊框,Put treasures into the bubble slots to get the Sea God frame,Lege Schätze in die Blasenfelder um den Meergott-Rahmen zu erhalten,Placez des trésors dans les bulles pour obtenir le cadre du Dieu des mers,Coloca tesoros en las burbujas para obtener el marco del Dios del mar,Поместите сокровища в пузыри чтобы получить рамку Морского бога,宝物をバブル枠に入れると海神のフレームを獲得,보물을 버블 칸에 넣으면 바다신 테두리를 얻습니다
+边框海神就会出现！！！,边框海神就会出现！！！,邊框海神就會出現！！！,The Sea God frame will appear!!!,Der Meergott-Rahmen erscheint!!!,Le cadre du Dieu des mers apparaîtra !!!,¡El marco del Dios del mar aparecerá!,Рамка Морского бога появится!!!,海神のフレームが現れます！！！,바다신 테두리가 나타납니다!!!
+把珊瑚放置在变色的礁石上面,把珊瑚放置在变色的礁石上面,把珊瑚放置在變色的礁石上面,Place corals on the discolored rocks,Lege Korallen auf die verfärbten Felsen,Placez des coraux sur les rochers colorés,Coloca corales sobre las rocas decoloradas,Разместите кораллы на изменивших цвет камнях,色が変わった岩の上にサンゴを置きます,색이 변한 바위 위에 산호를 놓으세요
+觉得海神不好看的，可以在设置里关掉,觉得海神不好看的，可以在设置里关掉,覺得海神不好看的，可以在設定裡關掉,If you do not like the Sea God you can turn it off in Settings,Wenn dir der Meergott nicht gefällt kannst du ihn in den Einstellungen ausschalten,Si le Dieu des mers ne vous plaît pas vous pouvez le désactiver dans les réglages,Si no te gusta el Dios del mar puedes desactivarlo en Ajustes,Если вам не нравится Морской бог его можно отключить в настройках,海神が好みでない場合は設定でオフにできます,바다신이 마음에 들지 않으면 설정에서 끌 수 있습니다
+梧雨子,梧雨子,梧雨子,梧雨子,梧雨子,梧雨子,梧雨子,梧雨子,梧雨子,梧雨子
+音乐关闭,音乐关闭,音樂關閉,Music Off,Musik aus,Musique désactivée,Música desactivada,Музыка выключена,音楽オフ,음악 끄기
+任务栏,任务栏,工作列,Taskbar,Taskleiste,Barre des tâches,Barra de tareas,Панель задач,タスクバー,작업 표시줄
+返回,返回,返回,Back,Zurück,Retour,Volver,Назад,戻る,뒤로
+游戏,游戏,遊戲,Game,Spiel,Jeu,Juego,Игра,ゲーム,게임
+返回游戏,返回游戏,返回遊戲,Back to Game,Zurück zum Spiel,Retour au jeu,Volver al juego,Вернуться в игру,ゲームに戻る,게임으로 돌아가기
+我知道了,我知道了,我知道了,Got it,Verstanden,Compris,Entendido,Понятно,わかりました,알겠습니다
+等到小鱼产生宝物，把宝物收集起来就可以解锁更多珊瑚了,等到小鱼产生宝物，把宝物收集起来就可以解锁更多珊瑚了,等到小魚產生寶物，把寶物收集起來就可以解鎖更多珊瑚了,"Wait for the fish to produce treasures, then collect them to unlock more corals.","Warte, bis die Fische Schätze produzieren, und sammle sie, um mehr Korallen freizuschalten.","Attendez que les poissons produisent des trésors, puis récoltez-les pour débloquer plus de coraux.",Espera a que los peces produzcan tesoros y recógelos para desbloquear más corales.,"Дождитесь, пока рыбы создадут сокровища, и соберите их, чтобы открыть больше кораллов.",小魚が宝物を生み出すのを待ち、宝物を集めるとより多くのサンゴを解放できます。,물고기가 보물을 만들 때까지 기다렸다가 보물을 모으면 더 많은 산호를 잠금 해제할 수 있습니다.
+将珊瑚拖到石头上,将珊瑚拖到石头上,將珊瑚拖到石頭上,Drag the coral onto the rock,Ziehe die Koralle auf den Stein,Faites glisser le corail sur la roche,Arrastra el coral a la roca,Перетащите коралл на камень,サンゴを岩の上にドラッグ,산호를 돌 위로 드래그하세요
+添加愿望单,添加愿望单,加入願望清單,Add to Wishlist,Zur Wunschliste hinzufügen,Ajouter à la liste de souhaits,Añadir a la lista de deseos,Добавить в список желаемого,ウィッシュリストに追加,위시리스트에 추가
+是否变成挂件？,是否变成挂件？,是否變成掛件？,Become a pendant?,Als Anhänger anzeigen?,Devenir un pendentif ?,¿Convertir en colgante?,Сделать подвеской?,ペンダントにしますか？,펜던트로 만들까요?
+西班牙,西班牙,西班牙,Spanish,Spanisch,Espagnol,Español,Испанский,スペイン語,스페인어
+点击珊瑚界面按钮,点击珊瑚界面按钮,點擊珊瑚介面按鈕,Tap the Coral button,Tippe auf die Korallen-Schaltfläche,Appuyez sur le bouton Corail,Toca el botón Coral,Нажмите кнопку «Коралл»,サンゴボタンをタップ,산호 버튼을 탭하세요
+未知珊瑚,未知珊瑚,未知珊瑚,Unknown Coral,Unbekannte Koralle,Corail inconnu,Coral desconocido,Неизвестный коралл,不明なサンゴ,알 수 없는 산호
+coral_desc_澳大利亚沙群海葵,"珊瑚简介：
+游戏中每增加一个“澳大利亚沙群海葵”时，游戏中的“珊瑚”产生的鱼产出的“掉落物”翻倍","珊瑚簡介：
+遊戲中每增加一個「澳大利亞沙群海葵」時，遊戲中的「珊瑚」產生的魚產出的「掉落物」翻倍","Coral Info: For each additional ""Australian Sand Anemone"" in the game, the ""drop items"" produced by fish from ""Coral"" are doubled.",Korallen-Info: Für jede weitere „Australische Sandanemone“ im Spiel verdoppeln sich die von Fischen aus „Koralle“ erzeugten „Drops“.,"Infos corail : pour chaque « Anémone de sable australienne » supplémentaire dans le jeu, les « objets lâchés » produits par les poissons de « Corail » sont doublés.","Información del coral: por cada ""Anémona de arena australiana"" adicional en el juego, los ""objetos caídos"" que producen los peces de ""Coral"" se duplican.","О коралле: за каждую дополнительную «Австралийскую песчаную актинию» в игре «дроп» от рыб, создаваемых «Кораллом», удваивается.",サンゴ紹介：ゲーム内に「オーストラリアサンドアネモネ」が1つ増えるごとに、「サンゴ」から生まれる魚が落とす「ドロップ品」が2倍になります。,"산호 소개: 게임에 ""호주 모래 말미잘""이 하나 추가될 때마다 ""산호""에서 나오는 물고기가 생성하는 ""드롭 아이템""이 2배가 됩니다."
+窗口操作提示,拖动空白水区移动窗口 · 滚轮缩放,拖動空白水域移動視窗 · 滾輪縮放,Drag empty water to move · Scroll to zoom,Leere Wasserfläche ziehen zum Verschieben · Mausrad zum Zoomen,Glisser l'eau vide pour déplacer · Molette pour zoomer,Arrastra el agua vacía para mover · Rueda para zoom,Перетащите пустую воду для перемещения · Колесо для масштаба,空白の水をドラッグで移動 · ホイールでズーム,빈 물을 드래그해 이동 · 휠로 확대/축소
+缩进任务栏,缩进任务栏,縮到工作列,Minimize,Minimieren,Réduire,Minimizar,Свернуть,最小化,최소화
+回到游戏,回到游戏,回到遊戲,Resume,Fortsetzen,Reprendre,Reanudar,Продолжить,ゲームに戻る,게임으로 돌아가기
+静音,静音,靜音,Mute,Stumm,Muet,Silenciar,Без звука,ミュート,음소거
+关闭游戏,关闭游戏,關閉遊戲,Quit,Beenden,Quitter,Salir,Выйти,終了,종료

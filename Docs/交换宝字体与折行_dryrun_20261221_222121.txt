@@ -1,0 +1,223 @@
+交换宝面板 字体与折行 修复 dry-run
+时间：2026-12-21 22:21（Asia/Shanghai）
+工程：D:\桌面游戏海洞（Unity 编辑器处于打开状态，本次只改磁盘文件，不打包、不关编辑器）
+
+=====================================================================
+一、现象（玩家截图）
+=====================================================================
+英文界面下，交换宝面板里的两行文字：
+  1) “Random Treasures: 10”  —— 被挤成 3 行（Random / Treasures: / 10）
+  2) “Contains: 10”          —— 同一面板的拥有数量一格
+两行都是细笔画非像素字体，与周围像素美术/像素数字不一致。
+
+节点定位结论：
+  · “Random Treasures: 10” = 界面ui/显示面板/显示面板/珊瑚界面/珊瑚UI/交换/交换宝/交换到的数量
+  · “Contains: 10” 一类 = 界面ui/显示面板/显示面板/珊瑚界面/珊瑚UI/交换/交换宝/被交换物/拥有数量
+    （该格运行时被 交换宝.cs 的库存计数器写成纯数字，中文摆的原文是「拥有数量：\n0」，
+     英文表里现在译作 “Owned: {0}”；玩家包里的旧译名才是 Contains 一类写法）
+
+关于「包含数量 / Contains」字面量的核查（重要，避免改错节点）：
+  已检索 场景 + 全部 prefab + 4 个本地化 csv + 全部 .cs + Build 包体：
+  工程里不存在任何 “包含” / “Contains:” 文本或 key。当前工程里与该描述对应的就是「拥有数量」一格。
+  → 未凭空新建节点，也未改任何不存在的东西。
+
+=====================================================================
+二、现状取证：交换宝面板内 5 个 TMP 文本节点
+=====================================================================
+（字段均取自 Assets/场景.unity，字号/换行/矩形为场景序列化值）
+
+1) 交换到的数量  go=291505119  TMP comp=291505121
+   font      = f96eb889d5569cd49830c71f477db956  Assets/素材/UI/字体/VonwaonBitmap SDF.asset
+   fontSize  = 17.34   enableAutoSizing = 0   enableWordWrapping = 1   overflow = 0(Overflow)
+   m_text    = "得到数量：\n0"
+   Rect      = size 88.571 x 80.9028  pos (-7.4856, -111.421585)  anchor 0.5/0.5
+   LocalizedText comp=291505123 : tableName 空 / key "随机宝物数量：0" / useLanguageFont = 1
+
+2) 被交换物/拥有数量  go=1035576421  TMP comp=1035576423
+   font      = VonwaonBitmap SDF（同上）
+   fontSize  = 15.9    wrapping = 1   overflow = 0
+   m_text    = "拥有数量：\n0"
+   Rect      = size 82.4378 x 94.8452  pos (0.4191, -75.71298)
+   LocalizedText comp=1035576425 : tableName "ui" / key "拥有数量：0" / useLanguageFont = 1
+   ★ 运行时 交换宝.cs(注册数量文本) 用 DropItem.RegisterCounter(type, ugui, "{0}") 把整段文字覆盖成纯数字
+
+3) 转换按钮/消耗  go=232742630  TMP comp=232742632
+   font = VonwaonBitmap SDF   fontSize = 16    wrapping = 1
+   m_text = "消耗：\n"   Rect size -15.6361 x -57.6722（拉伸锚点 0..1）
+   LocalizedText comp=232742634 : tableName 空 / key 空（自动模式，查「消耗：」）/ useFont = 1
+
+4) 转换按钮/消耗的数字  go=1669789541  TMP comp=1669789543
+   font = VonwaonBitmap SDF   fontSize = 13.12   wrapping = 1
+   m_text = "100"  （纯数字）   Rect size -42.4736 x -62.4805（拉伸锚点）
+   LocalizedText comp=1669789545 : tableName 空 / key 空 / useLanguageFont = 1
+
+5) 交换/弹出页面/Text (TMP)  go=1164657059  TMP comp=1164657062（入口按钮“多余的鱼宝转换”）
+   font = 8f586378b4e144a9851e7b34d9b748ee  Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset
+   fontSize = 15.1   m_text = "多余的\n鱼宝\n转换"
+   LocalizedText : tableName ui / key 多余的鱼宝转换 / useFont = 1
+
+=====================================================================
+三、字体根因：不是交换宝被设成例外，而是全局非简中语言都用了一套非像素字体
+=====================================================================
+证据 1（配置）Assets/场景.unity 语言系统 LocalizationManager（comp 669334543）：
+  languageFonts[0..7]（英/德/法/西/日/韩/俄/繁）= fdc01db8ad87d3343b7d7b26e75a03b2
+      → Assets/Resources/Fonts/TerrarumSansBitmap SDF.asset
+  languageFonts[8]（简体中文）font = {fileID: 0}（空）
+代码 LocalizationManager.cs：BuildFontDictionary()/GetBuiltinFont() 里简体中文是显式例外
+  （「简体中文例外：槽位留空 = 明确不换字体」），其余 8 种语言统一取 TerrarumSansBitmap。
+
+证据 2（场景基数）全场景 565 个 LocalizedText 组件，useLanguageFont 全部 = 1，= 0 的 0 个。
+  → 交换宝这 4 个节点没有任何特殊设置，与其他所有本地化文本走同一条路径。
+
+证据 3（运行时日志 %LOCALAPPDATA%\Unity\Editor\Editor.log）
+  [多语言字体] English -> TerrarumSansBitmap SDF … ChineseSimplified -> (null)
+  [排版溢出] 界面ui/…/珊瑚UI/交换/交换宝/交换到的数量 / English / 实测宽 154.9 / 可用宽 88.6
+
+证据 4（字宽反推，确认它渲染时到底是哪套字体）
+  用三套字体资产的 advance 按 TMP 算法（fontScale = fontSize/pointSize，characterSpacing=6）计算
+  「Random Treasures: 0」在 fontSize 17.34 下的宽度：
+      TerrarumSansBitmap SDF  158.1 px   ← 与日志实测 154.9 相差 -2%（同字距/边距容差内）
+      LiberationSans SDF      191.5 px
+      VonwaonBitmap SDF       274.6 px
+  → 该节点运行时用的就是全局英文字体 TerrarumSansBitmap，根本不是例外节点。
+
+证据 5（字体本身不是像素字）
+  同一 otf 直接取样渲染对比：VonwaonBitmap.ttf 是点阵/像素字形；
+  TerrarumSansBitmap.otf 是细笔画几何无衬线（拉丁、中文都一样细），所以英文界面整体观感与简中不同。
+  且 VonwaonBitmap SDF 的字表只有 1141 字，缺西里尔（Д）× 韩文（보），
+  不能把俄语/韩语文本切到 VonwaonBitmap（会变成缺字方块）——这也是当初选 TerrarumSansBitmap 的原因。
+
+结论：
+  · 交换宝不是“被设了例外字体”；
+  · 是「全局 8 种语言 → TerrarumSansBitmap（非像素）」这条既有全局配置决定的；
+  · 因此本次不擅自全局换字体（用户硬规则）；只做“能按白名单落地、且不会造成缺字”的两件事：
+      (a) 纯数字节点退出本地化/字体切换 → 数字恢复像素字体；
+      (b) 译文简写，解决折行（不缩字号）。
+  · 若要让英文标签也变像素字，需要新增一套含拉丁+西里尔+韩文的像素字体资产并改 languageFonts，
+    属于全局改动，列为“待决策”，本次不做。
+
+=====================================================================
+四、白名单改动（场景：摘掉 2 个纯数字节点上的 LocalizedText；csv：1 行 7 个单元格）
+=====================================================================
+为什么要摘组件而不是只关 useLanguageFont：
+  LocalizationManager.ApplyAll() → RefreshAllActiveLocalizedTexts() 会对
+  “层级激活”的所有 LocalizedText 直接调 Refresh()，不看组件的 enabled；
+  只要组件还在，切语言时纯数字格仍会被翻译成 “Owned: 0” 并换成 TerrarumSansBitmap。
+  所以「纯数字不挂本地化、不换字体」只能靠摘掉组件实现（交换宝.cs 只用 TMP_Text 写数字，不依赖该组件）。
+
+[场景] Assets/场景.unity
+  S1  删除 comp 1035576425（界面ui/…/交换宝/被交换物/拥有数量 上的 LocalizedText）
+      同时从该 GameObject 的 m_Component 列表删掉 “- component: {fileID: 1035576425}”
+      理由：该格运行时由 交换宝.cs 用 DropItem.RegisterCounter(…, "{0}") 写成纯数字；
+            摘掉本地化后：不翻译、不换字体，永久保持场景里的 VonwaonBitmap 像素字体。
+  S2  删除 comp 1669789545（界面ui/…/交换宝/转换按钮/消耗的数字 上的 LocalizedText）
+      同时从该 GameObject 的 m_Component 列表删掉 “- component: {fileID: 1669789545}”
+      理由：文本是纯数字 “100”，该组件唯一作用就是把数字换成语言字体。
+  影响面：场景 LocalizedText 组件 565 → 563；两个组件 fileID 在场景里仅各有 2 处出现
+          （自身文档头 + 所属 GameObject 的组件列表），删除后无悬挂引用。
+
+[本地化] Assets/Resources/Localization/ui.csv
+  只改 key = 「随机宝物数量：0」这一行（节点 交换到的数量 的 key）的 7 个单元格，
+  保证在该节点可用宽 88.6px（rect 88.571 − margin 0）下每种语言都单行放下：
+  C1 English        Random Treasures: 0      → Loot: 0
+  C2 德语           Zufällige Schätze: 0     → Schatz: 0
+  C3 法语           Trésors aléatoires : 0   → Trésor : 0
+  C4 西班牙语       Tesoros aleatorios: 0     → Tesoro: 0
+  C5 俄语           Случайные сокровища: 0   → Добыча: 0
+  C6 日语           ランダム宝物：0            → 宝物：0
+  C7 繁体中文       隨機寶物數量：0            → 隨機寶物：0
+  （key 列不动；简体中文列不动；韩语列不动——见第五节）
+
+=====================================================================
+五、跳过项与原因
+=====================================================================
+  × 简体中文列（随机宝物数量：0，实宽 132.9 > 88.6，本来就是 2 行）—— 硬规则：简中列不动。
+  × 韩语列（랜덤 보물: 0，实宽 65.0 ≤ 88.6）—— 已放得下，无需改。
+  × 交换到的数量 的字体与 fontSize（17.34）—— 字体跟全局英文走，改它就是造例外；
+        fontSize 硬规则不许批量改；折行用简写译文解决。
+  × 消耗（Cost：）节点 —— 未溢出、字体同板块一致，不动。
+  × 弹出页面/Text (TMP)（场景里唯一真正意义上的“例外字体” LiberationSans SDF，
+       且英文 “Convert Excess Fish Treasures” 实宽 203.6 / 可用 49.2）——
+        它改回 VonwaonBitmap 会改变简中显示字体（硬规则禁止），本次跳过，单列建议。
+  × 任何 rect / margin / 锚点 / 层级 / key / tableName / m_text（场景摆的字面）—— 不动。
+  × 全局 languageFonts —— 不动（见第三节结论）。
+
+=====================================================================
+六、9 语言宽度结论（可用宽 88.6px，fontSize 17.34 不变）
+=====================================================================
+  语言    字体                     改前实宽   改后译文            改后实宽  结论
+  简体中文 VonwaonBitmap SDF       132.9     随机宝物数量：0      132.9     2 行（未改，按硬规则）
+  繁体中文 TerrarumSansBitmap SDF  104.9     隨機寶物：0          77.2      单行
+  English TerrarumSansBitmap SDF  158.1     Loot: 0             52.3      单行
+  德语     TerrarumSansBitmap SDF  151.4     Schatz: 0           70.2      单行
+  法语     TerrarumSansBitmap SDF  168.5     Trésor : 0          75.7      单行
+  西班牙语 TerrarumSansBitmap SDF  164.7     Tesoro: 0           72.0      单行
+  俄语     TerrarumSansBitmap SDF  187.6     Добыча: 0           74.6      单行
+  日语     TerrarumSansBitmap SDF   94.5     宝物：0              49.4      单行
+  韩语     TerrarumSansBitmap SDF   65.0     랜덤 보물: 0          65.0      单行（未改）
+  （实宽=Σ advance×(17.34/pointSize)+characterSpacing×(17.34/pointSize)×字数；
+    拉丁/西里尔字距 6，中日韩 0，与 LocalizationManager.GetCharacterSpacing 一致）
+
+=====================================================================
+七、用户怎么在 Play 里核对
+=====================================================================
+  1) 回到 Unity：菜单 File → Reload Scene（或关掉当前场景重开），
+     ★ 不要用 Ctrl+S 保存内存里的旧场景，否则会把磁盘上的修复覆盖掉。
+     等编译完成后直接 Play。
+  2) 设置 → 语言 → English（或任一语言），打开 珊瑚界面 → 多余鱼宝交换 面板：
+     · 交换到的数量 一行显示 “Loot: 10”（德/法/西/俄/日/繁中分别为 Schatz / Trésor / Tesoro / Добыча / 宝物 / 隨機寶物）
+     · 该行不再断成 3 行；字号与原来一样大。
+     · 拥有的数量 “10” 与 消耗的数字 “100” 应为像素字（VonwaonBitmap），不再是细笔画。
+  3) 切回 简中：这一格仍是「随机宝物数量：10」原字号原字体，与改前完全一致。
+  4) 控制台应不再出现
+     [排版溢出] …/交换宝/交换到的数量 / English / 实测宽 … / 可用宽 88.6
+     这一条（其余面板的溢出与本单无关）。
+
+=====================================================================
+八、执行与比对证明
+=====================================================================
+执行时间 2026-12-21 22:23（磁盘改写时 Unity 编辑器保持打开，未打包、未关编辑器）
+
+8.1 备份（带时间戳）
+  场景 : D:\桌面游戏海洞\_备份\场景.unity.bak-20261221_222121_before_交换宝字体   （9,675,143 字节）
+  csv  : D:\桌面游戏海洞\Assets\Resources\Localization\ui.csv.bak-20261221_222121_before_交换宝字体 （21,677 字节）
+
+8.2 场景改动：逐文档快照比对（用 fileID 切分，11248 个文档 → 11246）
+  删除文档 : ['1035576425', '1669789545']         ← 正好是白名单里要摘的 2 个 LocalizedText
+  新增文档 : []                                   ← 没有新增
+  内容变化文档 : ['1035576421', '1669789541']     ← 正好是这 2 个组件所属的 GameObject
+     &1035576421  -  - component: {fileID: 1035576425}
+     &1669789541  -  - component: {fileID: 1669789545}
+  其余 11248 个文档（含交换宝全部 RectTransform / Image / Button / TMP / 交换宝.cs）逐字节完全一致。
+  白名单断言：PASS
+  被删组件 fileID 残留引用：0 / 0（无悬挂引用）
+  场景内 LocalizedText 数量：565 → 563
+
+8.3 交换宝 4 个文本节点（TMP）改前后一致性
+  交换到的数量 一致  fontSize=17.34 wrap=1
+  拥有数量     一致  fontSize=15.9  wrap=1
+  消耗         一致  fontSize=16    wrap=1
+  消耗的数字   一致  fontSize=13.12 wrap=1
+  → 字体资源(m_fontAsset)、字号、换行、margin、对齐、摆的文字，全部未改。
+
+8.4 csv 改动：整文件只有 1 行变化（102 行 → 102 行）
+  - 随机宝物数量：0,随机宝物数量：0,隨機寶物數量：0,Random Treasures: 0,Zufällige Schätze: 0,Trésors aléatoires : 0,Tesoros aleatorios: 0,Случайные сокровища: 0,ランダム宝物：0,랜덤 보물: 0
+  + 随机宝物数量：0,随机宝物数量：0,隨機寶物：0,Loot: 0,Schatz: 0,Trésor : 0,Tesoro: 0,Добыча: 0,宝物：0,랜덤 보물: 0
+  → key 列（第 1 列）未动；简体中文列未动；韩语列未动；其余 101 行未动。
+
+8.5 已知副作用（1 条，需要知道）
+  摘掉「拥有数量」上的 LocalizedText 后，该格不再被翻译：
+  面板正常打开时 交换宝.cs 会立刻用 DropItem.RegisterCounter(type, text, "{0}") 把它写成纯数字，无可见差别；
+  只有在“没有任何可交换类型”（全部类型为空）的极端情况下，该格才会显示场景里的中文原文「拥有数量：0」
+  （改前这种情况会显示英文 “Owned: 0” 但字体是细笔画）。按“纯数字不挂本地化”的硬规则接受此取舍。
+
+8.6 未做（明确留给决策）
+  要把英文标签也换成像素字，只能改全局 languageFonts（8 种语言 → 一套含拉丁+西里尔+韩文的像素字体资产），
+  现有 VonwaonBitmap 缺西里尔/韩文，直接换会缺字。属全局改动，本次按“不要全局换字体”未执行。
+
+8.7 修复后的核对点（照第七节 Play 验证）
+  · English 下 交换到的数量 单行 “Loot: 10”，字号 17.34 不变，不再 3 行
+  · 数字 “10” / “100” 恢复 VonwaonBitmap 像素字形
+  · 简中：文本/字体/字号一字未动
+  · 控制台不再出现该节点的 [排版溢出]（可用宽 88.6 不变）
+

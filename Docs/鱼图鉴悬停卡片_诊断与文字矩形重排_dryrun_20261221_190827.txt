@@ -1,0 +1,827 @@
+鱼图鉴悬停信息卡片（32 张）诊断 + 文字矩形重排 dry-run 清单
+生成时间：20261221_190827    工程：D:\桌面游戏海洞    Unity 2022.3.51f1（编辑器开着、未重启、未打包）
+场景：Assets\场景.unity（348278 行 / 9676711 字节）    ui.csv：Assets\Resources\Localization\ui.csv
+写盘方式：直接改磁盘文本（UTF-8 无 BOM / LF），Unity 需 Reload Scene 才能看到；切勿用内存里的旧版 Ctrl+S 覆盖。
+
+口径（硬约束）
+  只改白名单字段：标签 m_SizeDelta.x / m_AnchoredPosition.x / m_margin.z / m_enableWordWrapping；
+                  数值 m_AnchoredPosition.x / m_HorizontalAlignment；ui.csv 只改英/德/法/西/俄 五列 12 个单元格。
+  不动：m_fontSize / m_fontSizeBase / m_fontAsset / m_sharedMaterial / m_text（场景内 0 处）；
+        卡片本体（Image 250x400 @ anchoredPosition -4.8,-284.4，32 处 position/size/sprite 全不动）；
+        气泡底图 介绍.png；简中列/繁中列/日/韩列（一个字不改）；纯数字节点字体字号；层级与组件结构。
+
+====================================================================================================================================
+[1] 32 张卡片逐张几何（横向/纵向偏移对所有卡完全相同，差异只来自鱼格在页面里的坐标）
+====================================================================================================================================
+页    格    鱼                  鱼格 anchored / 尺寸           卡片 anchored / 尺寸           卡片中心相对鱼格中心
+1页   鱼1   小丑鱼                ( -133.10,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+1页   鱼2   蓝丝绒雀鲷              (  -50.99,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+1页   鱼3   蠕纹篮子鱼              (   46.00,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+1页   鱼4   三角炮弹鱼              (  128.11,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+2页   鱼1   三棱糙身鲀              ( -133.10,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+2页   鱼2   黑炮弹鱼               (  -50.99,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+2页   鱼3   圆斑星鲽               (   46.00,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+2页   鱼4   澳大利亚雀鲷             (  128.11,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+3页   鱼1   澳大利亚箱形水母           ( -133.10,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+3页   鱼2   奥特曼青蛙鱼             (  -50.99,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+3页   鱼3   凹纹炮弹鱼              (   46.00,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+3页   鱼4   翱翔飞鱼               (  128.11,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+4页   鱼1   凹吻篮子鱼              ( -133.10,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+4页   鱼2   翱翔真豹鲂鮄             (  -50.99,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+4页   鱼3   凹指招潮蟹              (   46.00,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+4页   鱼4   澳洲彩虹蝴蝶鱼            (  128.11,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+5页   鱼1   澳洲龙虾               ( -133.10,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+5页   鱼2   澳洲帝王蝶鱼             (  -50.99,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+5页   鱼3   白边纤齿鲈              (   46.00,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+5页   鱼4   澳洲叶海马              (  128.11,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+6页   鱼1   澳洲珍珠蝴蝶鱼            ( -133.10,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+6页   鱼2   八带蝴蝶鱼              (  -50.99,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+6页   鱼3   白点宽吻鲀              (   46.00,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+6页   鱼4   白点神仙鱼              (  128.11,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+7页   鱼1   白尾倒吊               ( -133.10,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+7页   鱼2   白线鲈                (  -50.99,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+7页   鱼3   白星石斑鱼              (   46.00,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+7页   鱼4   白针狮子鱼              (  128.11,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+8页   鱼1   斑鮟鱇                ( -133.10,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+8页   鱼2   班达乌贼               (  -50.99,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+8页   鱼3   斑点鹦鹉鱼              (   46.00,  -116.60)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+8页   鱼4   斑点九棘鲈              (  128.11,   -48.00)  82.1x 46.9 ( -4.80,  -284.40) 250x400  ( -4.80,-290.80)
+
+  页面(1页)：anchoredPosition (-54.299088, -469.0)，size (263.5347, 405.6796) → 页面局部 x ±131.8、y ±202.8。
+  卡片相对鱼格中心：(-4.80, -290.80)（= 容器 +0.0,-6.4 + Image -4.8,-284.4）
+  → 卡片顶边在鱼格中心下方 90.8（鱼格半高 23.45，即鱼格底边下方 67.35），底边在鱼格中心下方 490.8。
+
+  卡片在页面局部的越界量（页面 x ±131.8，y ±202.8）：
+  页    格    x 区间                       y 区间 / 越界
+  1页   鱼1    -262.9..  -12.9 (左131/右0)   -532.4.. -132.4（下越界 330）
+  1页   鱼2    -180.8..   69.2 (左49/右0)   -601.0.. -201.0（下越界 398）
+  1页   鱼3     -83.8..  166.2 (左0/右34)   -601.0.. -201.0（下越界 398）
+  1页   鱼4      -1.7..  248.3 (左0/右117)   -532.4.. -132.4（下越界 330）
+  2页   鱼1    -262.9..  -12.9 (左131/右0)   -532.4.. -132.4（下越界 330）
+  2页   鱼2    -180.8..   69.2 (左49/右0)   -601.0.. -201.0（下越界 398）
+  2页   鱼3     -83.8..  166.2 (左0/右34)   -601.0.. -201.0（下越界 398）
+  2页   鱼4      -1.7..  248.3 (左0/右117)   -532.4.. -132.4（下越界 330）
+  3页   鱼1    -262.9..  -12.9 (左131/右0)   -532.4.. -132.4（下越界 330）
+  3页   鱼2    -180.8..   69.2 (左49/右0)   -601.0.. -201.0（下越界 398）
+  3页   鱼3     -83.8..  166.2 (左0/右34)   -601.0.. -201.0（下越界 398）
+  3页   鱼4      -1.7..  248.3 (左0/右117)   -532.4.. -132.4（下越界 330）
+  4页   鱼1    -262.9..  -12.9 (左131/右0)   -532.4.. -132.4（下越界 330）
+  4页   鱼2    -180.8..   69.2 (左49/右0)   -601.0.. -201.0（下越界 398）
+  4页   鱼3     -83.8..  166.2 (左0/右34)   -601.0.. -201.0（下越界 398）
+  4页   鱼4      -1.7..  248.3 (左0/右117)   -532.4.. -132.4（下越界 330）
+  5页   鱼1    -262.9..  -12.9 (左131/右0)   -532.4.. -132.4（下越界 330）
+  5页   鱼2    -180.8..   69.2 (左49/右0)   -601.0.. -201.0（下越界 398）
+  5页   鱼3     -83.8..  166.2 (左0/右34)   -601.0.. -201.0（下越界 398）
+  5页   鱼4      -1.7..  248.3 (左0/右117)   -532.4.. -132.4（下越界 330）
+  6页   鱼1    -262.9..  -12.9 (左131/右0)   -532.4.. -132.4（下越界 330）
+  6页   鱼2    -180.8..   69.2 (左49/右0)   -601.0.. -201.0（下越界 398）
+  6页   鱼3     -83.8..  166.2 (左0/右34)   -601.0.. -201.0（下越界 398）
+  6页   鱼4      -1.7..  248.3 (左0/右117)   -532.4.. -132.4（下越界 330）
+  7页   鱼1    -262.9..  -12.9 (左131/右0)   -532.4.. -132.4（下越界 330）
+  7页   鱼2    -180.8..   69.2 (左49/右0)   -601.0.. -201.0（下越界 398）
+  7页   鱼3     -83.8..  166.2 (左0/右34)   -601.0.. -201.0（下越界 398）
+  7页   鱼4      -1.7..  248.3 (左0/右117)   -532.4.. -132.4（下越界 330）
+  8页   鱼1    -262.9..  -12.9 (左131/右0)   -532.4.. -132.4（下越界 330）
+  8页   鱼2    -180.8..   69.2 (左49/右0)   -601.0.. -201.0（下越界 398）
+  8页   鱼3     -83.8..  166.2 (左0/右34)   -601.0.. -201.0（下越界 398）
+  8页   鱼4      -1.7..  248.3 (左0/右117)   -532.4.. -132.4（下越界 330）
+
+====================================================================================================================================
+[2] 位置偏差到底是谁造成的（逐条排除，均给出依据）
+====================================================================================================================================
+  (a) 卡片本身存偏？ 否。32 张卡片的 容器/Image anchoredPosition、size、scale、pivot、rotation 全部一致：
+      容器 (0,-6.4) scale1；Image (-4.8,-284.4) 250x400 scale1；无残余 rotation（四元数 (0,0,0,1)）。
+      卡片相对自己鱼格恒为 (-4.8,-290.8)，不存在“某几张卡存偏”。
+  (b) 父容器缩放？ 只发生在悬停期间：鱼N 上 HoverTooltip.hoverScale=1.1（32/32），把鱼格放大 1.1 倍；
+      同时把直接子级「容器」按 localScale=1/1.1、localPosition=父级.InverseTransformPoint(记录的世界坐标) 反算（HoverTooltip.cs:496-526）。
+      世界位置被钉住 → 卡片世界坐标不变（偏差 0）。退出时 RestoreAll 写回 authored 值（HoverTooltip.cs:446-465）。
+      悬停期间唯一可测的中间态：容器 localPosition=(0,-5.8182)（=-6.4/1.1）、localScale=(0.909,0.909)，均为临时值。
+  (c) HoverTooltip 补偿写 localPosition 抢写？ 否。该写入只在 悬停中/CompensateNewlyActivated 时发生，且以“保持世界位置”为目标；
+      鱼格 pivot 是 (0.5,0.5)，缩放中心在格子中心，容器贴着格子中心，反算后世界坐标逐像素不变。
+  (d) UI 落下动画？ 只动「容器(FishInfoPager)」和「n页」两个 RectTransform 的 anchoredPosition.y（UI落下动画.cs:428/443），
+      卡片与鱼格同在这两棵子树内 → 整块一起上下移动，相对位置不变；且动画结束精确写回基准值（恢复原状，UI落下动画.cs:491-504）。
+  (e) FishJournalPage.ApplyReadableStatLayout 运行时重排？ 否。它只在“三个数值父节点不同”时才把三块气泡收进新卡片；
+      这 32 张卡片的 probabilityText/stayTimeText/catchTimeText 的父节点都是同一张卡片 Image → 函数第一行就 return（鱼概率显示.cs:361-377）。
+  (f) 文字换算/本地化改位置？ 否。LocalizedText 只写 text/font/fontSize/characterSpacing（LocalizedText.cs:91-163），不碰 RectTransform。
+  → 结论：不存在“某张卡片被写偏”的代码路径；位置问题是结构性的（见 [3]）。
+
+====================================================================================================================================
+[3] 为什么看起来“没在自己鱼格正下方、偏右压到旁边的鱼和珊瑚”
+====================================================================================================================================
+  卡片 250x400，而鱼格只有 82.1x46.9，整页只有 263.5x405.7，4 个格子按 2x2 排（x -133.1/-51.0/+46.0/+128.1，y -48/-116.6）。
+  1) 横向：卡片比鱼格宽 3 倍 → 左右各多出 84 单位；鱼格横向间距只有 82~97 → 卡片必然覆盖左右相邻格子。
+  2) 纵向：卡片高 400、垂在鱼格下方 290.8 → 卡片底边在页面下边缘之外 336（上排）~405（下排）单位，正是珊瑚/桌面所在区域。
+  3) 绘制顺序：卡片是「鱼N/容器」的子节点，uGUI 按兄弟顺序绘制 —— 「2页/3页…」里排在后面的鱼格会把卡片盖在下面，
+     所以截图里两张黑色（未解锁）鱼格压在白气泡左边，把 “Stay Time:” 的 “St” 挡掉了。这不是裁切，是遮挡。
+  → 所以玩家看到的“偏右/压到旁边”，本质是卡片尺寸远大于格子 + 相邻格绘制在其上方；卡片相对自己鱼格并没有偏移。
+  → 要真正解决“位置”，必须动卡片本体（尺寸/位置）或绘制顺序（把卡片提到最上层/独立 Canvas 覆盖层/改成跟随格子的浮层），
+     这些都超出本次“不动卡片本体”的授权范围，需你确认后再动（见 [8]）。
+
+====================================================================================================================================
+[4] 文字被裁/顶边的真正来源（裁切来源排查）
+====================================================================================================================================
+  · 全场景 Mask / RectMask2D 普查：0 个（对全部 11247 个文档按 m_ShowMaskGraphic / m_Padding+m_Softness / 脚本名三重判定）。
+    卡片祖先链 界面ui/显示面板/显示面板/鱼图鉴/容器/n页/鱼N/容器/Image 上没有任何 Mask 组件 → 没有任何矩形裁切。
+  · 标签 m_overflowMode = 0（Overflow，不裁）+ m_enableWordWrapping = 1（换行开）→ 文字不会被打断成半截，
+    但“比矩形宽”时会自动折行（这就是 “Drop Interval:” 折成 “Drop / Interval:” 的原因）。
+  · 左半截消失 = 相邻鱼格 Image（未解锁时 Color=black）画在卡片之上把它盖住（见 [3]-3）。
+  · 右半边顶到气泡边 = 标签矩形只有 61.34/103.94/105.99 宽，而 9 语言最长 185.8 → 文字溢出到气泡白色区之外。
+    气泡白色区（介绍.png 白色不透明区换算到卡片坐标）在 y=65.3 / 35.4 / 2.1 三行上只有 x -105..100 / -110..105 / -95..90。
+
+====================================================================================================================================
+[5] 改前：三行「标签」9 语言宽度 vs 气泡白色可用宽度（字号 20、TerrarumSansBitmap、字距 6）
+====================================================================================================================================
+  标签矩形内文字按“居中”排：文字左右端 = 文本区中心 ± 宽/2；文本区中心 = 矩形中心 + 负 margin 补偿。
+  --- 出现概率：  y=65.30  文本区中心 x=-16.50 区宽 108.95  气泡白色 x -105.0..100.0（宽 205.0）
+    简中   出现概率：                      宽   80.0  文字   -56.5..   23.5  OK
+    繁中   出現概率：                      宽   80.0  文字   -56.5..   23.5  OK
+    EN   Spawn Rate:                宽  102.2  文字   -67.6..   34.6  OK
+    DE   Spawnrate:                 宽   96.0  文字   -64.5..   31.5  OK
+    FR   Taux de spawn:             宽  130.8  文字   -81.9..   48.9  超出矩形21.9→折行
+    ES   Tasa de aparición:         宽  160.6  文字   -96.8..   63.8  超出矩形51.6→折行
+    RU   Частота появления:         宽  174.6  文字  -103.8..   70.8  超出矩形65.6→折行
+    JA   出現率：                       宽   64.0  文字   -48.5..   15.5  OK
+    KO   등장 확률:                     宽   61.0  文字   -47.0..   14.0  OK
+  --- 停留时间：  y=35.40  文本区中心 x=-27.70 区宽 103.94  气泡白色 x -110.0..105.0（宽 215.0）
+    简中   停留时间：                      宽   80.0  文字   -67.7..   12.3  OK
+    繁中   停留時間：                      宽   80.0  文字   -67.7..   12.3  OK
+    EN   Stay Time:                 宽   88.0  文字   -71.7..   16.3  OK
+    DE   Verweildauer:              宽  120.6  文字   -88.0..   32.6  超出矩形16.7→折行
+    FR   Durée de présence:         宽  167.6  文字  -111.5..   56.1  超出矩形63.7→折行 / 越过气泡左1.5
+    ES   Tiempo de estancia:        宽  170.8  文字  -113.1..   57.7  超出矩形66.9→折行 / 越过气泡左3.1
+    RU   Время пребывания:          宽  166.4  文字  -110.9..   55.5  超出矩形62.5→折行 / 越过气泡左0.9
+    JA   滞在時間：                      宽   80.0  文字   -67.7..   12.3  OK
+    KO   체류 시간:                     宽   62.0  文字   -58.7..    3.3  OK
+  --- 掉宝时间：  y=2.12  文本区中心 x=-27.22 区宽 105.99  气泡白色 x -95.0..90.0（宽 185.0）
+    简中   掉宝时间：                      宽   80.0  文字   -67.2..   12.8  OK
+    繁中   掉寶時間：                      宽   80.0  文字   -67.2..   12.8  OK
+    EN   Drop Interval:             宽  120.8  文字   -87.6..   33.2  超出矩形14.8→折行
+    DE   Drop-Intervall:            宽  129.0  文字   -91.7..   37.3  超出矩形23.0→折行
+    FR   Intervalle de drop:        宽  162.8  文字  -108.6..   54.2  超出矩形56.8→折行 / 越过气泡左13.6
+    ES   Intervalo de caída:        宽  163.8  文字  -109.1..   54.7  超出矩形57.8→折行 / 越过气泡左14.1
+    RU   Интервал выпадения:        宽  185.8  文字  -120.1..   65.7  超出矩形79.8→折行 / 越过气泡左25.1
+    JA   ドロップ間隔：                    宽  100.0  文字   -77.2..   22.8  OK
+    KO   드롭 간격:                     宽   61.0  文字   -57.7..    3.3  OK
+  数值（纯数字，随语言不变）：10%%..40%%=30.6  60s..900s=40.8  1200s..3600s=51.0  ∞=18.2
+  改前数值列：概率 rect x=49.700024 宽 41.013 左对齐 → 文字左端 29.19；停留/掉宝 数字 rect x=31.499973 居中 → 文字以 31.5 为中心，
+              最长 3600s(51) 时左端 6.0，与标签文字右端重叠（“Spawn Rate10%” 粘在一起就是这个）。
+
+====================================================================================================================================
+[6] 改后布局（标签矩形统一、数值列统一左对齐；字号/字体/卡片本体不变）
+====================================================================================================================================
+  标签：3 个「文字」矩形 → sizeDelta.x=110，anchoredPosition.x=-35，margin.z=0，换行关。文本区 x -90..20，居中。
+  数值：概率/数字 统一“左对齐 + 文字左端 = +28”（rect.x = 28 + 宽/2），三段共用同一列。
+  → 标签文字最宽 110.2（俄语 Пребывание:）落在 x -90.1..20.1；数值从 28 起、最长 51 到 79；标签与数值间隙 ≥ 7.9。
+
+  改后逐行逐语言核对（判定：是否在气泡白色区内 + 是否单行 + 与数值列是否重叠）
+  --- 出现概率：  y=65.30  气泡白色 x -105.0..100.0
+    简中   出现概率：                      宽   80.0  标签   -75.0..    5.0  数值 28.0..79.0  单行  通过
+    繁中   出現概率：                      宽   80.0  标签   -75.0..    5.0  数值 28.0..79.0  单行  通过
+    EN   Spawn Rate:                宽  102.2  标签   -86.1..   16.1  数值 28.0..79.0  单行  通过
+    DE   Spawnrate:                 宽   96.0  标签   -83.0..   13.0  数值 28.0..79.0  单行  通过
+    FR   Apparition:                宽   96.2  标签   -83.1..   13.1  数值 28.0..79.0  单行  通过
+    ES   Aparición:                 宽   89.0  标签   -79.5..    9.5  数值 28.0..79.0  单行  通过
+    RU   Появление:                 宽   98.0  标签   -84.0..   14.0  数值 28.0..79.0  单行  通过
+    JA   出現率：                       宽   64.0  标签   -67.0..   -3.0  数值 28.0..79.0  单行  通过
+    KO   등장 확률:                     宽   61.0  标签   -65.5..   -4.5  数值 28.0..79.0  单行  通过
+  --- 停留时间：  y=35.40  气泡白色 x -110.0..105.0
+    简中   停留时间：                      宽   80.0  标签   -75.0..    5.0  数值 28.0..79.0  单行  通过
+    繁中   停留時間：                      宽   80.0  标签   -75.0..    5.0  数值 28.0..79.0  单行  通过
+    EN   Stay Time:                 宽   88.0  标签   -79.0..    9.0  数值 28.0..79.0  单行  通过
+    DE   Verweilzeit:               宽  104.4  标签   -87.2..   17.2  数值 28.0..79.0  单行  通过
+    FR   Présence:                  宽   86.8  标签   -78.4..    8.4  数值 28.0..79.0  单行  通过
+    ES   Estancia:                  宽   80.8  标签   -75.4..    5.4  数值 28.0..79.0  单行  通过
+    RU   Пребывание:                宽  110.2  标签   -90.1..   20.1  数值 28.0..79.0  单行  通过
+    JA   滞在時間：                      宽   80.0  标签   -75.0..    5.0  数值 28.0..79.0  单行  通过
+    KO   체류 시간:                     宽   62.0  标签   -66.0..   -4.0  数值 28.0..79.0  单行  通过
+  --- 掉宝时间：  y=2.12  气泡白色 x -95.0..90.0
+    简中   掉宝时间：                      宽   80.0  标签   -75.0..    5.0  数值 28.0..79.0  单行  通过
+    繁中   掉寶時間：                      宽   80.0  标签   -75.0..    5.0  数值 28.0..79.0  单行  通过
+    EN   Drop Time:                 宽   90.0  标签   -80.0..   10.0  数值 28.0..79.0  单行  通过
+    DE   Drop-Zeit:                 宽   87.0  标签   -78.5..    8.5  数值 28.0..79.0  单行  通过
+    FR   Intervalle:                宽   92.2  标签   -81.1..   11.1  数值 28.0..79.0  单行  通过
+    ES   Intervalo:                 宽   86.0  标签   -78.0..    8.0  数值 28.0..79.0  单行  通过
+    RU   Выпадение:                 宽   99.0  标签   -84.5..   14.5  数值 28.0..79.0  单行  通过
+    JA   ドロップ間隔：                    宽  100.0  标签   -85.0..   15.0  数值 28.0..79.0  单行  通过
+    KO   드롭 간격:                     宽   61.0  标签   -65.5..   -4.5  数值 28.0..79.0  单行  通过
+
+====================================================================================================================================
+[7] 改动清单
+====================================================================================================================================
+  场景合计 480 行 / 480 个字段：{'m_SizeDelta.x': 96, 'm_AnchoredPosition.x': 192, 'm_margin.z': 32, 'm_enableWordWrapping': 96, 'm_HorizontalAlignment': 64}
+  ui.csv 合计 12 个单元格：
+    ui.csv 第 29 行  key=出现概率：    FR      Taux de spawn:             → Apparition:
+    ui.csv 第 29 行  key=出现概率：    ES      Tasa de aparición:         → Aparición:
+    ui.csv 第 29 行  key=出现概率：    RU      Частота появления:         → Появление:
+    ui.csv 第 31 行  key=停留时间：    DE      Verweildauer:              → Verweilzeit:
+    ui.csv 第 31 行  key=停留时间：    FR      Durée de présence:         → Présence:
+    ui.csv 第 31 行  key=停留时间：    ES      Tiempo de estancia:        → Estancia:
+    ui.csv 第 31 行  key=停留时间：    RU      Время пребывания:          → Пребывание:
+    ui.csv 第 30 行  key=掉宝时间：    EN      Drop Interval:             → Drop Time:
+    ui.csv 第 30 行  key=掉宝时间：    DE      Drop-Intervall:            → Drop-Zeit:
+    ui.csv 第 30 行  key=掉宝时间：    FR      Intervalle de drop:        → Intervalle:
+    ui.csv 第 30 行  key=掉宝时间：    ES      Intervalo de caída:        → Intervalo:
+    ui.csv 第 30 行  key=掉宝时间：    RU      Интервал выпадения:        → Выпадение:
+
+  逐卡逐字段（行号=场景文件 1 基行号；路径省略公共前缀 界面ui/显示面板/显示面板/鱼图鉴/容器/）：
+   1页/鱼1/文字
+     line 317489  m_AnchoredPosition.x     -40.300026         → -35
+     line 322501  m_AnchoredPosition.x     -27.224026         → -35
+     line 343828  m_AnchoredPosition.x     -27.700026         → -35
+     line 317490  m_SizeDelta.x            61.344             → 110
+     line 322502  m_SizeDelta.x            105.9915           → 110
+     line 343829  m_SizeDelta.x            103.9427           → 110
+     line 317570  m_enableWordWrapping     1                  → 0
+     line 322582  m_enableWordWrapping     1                  → 0
+     line 343909  m_enableWordWrapping     1                  → 0
+     line 317590  m_margin.z               -47.610756         → 0
+   1页/鱼1/数字
+     line 17670   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 214966  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 17742   m_HorizontalAlignment    2                  → 1
+     line 215038  m_HorizontalAlignment    2                  → 1
+   1页/鱼1/概率
+     line 288526  m_AnchoredPosition.x     49.700024          → 48.5065
+   1页/鱼2/文字
+     line 96370   m_AnchoredPosition.x     -40.300026         → -35
+     line 280490  m_AnchoredPosition.x     -27.700026         → -35
+     line 324248  m_AnchoredPosition.x     -27.224026         → -35
+     line 96371   m_SizeDelta.x            61.344             → 110
+     line 280491  m_SizeDelta.x            103.9427           → 110
+     line 324249  m_SizeDelta.x            105.9915           → 110
+     line 96451   m_enableWordWrapping     1                  → 0
+     line 280571  m_enableWordWrapping     1                  → 0
+     line 324329  m_enableWordWrapping     1                  → 0
+     line 96471   m_margin.z               -47.610756         → 0
+   1页/鱼2/概率
+     line 15712   m_AnchoredPosition.x     49.700024          → 48.5065
+   1页/鱼2/数字
+     line 95917   m_AnchoredPosition.x     31.499973          → 51.9299
+     line 128948  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 95989   m_HorizontalAlignment    2                  → 1
+     line 129020  m_HorizontalAlignment    2                  → 1
+   1页/鱼3/文字
+     line 3941    m_AnchoredPosition.x     -40.300026         → -35
+     line 321895  m_AnchoredPosition.x     -27.700026         → -35
+     line 327632  m_AnchoredPosition.x     -27.224026         → -35
+     line 3942    m_SizeDelta.x            61.344             → 110
+     line 321896  m_SizeDelta.x            103.9427           → 110
+     line 327633  m_SizeDelta.x            105.9915           → 110
+     line 4022    m_enableWordWrapping     1                  → 0
+     line 321976  m_enableWordWrapping     1                  → 0
+     line 327713  m_enableWordWrapping     1                  → 0
+     line 4042    m_margin.z               -47.610756         → 0
+   1页/鱼3/数字
+     line 95219   m_AnchoredPosition.x     31.499973          → 51.9299
+     line 212905  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 95291   m_HorizontalAlignment    2                  → 1
+     line 212977  m_HorizontalAlignment    2                  → 1
+   1页/鱼3/概率
+     line 305399  m_AnchoredPosition.x     49.700024          → 48.5065
+   1页/鱼4/文字
+     line 5580    m_AnchoredPosition.x     -40.300026         → -35
+     line 160311  m_AnchoredPosition.x     -27.700026         → -35
+     line 231066  m_AnchoredPosition.x     -27.224026         → -35
+     line 5581    m_SizeDelta.x            61.344             → 110
+     line 160312  m_SizeDelta.x            103.9427           → 110
+     line 231067  m_SizeDelta.x            105.9915           → 110
+     line 5646    m_enableWordWrapping     1                  → 0
+     line 160377  m_enableWordWrapping     1                  → 0
+     line 231132  m_enableWordWrapping     1                  → 0
+     line 5666    m_margin.z               -47.610756         → 0
+   1页/鱼4/数字
+     line 15033   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 226526  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 15090   m_HorizontalAlignment    2                  → 1
+     line 226583  m_HorizontalAlignment    2                  → 1
+   1页/鱼4/概率
+     line 235506  m_AnchoredPosition.x     49.700024          → 48.5065
+   2页/鱼1/文字
+     line 79241   m_AnchoredPosition.x     -27.224026         → -35
+     line 230108  m_AnchoredPosition.x     -27.700026         → -35
+     line 258795  m_AnchoredPosition.x     -40.300026         → -35
+     line 79242   m_SizeDelta.x            105.9915           → 110
+     line 230109  m_SizeDelta.x            103.9427           → 110
+     line 258796  m_SizeDelta.x            61.344             → 110
+     line 79322   m_enableWordWrapping     1                  → 0
+     line 230189  m_enableWordWrapping     1                  → 0
+     line 258876  m_enableWordWrapping     1                  → 0
+     line 258896  m_margin.z               -47.610756         → 0
+   2页/鱼1/数字
+     line 166446  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 329613  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 166518  m_HorizontalAlignment    2                  → 1
+     line 329685  m_HorizontalAlignment    2                  → 1
+   2页/鱼1/概率
+     line 250432  m_AnchoredPosition.x     49.700024          → 48.5065
+   2页/鱼2/文字
+     line 413     m_AnchoredPosition.x     -27.700026         → -35
+     line 170442  m_AnchoredPosition.x     -27.224026         → -35
+     line 338227  m_AnchoredPosition.x     -40.300026         → -35
+     line 414     m_SizeDelta.x            103.9427           → 110
+     line 170443  m_SizeDelta.x            105.9915           → 110
+     line 338228  m_SizeDelta.x            61.344             → 110
+     line 494     m_enableWordWrapping     1                  → 0
+     line 170523  m_enableWordWrapping     1                  → 0
+     line 338308  m_enableWordWrapping     1                  → 0
+     line 338328  m_margin.z               -47.610756         → 0
+   2页/鱼2/数字
+     line 37966   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 235956  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 38038   m_HorizontalAlignment    2                  → 1
+     line 236028  m_HorizontalAlignment    2                  → 1
+   2页/鱼2/概率
+     line 279770  m_AnchoredPosition.x     49.700024          → 48.5065
+   2页/鱼3/文字
+     line 117209  m_AnchoredPosition.x     -40.300026         → -35
+     line 271646  m_AnchoredPosition.x     -27.224026         → -35
+     line 340116  m_AnchoredPosition.x     -27.700026         → -35
+     line 117210  m_SizeDelta.x            61.344             → 110
+     line 271647  m_SizeDelta.x            105.9915           → 110
+     line 340117  m_SizeDelta.x            103.9427           → 110
+     line 117290  m_enableWordWrapping     1                  → 0
+     line 271727  m_enableWordWrapping     1                  → 0
+     line 340197  m_enableWordWrapping     1                  → 0
+     line 117310  m_margin.z               -47.610756         → 0
+   2页/鱼3/数字
+     line 39179   m_AnchoredPosition.x     31.499973          → 51.9299
+     line 219961  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 39251   m_HorizontalAlignment    2                  → 1
+     line 220033  m_HorizontalAlignment    2                  → 1
+   2页/鱼3/概率
+     line 296490  m_AnchoredPosition.x     49.700024          → 48.5065
+   2页/鱼4/文字
+     line 167652  m_AnchoredPosition.x     -40.300026         → -35
+     line 229883  m_AnchoredPosition.x     -27.700026         → -35
+     line 235806  m_AnchoredPosition.x     -27.224026         → -35
+     line 167653  m_SizeDelta.x            61.344             → 110
+     line 229884  m_SizeDelta.x            103.9427           → 110
+     line 235807  m_SizeDelta.x            105.9915           → 110
+     line 167733  m_enableWordWrapping     1                  → 0
+     line 229964  m_enableWordWrapping     1                  → 0
+     line 235887  m_enableWordWrapping     1                  → 0
+     line 167753  m_margin.z               -47.610756         → 0
+   2页/鱼4/数字
+     line 89019   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 187855  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 89091   m_HorizontalAlignment    2                  → 1
+     line 187927  m_HorizontalAlignment    2                  → 1
+   2页/鱼4/概率
+     line 275559  m_AnchoredPosition.x     49.700024          → 48.5065
+   3页/鱼1/文字
+     line 118220  m_AnchoredPosition.x     -40.300026         → -35
+     line 130710  m_AnchoredPosition.x     -27.224026         → -35
+     line 229544  m_AnchoredPosition.x     -27.700026         → -35
+     line 118221  m_SizeDelta.x            61.344             → 110
+     line 130711  m_SizeDelta.x            105.9915           → 110
+     line 229545  m_SizeDelta.x            103.9427           → 110
+     line 118301  m_enableWordWrapping     1                  → 0
+     line 130791  m_enableWordWrapping     1                  → 0
+     line 229625  m_enableWordWrapping     1                  → 0
+     line 118321  m_margin.z               -47.610756         → 0
+   3页/鱼1/数字
+     line 5200    m_AnchoredPosition.x     31.499973          → 51.9299
+     line 186761  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 5272    m_HorizontalAlignment    2                  → 1
+     line 186833  m_HorizontalAlignment    2                  → 1
+   3页/鱼1/概率
+     line 332829  m_AnchoredPosition.x     49.700024          → 48.5065
+   3页/鱼2/文字
+     line 87320   m_AnchoredPosition.x     -40.300026         → -35
+     line 228732  m_AnchoredPosition.x     -27.224026         → -35
+     line 232738  m_AnchoredPosition.x     -27.700026         → -35
+     line 87321   m_SizeDelta.x            61.344             → 110
+     line 228733  m_SizeDelta.x            105.9915           → 110
+     line 232739  m_SizeDelta.x            103.9427           → 110
+     line 87401   m_enableWordWrapping     1                  → 0
+     line 228813  m_enableWordWrapping     1                  → 0
+     line 232819  m_enableWordWrapping     1                  → 0
+     line 87421   m_margin.z               -47.610756         → 0
+   3页/鱼2/概率
+     line 85611   m_AnchoredPosition.x     49.700024          → 48.5065
+   3页/鱼2/数字
+     line 168329  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 214215  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 168401  m_HorizontalAlignment    2                  → 1
+     line 214287  m_HorizontalAlignment    2                  → 1
+   3页/鱼3/文字
+     line 41339   m_AnchoredPosition.x     -40.300026         → -35
+     line 216128  m_AnchoredPosition.x     -27.700026         → -35
+     line 231487  m_AnchoredPosition.x     -27.224026         → -35
+     line 41340   m_SizeDelta.x            61.344             → 110
+     line 216129  m_SizeDelta.x            103.9427           → 110
+     line 231488  m_SizeDelta.x            105.9915           → 110
+     line 41420   m_enableWordWrapping     1                  → 0
+     line 216209  m_enableWordWrapping     1                  → 0
+     line 231568  m_enableWordWrapping     1                  → 0
+     line 41440   m_margin.z               -47.610756         → 0
+   3页/鱼3/概率
+     line 33611   m_AnchoredPosition.x     49.700024          → 48.5065
+   3页/鱼3/数字
+     line 48882   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 251948  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 48954   m_HorizontalAlignment    2                  → 1
+     line 252020  m_HorizontalAlignment    2                  → 1
+   3页/鱼4/文字
+     line 137538  m_AnchoredPosition.x     -40.300026         → -35
+     line 172061  m_AnchoredPosition.x     -27.224026         → -35
+     line 288376  m_AnchoredPosition.x     -27.700026         → -35
+     line 137539  m_SizeDelta.x            61.344             → 110
+     line 172062  m_SizeDelta.x            105.9915           → 110
+     line 288377  m_SizeDelta.x            103.9427           → 110
+     line 137619  m_enableWordWrapping     1                  → 0
+     line 172142  m_enableWordWrapping     1                  → 0
+     line 288457  m_enableWordWrapping     1                  → 0
+     line 137639  m_margin.z               -47.610756         → 0
+   3页/鱼4/概率
+     line 57713   m_AnchoredPosition.x     49.700024          → 48.5065
+   3页/鱼4/数字
+     line 171752  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 201439  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 171824  m_HorizontalAlignment    2                  → 1
+     line 201511  m_HorizontalAlignment    2                  → 1
+   4页/鱼1/文字
+     line 4841    m_AnchoredPosition.x     -27.700026         → -35
+     line 23492   m_AnchoredPosition.x     -40.300026         → -35
+     line 142804  m_AnchoredPosition.x     -27.224026         → -35
+     line 4842    m_SizeDelta.x            103.9427           → 110
+     line 23493   m_SizeDelta.x            61.344             → 110
+     line 142805  m_SizeDelta.x            105.9915           → 110
+     line 4922    m_enableWordWrapping     1                  → 0
+     line 23573   m_enableWordWrapping     1                  → 0
+     line 142885  m_enableWordWrapping     1                  → 0
+     line 23593   m_margin.z               -47.610756         → 0
+   4页/鱼1/概率
+     line 64115   m_AnchoredPosition.x     49.700024          → 48.5065
+   4页/鱼1/数字
+     line 165147  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 195673  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 165219  m_HorizontalAlignment    2                  → 1
+     line 195745  m_HorizontalAlignment    2                  → 1
+   4页/鱼2/文字
+     line 147869  m_AnchoredPosition.x     -40.300026         → -35
+     line 227842  m_AnchoredPosition.x     -27.224026         → -35
+     line 320410  m_AnchoredPosition.x     -27.700026         → -35
+     line 147870  m_SizeDelta.x            61.344             → 110
+     line 227843  m_SizeDelta.x            105.9915           → 110
+     line 320411  m_SizeDelta.x            103.9427           → 110
+     line 147950  m_enableWordWrapping     1                  → 0
+     line 227923  m_enableWordWrapping     1                  → 0
+     line 320491  m_enableWordWrapping     1                  → 0
+     line 147970  m_margin.z               -47.610756         → 0
+   4页/鱼2/数字
+     line 152492  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 198016  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 152564  m_HorizontalAlignment    2                  → 1
+     line 198088  m_HorizontalAlignment    2                  → 1
+   4页/鱼2/概率
+     line 334180  m_AnchoredPosition.x     49.700024          → 48.5065
+   4页/鱼3/文字
+     line 261483  m_AnchoredPosition.x     -27.700026         → -35
+     line 268708  m_AnchoredPosition.x     -40.300026         → -35
+     line 340541  m_AnchoredPosition.x     -27.224026         → -35
+     line 261484  m_SizeDelta.x            103.9427           → 110
+     line 268709  m_SizeDelta.x            61.344             → 110
+     line 340542  m_SizeDelta.x            105.9915           → 110
+     line 261564  m_enableWordWrapping     1                  → 0
+     line 268789  m_enableWordWrapping     1                  → 0
+     line 340622  m_enableWordWrapping     1                  → 0
+     line 268809  m_margin.z               -47.610756         → 0
+   4页/鱼3/数字
+     line 57563   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 334887  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 57635   m_HorizontalAlignment    2                  → 1
+     line 334959  m_HorizontalAlignment    2                  → 1
+   4页/鱼3/概率
+     line 64902   m_AnchoredPosition.x     49.700024          → 48.5065
+   4页/鱼4/文字
+     line 51181   m_AnchoredPosition.x     -40.300026         → -35
+     line 92753   m_AnchoredPosition.x     -27.700026         → -35
+     line 133424  m_AnchoredPosition.x     -27.224026         → -35
+     line 51182   m_SizeDelta.x            61.344             → 110
+     line 92754   m_SizeDelta.x            103.9427           → 110
+     line 133425  m_SizeDelta.x            105.9915           → 110
+     line 51262   m_enableWordWrapping     1                  → 0
+     line 92834   m_enableWordWrapping     1                  → 0
+     line 133505  m_enableWordWrapping     1                  → 0
+     line 51282   m_margin.z               -47.610756         → 0
+   4页/鱼4/概率
+     line 865     m_AnchoredPosition.x     49.700024          → 48.5065
+   4页/鱼4/数字
+     line 250247  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 296640  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 250319  m_HorizontalAlignment    2                  → 1
+     line 296712  m_HorizontalAlignment    2                  → 1
+   5页/鱼1/文字
+     line 149263  m_AnchoredPosition.x     -27.700026         → -35
+     line 169317  m_AnchoredPosition.x     -27.224026         → -35
+     line 260352  m_AnchoredPosition.x     -40.300026         → -35
+     line 149264  m_SizeDelta.x            103.9427           → 110
+     line 169318  m_SizeDelta.x            105.9915           → 110
+     line 260353  m_SizeDelta.x            61.344             → 110
+     line 149344  m_enableWordWrapping     1                  → 0
+     line 169398  m_enableWordWrapping     1                  → 0
+     line 260433  m_enableWordWrapping     1                  → 0
+     line 260453  m_margin.z               -47.610756         → 0
+   5页/鱼1/数字
+     line 21222   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 306761  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 21294   m_HorizontalAlignment    2                  → 1
+     line 306833  m_HorizontalAlignment    2                  → 1
+   5页/鱼1/概率
+     line 94207   m_AnchoredPosition.x     49.700024          → 48.5065
+   5页/鱼2/文字
+     line 186431  m_AnchoredPosition.x     -40.300026         → -35
+     line 296959  m_AnchoredPosition.x     -27.700026         → -35
+     line 317714  m_AnchoredPosition.x     -27.224026         → -35
+     line 186432  m_SizeDelta.x            61.344             → 110
+     line 296960  m_SizeDelta.x            103.9427           → 110
+     line 317715  m_SizeDelta.x            105.9915           → 110
+     line 186512  m_enableWordWrapping     1                  → 0
+     line 297040  m_enableWordWrapping     1                  → 0
+     line 317795  m_enableWordWrapping     1                  → 0
+     line 186532  m_margin.z               -47.610756         → 0
+   5页/鱼2/数字
+     line 156288  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 181607  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 156360  m_HorizontalAlignment    2                  → 1
+     line 181679  m_HorizontalAlignment    2                  → 1
+   5页/鱼2/概率
+     line 234346  m_AnchoredPosition.x     49.700024          → 48.5065
+   5页/鱼3/文字
+     line 32201   m_AnchoredPosition.x     -27.700026         → -35
+     line 192353  m_AnchoredPosition.x     -40.300026         → -35
+     line 217897  m_AnchoredPosition.x     -27.224026         → -35
+     line 32202   m_SizeDelta.x            103.9427           → 110
+     line 192354  m_SizeDelta.x            61.344             → 110
+     line 217898  m_SizeDelta.x            105.9915           → 110
+     line 32282   m_enableWordWrapping     1                  → 0
+     line 192434  m_enableWordWrapping     1                  → 0
+     line 217978  m_enableWordWrapping     1                  → 0
+     line 192454  m_margin.z               -47.610756         → 0
+   5页/鱼3/数字
+     line 135781  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 342688  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 135853  m_HorizontalAlignment    2                  → 1
+     line 342760  m_HorizontalAlignment    2                  → 1
+   5页/鱼3/概率
+     line 171302  m_AnchoredPosition.x     49.700024          → 48.5065
+   5页/鱼4/文字
+     line 247854  m_AnchoredPosition.x     -27.224026         → -35
+     line 294629  m_AnchoredPosition.x     -27.700026         → -35
+     line 343375  m_AnchoredPosition.x     -40.300026         → -35
+     line 247855  m_SizeDelta.x            105.9915           → 110
+     line 294630  m_SizeDelta.x            103.9427           → 110
+     line 343376  m_SizeDelta.x            61.344             → 110
+     line 247935  m_enableWordWrapping     1                  → 0
+     line 294710  m_enableWordWrapping     1                  → 0
+     line 343456  m_enableWordWrapping     1                  → 0
+     line 343476  m_margin.z               -47.610756         → 0
+   5页/鱼4/数字
+     line 16874   m_AnchoredPosition.x     31.499973          → 51.9299
+     line 178938  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 16946   m_HorizontalAlignment    2                  → 1
+     line 179010  m_HorizontalAlignment    2                  → 1
+   5页/鱼4/概率
+     line 180865  m_AnchoredPosition.x     49.700024          → 48.5065
+   6页/鱼1/文字
+     line 129852  m_AnchoredPosition.x     -27.700026         → -35
+     line 170914  m_AnchoredPosition.x     -40.300026         → -35
+     line 239505  m_AnchoredPosition.x     -27.224026         → -35
+     line 129853  m_SizeDelta.x            103.9427           → 110
+     line 170915  m_SizeDelta.x            61.344             → 110
+     line 239506  m_SizeDelta.x            105.9915           → 110
+     line 129933  m_enableWordWrapping     1                  → 0
+     line 170995  m_enableWordWrapping     1                  → 0
+     line 239586  m_enableWordWrapping     1                  → 0
+     line 171015  m_margin.z               -47.610756         → 0
+   6页/鱼1/数字
+     line 128798  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 155312  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 128870  m_HorizontalAlignment    2                  → 1
+     line 155384  m_HorizontalAlignment    2                  → 1
+   6页/鱼1/概率
+     line 180715  m_AnchoredPosition.x     49.700024          → 48.5065
+   6页/鱼2/文字
+     line 151337  m_AnchoredPosition.x     -27.700026         → -35
+     line 222374  m_AnchoredPosition.x     -40.300026         → -35
+     line 306911  m_AnchoredPosition.x     -27.224026         → -35
+     line 151338  m_SizeDelta.x            103.9427           → 110
+     line 222375  m_SizeDelta.x            61.344             → 110
+     line 306912  m_SizeDelta.x            105.9915           → 110
+     line 151418  m_enableWordWrapping     1                  → 0
+     line 222455  m_enableWordWrapping     1                  → 0
+     line 306992  m_enableWordWrapping     1                  → 0
+     line 222475  m_margin.z               -47.610756         → 0
+   6页/鱼2/概率
+     line 7133    m_AnchoredPosition.x     49.700024          → 48.5065
+   6页/鱼2/数字
+     line 116120  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 313407  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 116192  m_HorizontalAlignment    2                  → 1
+     line 313479  m_HorizontalAlignment    2                  → 1
+   6页/鱼3/文字
+     line 30934   m_AnchoredPosition.x     -27.700026         → -35
+     line 144486  m_AnchoredPosition.x     -40.300026         → -35
+     line 258645  m_AnchoredPosition.x     -27.224026         → -35
+     line 30935   m_SizeDelta.x            103.9427           → 110
+     line 144487  m_SizeDelta.x            61.344             → 110
+     line 258646  m_SizeDelta.x            105.9915           → 110
+     line 31015   m_enableWordWrapping     1                  → 0
+     line 144567  m_enableWordWrapping     1                  → 0
+     line 258726  m_enableWordWrapping     1                  → 0
+     line 144587  m_margin.z               -47.610756         → 0
+   6页/鱼3/数字
+     line 20641   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 339112  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 20713   m_HorizontalAlignment    2                  → 1
+     line 339184  m_HorizontalAlignment    2                  → 1
+   6页/鱼3/概率
+     line 216651  m_AnchoredPosition.x     49.700024          → 48.5065
+   6页/鱼4/文字
+     line 65052   m_AnchoredPosition.x     -40.300026         → -35
+     line 164049  m_AnchoredPosition.x     -27.700026         → -35
+     line 205779  m_AnchoredPosition.x     -27.224026         → -35
+     line 65053   m_SizeDelta.x            61.344             → 110
+     line 164050  m_SizeDelta.x            103.9427           → 110
+     line 205780  m_SizeDelta.x            105.9915           → 110
+     line 65133   m_enableWordWrapping     1                  → 0
+     line 164130  m_enableWordWrapping     1                  → 0
+     line 205860  m_enableWordWrapping     1                  → 0
+     line 65153   m_margin.z               -47.610756         → 0
+   6页/鱼4/数字
+     line 30423   m_AnchoredPosition.x     31.499973          → 51.9299
+     line 31504   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 30495   m_HorizontalAlignment    2                  → 1
+     line 31576   m_HorizontalAlignment    2                  → 1
+   6页/鱼4/概率
+     line 150003  m_AnchoredPosition.x     49.700024          → 48.5065
+   7页/鱼1/文字
+     line 184658  m_AnchoredPosition.x     -27.224026         → -35
+     line 329840  m_AnchoredPosition.x     -40.300026         → -35
+     line 335684  m_AnchoredPosition.x     -27.700026         → -35
+     line 184659  m_SizeDelta.x            105.9915           → 110
+     line 329841  m_SizeDelta.x            61.344             → 110
+     line 335685  m_SizeDelta.x            103.9427           → 110
+     line 184739  m_enableWordWrapping     1                  → 0
+     line 329921  m_enableWordWrapping     1                  → 0
+     line 335765  m_enableWordWrapping     1                  → 0
+     line 329941  m_margin.z               -47.610756         → 0
+   7页/鱼1/数字
+     line 127749  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 164408  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 127821  m_HorizontalAlignment    2                  → 1
+     line 164480  m_HorizontalAlignment    2                  → 1
+   7页/鱼1/概率
+     line 261855  m_AnchoredPosition.x     49.700024          → 48.5065
+   7页/鱼2/文字
+     line 86641   m_AnchoredPosition.x     -27.224026         → -35
+     line 151037  m_AnchoredPosition.x     -27.700026         → -35
+     line 332333  m_AnchoredPosition.x     -40.300026         → -35
+     line 86642   m_SizeDelta.x            105.9915           → 110
+     line 151038  m_SizeDelta.x            103.9427           → 110
+     line 332334  m_SizeDelta.x            61.344             → 110
+     line 86722   m_enableWordWrapping     1                  → 0
+     line 151118  m_enableWordWrapping     1                  → 0
+     line 332414  m_enableWordWrapping     1                  → 0
+     line 332434  m_margin.z               -47.610756         → 0
+   7页/鱼2/数字
+     line 41489   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 177933  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 41561   m_HorizontalAlignment    2                  → 1
+     line 178005  m_HorizontalAlignment    2                  → 1
+   7页/鱼2/概率
+     line 321330  m_AnchoredPosition.x     49.700024          → 48.5065
+   7页/鱼3/文字
+     line 139610  m_AnchoredPosition.x     -40.300026         → -35
+     line 222524  m_AnchoredPosition.x     -27.224026         → -35
+     line 290462  m_AnchoredPosition.x     -27.700026         → -35
+     line 139611  m_SizeDelta.x            61.344             → 110
+     line 222525  m_SizeDelta.x            105.9915           → 110
+     line 290463  m_SizeDelta.x            103.9427           → 110
+     line 139691  m_enableWordWrapping     1                  → 0
+     line 222605  m_enableWordWrapping     1                  → 0
+     line 290543  m_enableWordWrapping     1                  → 0
+     line 139711  m_margin.z               -47.610756         → 0
+   7页/鱼3/概率
+     line 49972   m_AnchoredPosition.x     49.700024          → 48.5065
+   7页/鱼3/数字
+     line 163523  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 276125  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 163595  m_HorizontalAlignment    2                  → 1
+     line 276197  m_HorizontalAlignment    2                  → 1
+   7页/鱼4/文字
+     line 131258  m_AnchoredPosition.x     -40.300026         → -35
+     line 236106  m_AnchoredPosition.x     -27.700026         → -35
+     line 288226  m_AnchoredPosition.x     -27.224026         → -35
+     line 131259  m_SizeDelta.x            61.344             → 110
+     line 236107  m_SizeDelta.x            103.9427           → 110
+     line 288227  m_SizeDelta.x            105.9915           → 110
+     line 131339  m_enableWordWrapping     1                  → 0
+     line 236187  m_enableWordWrapping     1                  → 0
+     line 288307  m_enableWordWrapping     1                  → 0
+     line 131359  m_margin.z               -47.610756         → 0
+   7页/鱼4/数字
+     line 14883   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 136081  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 14955   m_HorizontalAlignment    2                  → 1
+     line 136153  m_HorizontalAlignment    2                  → 1
+   7页/鱼4/概率
+     line 321180  m_AnchoredPosition.x     49.700024          → 48.5065
+   8页/鱼1/文字
+     line 163125  m_AnchoredPosition.x     -40.300026         → -35
+     line 275709  m_AnchoredPosition.x     -27.700026         → -35
+     line 318889  m_AnchoredPosition.x     -27.224026         → -35
+     line 163126  m_SizeDelta.x            61.344             → 110
+     line 275710  m_SizeDelta.x            103.9427           → 110
+     line 318890  m_SizeDelta.x            105.9915           → 110
+     line 163206  m_enableWordWrapping     1                  → 0
+     line 275790  m_enableWordWrapping     1                  → 0
+     line 318970  m_enableWordWrapping     1                  → 0
+     line 163226  m_margin.z               -47.610756         → 0
+   8页/鱼1/数字
+     line 22201   m_AnchoredPosition.x     31.499973          → 48.8146
+     line 249642  m_AnchoredPosition.x     31.499973          → 51.9299
+     line 22273   m_HorizontalAlignment    2                  → 1
+     line 249714  m_HorizontalAlignment    2                  → 1
+   8页/鱼1/概率
+     line 258945  m_AnchoredPosition.x     49.700024          → 48.5065
+   8页/鱼2/文字
+     line 47816   m_AnchoredPosition.x     -40.300026         → -35
+     line 187343  m_AnchoredPosition.x     -27.700026         → -35
+     line 268858  m_AnchoredPosition.x     -27.224026         → -35
+     line 47817   m_SizeDelta.x            61.344             → 110
+     line 187344  m_SizeDelta.x            103.9427           → 110
+     line 268859  m_SizeDelta.x            105.9915           → 110
+     line 47897   m_enableWordWrapping     1                  → 0
+     line 187424  m_enableWordWrapping     1                  → 0
+     line 268939  m_enableWordWrapping     1                  → 0
+     line 47917   m_margin.z               -47.610756         → 0
+   8页/鱼2/数字
+     line 16222   m_AnchoredPosition.x     31.499973          → 51.9299
+     line 147719  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 16294   m_HorizontalAlignment    2                  → 1
+     line 147791  m_HorizontalAlignment    2                  → 1
+   8页/鱼2/概率
+     line 272646  m_AnchoredPosition.x     49.700024          → 48.5065
+   8页/鱼3/文字
+     line 30198   m_AnchoredPosition.x     -27.700026         → -35
+     line 189609  m_AnchoredPosition.x     -27.224026         → -35
+     line 230448  m_AnchoredPosition.x     -40.300026         → -35
+     line 30199   m_SizeDelta.x            103.9427           → 110
+     line 189610  m_SizeDelta.x            105.9915           → 110
+     line 230449  m_SizeDelta.x            61.344             → 110
+     line 30279   m_enableWordWrapping     1                  → 0
+     line 189690  m_enableWordWrapping     1                  → 0
+     line 230529  m_enableWordWrapping     1                  → 0
+     line 230549  m_margin.z               -47.610756         → 0
+   8页/鱼3/概率
+     line 39536   m_AnchoredPosition.x     49.700024          → 48.5065
+   8页/鱼3/数字
+     line 49611   m_AnchoredPosition.x     31.499973          → 51.9299
+     line 305683  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 49683   m_HorizontalAlignment    2                  → 1
+     line 305755  m_HorizontalAlignment    2                  → 1
+   8页/鱼4/文字
+     line 77406   m_AnchoredPosition.x     -40.300026         → -35
+     line 179750  m_AnchoredPosition.x     -27.224026         → -35
+     line 182557  m_AnchoredPosition.x     -27.700026         → -35
+     line 77407   m_SizeDelta.x            61.344             → 110
+     line 179751  m_SizeDelta.x            105.9915           → 110
+     line 182558  m_SizeDelta.x            103.9427           → 110
+     line 77487   m_enableWordWrapping     1                  → 0
+     line 179831  m_enableWordWrapping     1                  → 0
+     line 182638  m_enableWordWrapping     1                  → 0
+     line 77507   m_margin.z               -47.610756         → 0
+   8页/鱼4/数字
+     line 35581   m_AnchoredPosition.x     31.499973          → 51.9299
+     line 306384  m_AnchoredPosition.x     31.499973          → 48.8146
+     line 35653   m_HorizontalAlignment    2                  → 1
+     line 306456  m_HorizontalAlignment    2                  → 1
+   8页/鱼4/概率
+     line 277678  m_AnchoredPosition.x     49.700024          → 48.5065
+
+====================================================================================================================================
+[8] 跳过项与原因
+====================================================================================================================================
+  1) 简中列 3 行文案：按你的硬约束一个字不改（80/80/80，110 宽单行放得下）。
+  2) 繁中列 / 日语列 / 韩语列：80/80/80、64/80/100、61/62/61，全部 ≤110 → 不缩短，零风险。
+  3) 英/德两列的部分单元格：Spawn Rate: 102.2、Spawnrate: 96.0、Stay Time: 88.0、Verweilzeit: 104.4 本来 ≤110 → 不改。
+  4) 96 个纯数字节点（概率/停留/掉宝数值）的 m_text / 字体 / 字号：不改（运行时由脚本写入）。
+  5) 32 张卡片本体 Image（250x400、anchoredPosition -4.8,-284.4、sprite 介绍.png、color）与 容器(0,-6.4)：一格不动。
+  6) 96 个标签的 m_fontSize/m_fontSizeBase/m_fontAsset/m_sharedMaterial/m_text：一格不动（改后仍 20 号、仍是 Vonwaon 序列化值，运行时按语言换 Terrarum）。
+  7) HoverTooltip 的 hoverScale(1.1)/hideDelay/scaleTargets、FishInfoPager、UI落下动画：不改。
+  8) 位置/绘制顺序：本次不动 —— 需要动卡片本体或层级，按你的要求先报你确认（见 [3]）。
+  9) 156 个非 1~8 页/鱼 1~4 的节点：不在本批范围（例如 /珊瑚界面/气泡 的标签是另一套 UI）。
+
+====================================================================================================================================
+[9] 回退与核对
+====================================================================================================================================
+  回退：把备份场景覆盖回来即可（文件名见下），ui.csv 同理。
+  编辑器核对：切到 Unity → File > Open Scene / 或菜单 Assets > Refresh 后 Reload Scene（不要用内存旧版 Ctrl+S），
+              选中 界面ui/显示面板/显示面板/鱼图鉴/容器/1页/鱼1/容器/Image 下三个「文字」：宽度应均为 110、x=-35、Wrapping 关。
+  打包版核对：进游戏 → 点右上「鱼图鉴」徽章 → 逐页把鼠标移到 4 个鱼格上；依次切 简中/繁中/EN/DE/FR/ES/RU/JA/KO，
+              三行标签都应单行、左不越过气泡白边、右与数值之间留白，不再出现 “Drop / Interval:” 两行。
+
+备份场景：D:\桌面游戏海洞\_备份\场景.unity.bak-20261221_190827_before_hovercard_textfix
+备份CSV ：D:\桌面游戏海洞\Assets\Resources\Localization\ui.csv.bak-20261221_190827_before_hovercard

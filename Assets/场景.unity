@@ -410,8 +410,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &3936889
 MonoBehaviour:
@@ -491,7 +491,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -862,7 +862,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &9263532
@@ -3938,8 +3938,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &31042701
 MonoBehaviour:
@@ -4019,7 +4019,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -4039,7 +4039,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -4838,8 +4838,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &39227473
 MonoBehaviour:
@@ -4919,7 +4919,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -5197,7 +5197,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &43373886
@@ -5269,7 +5269,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -5577,8 +5577,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &47690489
 MonoBehaviour:
@@ -5643,7 +5643,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -5663,7 +5663,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -7130,7 +7130,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &55816434
@@ -14880,7 +14880,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &78869425
@@ -14952,7 +14952,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -15030,7 +15030,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &79538725
@@ -15087,7 +15087,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -15709,7 +15709,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &81128944
@@ -16219,7 +16219,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &85206702
@@ -16291,7 +16291,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -16871,7 +16871,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &87738825
@@ -16943,7 +16943,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -17667,7 +17667,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &91538080
@@ -17739,7 +17739,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -20638,7 +20638,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &114350107
@@ -20710,7 +20710,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -21219,7 +21219,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &116467156
@@ -21291,7 +21291,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -22198,7 +22198,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &129252868
@@ -22270,7 +22270,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -23489,8 +23489,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &138269692
 MonoBehaviour:
@@ -23570,7 +23570,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -23590,7 +23590,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -30195,8 +30195,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &159475321
 MonoBehaviour:
@@ -30276,7 +30276,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -30420,7 +30420,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &159507670
@@ -30492,7 +30492,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -30931,8 +30931,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &161170855
 MonoBehaviour:
@@ -31012,7 +31012,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -31501,7 +31501,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &163526532
@@ -31573,7 +31573,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -32198,8 +32198,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &166264129
 MonoBehaviour:
@@ -32279,7 +32279,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -33608,7 +33608,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &182667419
@@ -35578,7 +35578,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &199913138
@@ -35650,7 +35650,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -37963,7 +37963,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &220048719
@@ -38035,7 +38035,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -39176,7 +39176,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &230941318
@@ -39248,7 +39248,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -39533,7 +39533,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &232366608
@@ -41336,8 +41336,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &240092030
 MonoBehaviour:
@@ -41417,7 +41417,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -41437,7 +41437,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -41486,7 +41486,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &241182356
@@ -41558,7 +41558,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -47813,8 +47813,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &252426518
 MonoBehaviour:
@@ -47894,7 +47894,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -47914,7 +47914,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -48879,7 +48879,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &266640021
@@ -48951,7 +48951,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -49608,7 +49608,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &269650370
@@ -49680,7 +49680,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -49969,7 +49969,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &274337671
@@ -51178,8 +51178,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &283544834
 MonoBehaviour:
@@ -51259,7 +51259,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -51279,7 +51279,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -57560,7 +57560,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &322946855
@@ -57632,7 +57632,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -57710,7 +57710,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &323707097
@@ -64112,7 +64112,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &366861258
@@ -64899,7 +64899,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &371191503
@@ -65049,8 +65049,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &371725263
 MonoBehaviour:
@@ -65130,7 +65130,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -65150,7 +65150,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -77403,8 +77403,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &387859665
 MonoBehaviour:
@@ -77484,7 +77484,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -77504,7 +77504,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -79238,8 +79238,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &405045412
 MonoBehaviour:
@@ -79319,7 +79319,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -85608,7 +85608,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &415461408
@@ -86638,8 +86638,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &422753837
 MonoBehaviour:
@@ -86719,7 +86719,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -87317,8 +87317,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &430058618
 MonoBehaviour:
@@ -87398,7 +87398,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -87418,7 +87418,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -89016,7 +89016,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &439588248
@@ -89088,7 +89088,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -92750,8 +92750,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &464340372
 MonoBehaviour:
@@ -92831,7 +92831,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -94204,7 +94204,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &474535614
@@ -95216,7 +95216,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &480309834
@@ -95288,7 +95288,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -95914,7 +95914,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &485361939
@@ -95986,7 +95986,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -96367,8 +96367,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &489618177
 MonoBehaviour:
@@ -96448,7 +96448,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -96468,7 +96468,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -116117,7 +116117,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &537018313
@@ -116189,7 +116189,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -117206,8 +117206,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &546780692
 MonoBehaviour:
@@ -117287,7 +117287,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -117307,7 +117307,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -118217,8 +118217,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &558333169
 MonoBehaviour:
@@ -118298,7 +118298,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -118318,7 +118318,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -127746,7 +127746,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &621258573
@@ -127818,7 +127818,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -128795,7 +128795,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &627698323
@@ -128867,7 +128867,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -128945,7 +128945,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &628309059
@@ -129017,7 +129017,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -129849,8 +129849,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &633734497
 MonoBehaviour:
@@ -129930,7 +129930,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -130707,8 +130707,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &641713893
 MonoBehaviour:
@@ -130788,7 +130788,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -131255,8 +131255,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &650744750
 MonoBehaviour:
@@ -131336,7 +131336,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -131356,7 +131356,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -133421,8 +133421,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &671555462
 MonoBehaviour:
@@ -133502,7 +133502,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -135778,7 +135778,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &701871814
@@ -135850,7 +135850,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -136078,7 +136078,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &704698134
@@ -136150,7 +136150,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -137535,8 +137535,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &717798302
 MonoBehaviour:
@@ -137616,7 +137616,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -137636,7 +137636,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -139607,8 +139607,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &736960313
 MonoBehaviour:
@@ -139688,7 +139688,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -139708,7 +139708,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -142801,8 +142801,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &767952768
 MonoBehaviour:
@@ -142882,7 +142882,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -144483,8 +144483,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &783135324
 MonoBehaviour:
@@ -144564,7 +144564,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -144584,7 +144584,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -147716,7 +147716,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &816057123
@@ -147788,7 +147788,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -147866,8 +147866,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &818334741
 MonoBehaviour:
@@ -147947,7 +147947,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -147967,7 +147967,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -149260,8 +149260,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &829901781
 MonoBehaviour:
@@ -149341,7 +149341,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -150000,7 +150000,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &833939073
@@ -151034,8 +151034,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &838626423
 MonoBehaviour:
@@ -151115,7 +151115,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -151334,8 +151334,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &840850805
 MonoBehaviour:
@@ -151415,7 +151415,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -152489,7 +152489,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &845616551
@@ -152561,7 +152561,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -155309,7 +155309,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &868553828
@@ -155381,7 +155381,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -156285,7 +156285,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &872331094
@@ -156357,7 +156357,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -160308,8 +160308,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &899485096
 MonoBehaviour:
@@ -160374,7 +160374,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -163122,8 +163122,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &918161726
 MonoBehaviour:
@@ -163203,7 +163203,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -163223,7 +163223,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -163520,7 +163520,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &920729990
@@ -163592,7 +163592,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -164046,8 +164046,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &924128015
 MonoBehaviour:
@@ -164127,7 +164127,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -164405,7 +164405,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &926507928
@@ -164477,7 +164477,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -165144,7 +165144,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &933496604
@@ -165216,7 +165216,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -166443,7 +166443,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &941343606
@@ -166515,7 +166515,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -167649,8 +167649,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &951078282
 MonoBehaviour:
@@ -167730,7 +167730,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -167750,7 +167750,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -168326,7 +168326,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &956025214
@@ -168398,7 +168398,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -169314,8 +169314,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &968395015
 MonoBehaviour:
@@ -169395,7 +169395,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -170439,8 +170439,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &979748357
 MonoBehaviour:
@@ -170520,7 +170520,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -170911,8 +170911,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &980330640
 MonoBehaviour:
@@ -170992,7 +170992,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -171012,7 +171012,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -171299,7 +171299,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &981868956
@@ -171749,7 +171749,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &984955323
@@ -171821,7 +171821,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -172058,8 +172058,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &987786051
 MonoBehaviour:
@@ -172139,7 +172139,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -177680,7 +177680,6 @@ GameObject:
   - component: {fileID: 1035576422}
   - component: {fileID: 1035576424}
   - component: {fileID: 1035576423}
-  - component: {fileID: 1035576425}
   m_Layer: 5
   m_Name: "\u62E5\u6709\u6570\u91CF"
   m_TagString: Untagged
@@ -177804,21 +177803,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1035576421}
   m_CullTransparentMesh: 1
---- !u!114 &1035576425
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1035576421}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 19212cf6ef1d21f44bf653ea2d6f148c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  tableName: ui
-  key: "\u62E5\u6709\u6570\u91CF\uFF1A0"
-  useLanguageFont: 1
 --- !u!1 &1036303989
 GameObject:
   m_ObjectHideFlags: 0
@@ -177930,7 +177914,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1036977679
@@ -178002,7 +177986,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -178935,7 +178919,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1040754339
@@ -179007,7 +178991,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -179747,8 +179731,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1047123603
 MonoBehaviour:
@@ -179828,7 +179812,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -180712,7 +180696,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1052468099
@@ -180862,7 +180846,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1054667371
@@ -181604,7 +181588,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1058062898
@@ -181676,7 +181660,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -182554,8 +182538,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1064611160
 MonoBehaviour:
@@ -182635,7 +182619,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -184655,8 +184639,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1079682842
 MonoBehaviour:
@@ -184736,7 +184720,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -186428,8 +186412,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1089319322
 MonoBehaviour:
@@ -186509,7 +186493,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -186529,7 +186513,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -186758,7 +186742,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1092635830
@@ -186830,7 +186814,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -187340,8 +187324,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1099123027
 MonoBehaviour:
@@ -187421,7 +187405,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -187852,7 +187836,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1106139813
@@ -187924,7 +187908,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -189606,8 +189590,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1115898321
 MonoBehaviour:
@@ -189687,7 +189671,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -192350,8 +192334,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1142117009
 MonoBehaviour:
@@ -192431,7 +192415,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -192451,7 +192435,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -195670,7 +195654,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1168527908
@@ -195742,7 +195726,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -198013,7 +197997,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1190143560
@@ -198085,7 +198069,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -201436,7 +201420,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1212564824
@@ -201508,7 +201492,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -205776,8 +205760,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1249753310
 MonoBehaviour:
@@ -205857,7 +205841,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -212902,7 +212886,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1307230958
@@ -212974,7 +212958,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -214212,7 +214196,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1314916984
@@ -214284,7 +214268,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -214963,7 +214947,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1321940196
@@ -215035,7 +215019,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -216125,8 +216109,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1333155276
 MonoBehaviour:
@@ -216206,7 +216190,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -216648,7 +216632,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1335326555
@@ -217894,8 +217878,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1343610828
 MonoBehaviour:
@@ -217975,7 +217959,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -219958,7 +219942,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1356950881
@@ -220030,7 +220014,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -222371,8 +222355,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1378470492
 MonoBehaviour:
@@ -222452,7 +222436,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -222472,7 +222456,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -222521,8 +222505,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1379743289
 MonoBehaviour:
@@ -222602,7 +222586,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -226523,7 +226507,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1400824582
@@ -226580,7 +226564,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -227839,8 +227823,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1411621394
 MonoBehaviour:
@@ -227920,7 +227904,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -228729,8 +228713,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1415227219
 MonoBehaviour:
@@ -228810,7 +228794,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -229541,8 +229525,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1426564699
 MonoBehaviour:
@@ -229622,7 +229606,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -229880,8 +229864,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1429174435
 MonoBehaviour:
@@ -229961,7 +229945,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -230105,8 +230089,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1429669408
 MonoBehaviour:
@@ -230186,7 +230170,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -230445,8 +230429,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1435240261
 MonoBehaviour:
@@ -230526,7 +230510,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -230546,7 +230530,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -231063,8 +231047,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1439355648
 MonoBehaviour:
@@ -231129,7 +231113,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -231484,8 +231468,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1442462301
 MonoBehaviour:
@@ -231565,7 +231549,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -232735,8 +232719,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1455350535
 MonoBehaviour:
@@ -232816,7 +232800,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -234343,7 +234327,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1468306809
@@ -235503,7 +235487,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1479806272
@@ -235803,8 +235787,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1481691948
 MonoBehaviour:
@@ -235884,7 +235868,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -235953,7 +235937,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1482033191
@@ -236025,7 +236009,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -236103,8 +236087,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1482047962
 MonoBehaviour:
@@ -236184,7 +236168,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -239502,8 +239486,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1509668167
 MonoBehaviour:
@@ -239583,7 +239567,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -247851,8 +247835,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1541629127
 MonoBehaviour:
@@ -247932,7 +247916,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -249639,7 +249623,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1553684452
@@ -249711,7 +249695,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -250244,7 +250228,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1557724283
@@ -250316,7 +250300,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -250429,7 +250413,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1559101065
@@ -251945,7 +251929,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1572015227
@@ -252017,7 +252001,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -258642,8 +258626,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1625307000
 MonoBehaviour:
@@ -258723,7 +258707,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -258792,8 +258776,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1626358826
 MonoBehaviour:
@@ -258873,7 +258857,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -258893,7 +258877,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -258942,7 +258926,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1626585971
@@ -260349,8 +260333,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1640338579
 MonoBehaviour:
@@ -260430,7 +260414,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -260450,7 +260434,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -261480,8 +261464,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1648048189
 MonoBehaviour:
@@ -261561,7 +261545,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -261852,7 +261836,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1654484831
@@ -268705,8 +268689,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1668479799
 MonoBehaviour:
@@ -268786,7 +268770,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -268806,7 +268790,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -268855,8 +268839,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1669414109
 MonoBehaviour:
@@ -268936,7 +268920,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -268981,7 +268965,6 @@ GameObject:
   - component: {fileID: 1669789542}
   - component: {fileID: 1669789544}
   - component: {fileID: 1669789543}
-  - component: {fileID: 1669789545}
   m_Layer: 5
   m_Name: "\u6D88\u8017\u7684\u6570\u5B57"
   m_TagString: Untagged
@@ -269107,21 +269090,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1669789541}
   m_CullTransparentMesh: 1
---- !u!114 &1669789545
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1669789541}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 19212cf6ef1d21f44bf653ea2d6f148c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  tableName: 
-  key: 
-  useLanguageFont: 1
 --- !u!1 &1670145576
 GameObject:
   m_ObjectHideFlags: 0
@@ -271643,8 +271611,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1689608001
 MonoBehaviour:
@@ -271724,7 +271692,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -272643,7 +272611,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1694905997
@@ -275556,7 +275524,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1713834983
@@ -275706,8 +275674,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1716634656
 MonoBehaviour:
@@ -275787,7 +275755,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -276122,7 +276090,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1719896125
@@ -276194,7 +276162,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -277675,7 +277643,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1731447784
@@ -279767,7 +279735,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1749230967
@@ -280487,8 +280455,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1755305839
 MonoBehaviour:
@@ -280568,7 +280536,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -288223,8 +288191,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1775727046
 MonoBehaviour:
@@ -288304,7 +288272,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -288373,8 +288341,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1776149585
 MonoBehaviour:
@@ -288454,7 +288422,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -288523,7 +288491,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1777378493
@@ -290459,8 +290427,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1793228980
 MonoBehaviour:
@@ -290540,7 +290508,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -294626,8 +294594,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1836808946
 MonoBehaviour:
@@ -294707,7 +294675,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -296487,7 +296455,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1846919242
@@ -296637,7 +296605,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1848435093
@@ -296709,7 +296677,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -296956,8 +296924,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1849482180
 MonoBehaviour:
@@ -297037,7 +297005,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -305396,7 +305364,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1867858244
@@ -305680,7 +305648,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1870559160
@@ -305752,7 +305720,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -306381,7 +306349,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1873268688
@@ -306453,7 +306421,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -306758,7 +306726,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1876445514
@@ -306830,7 +306798,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -306908,8 +306876,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1877465491
 MonoBehaviour:
@@ -306989,7 +306957,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -313404,7 +313372,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 35.570663}
+  m_AnchoredPosition: {x: 48.8146, y: 35.570663}
   m_SizeDelta: {x: 41.6292, y: 17.5748}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1891634239
@@ -313476,7 +313444,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -317486,8 +317454,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1923312937
 MonoBehaviour:
@@ -317567,7 +317535,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -317587,7 +317555,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -317711,8 +317679,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1924970593
 MonoBehaviour:
@@ -317792,7 +317760,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -318886,8 +318854,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1930735988
 MonoBehaviour:
@@ -318967,7 +318935,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -320407,8 +320375,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1945910259
 MonoBehaviour:
@@ -320488,7 +320456,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -321177,7 +321145,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1950516659
@@ -321327,7 +321295,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1950804779
@@ -321892,8 +321860,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1954336569
 MonoBehaviour:
@@ -321973,7 +321941,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -322498,8 +322466,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1957555392
 MonoBehaviour:
@@ -322579,7 +322547,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -324245,8 +324213,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1968014848
 MonoBehaviour:
@@ -324326,7 +324294,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -327629,8 +327597,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1991445027
 MonoBehaviour:
@@ -327710,7 +327678,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -329610,7 +329578,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2002764176
@@ -329682,7 +329650,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -329837,8 +329805,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2003461747
 MonoBehaviour:
@@ -329918,7 +329886,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -329938,7 +329906,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -332330,8 +332298,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2026477670
 MonoBehaviour:
@@ -332411,7 +332379,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -332431,7 +332399,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -332826,7 +332794,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2031597042
@@ -334177,7 +334145,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.700024, y: 66.87596}
+  m_AnchoredPosition: {x: 48.5065, y: 66.87596}
   m_SizeDelta: {x: 41.013, y: 15.4677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2042417688
@@ -334884,7 +334852,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2051129901
@@ -334956,7 +334924,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -335681,8 +335649,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2058920640
 MonoBehaviour:
@@ -335762,7 +335730,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -338224,8 +338192,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2080547746
 MonoBehaviour:
@@ -338305,7 +338273,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -338325,7 +338293,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -339109,7 +339077,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2089245096
@@ -339181,7 +339149,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -340113,8 +340081,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2094058134
 MonoBehaviour:
@@ -340194,7 +340162,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -340538,8 +340506,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.224026, y: 2.122963}
-  m_SizeDelta: {x: 105.9915, y: 18.5943}
+  m_AnchoredPosition: {x: -35, y: 2.122963}
+  m_SizeDelta: {x: 110, y: 18.5943}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2095136550
 MonoBehaviour:
@@ -340619,7 +340587,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -342685,7 +342653,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 31.499973, y: 0.6639633}
+  m_AnchoredPosition: {x: 51.9299, y: 0.6639633}
   m_SizeDelta: {x: 47.8598, y: 15.6768}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2111422618
@@ -342757,7 +342725,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -343372,8 +343340,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.300026, y: 65.299965}
-  m_SizeDelta: {x: 61.344, y: 18.619}
+  m_AnchoredPosition: {x: -35, y: 65.299965}
+  m_SizeDelta: {x: 110, y: 18.619}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2119789629
 MonoBehaviour:
@@ -343453,7 +343421,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -343473,7 +343441,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -47.610756, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -343825,8 +343793,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27.700026, y: 35.399963}
-  m_SizeDelta: {x: 103.9427, y: 17.9162}
+  m_AnchoredPosition: {x: -35, y: 35.399963}
+  m_SizeDelta: {x: 110, y: 17.9162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2123101102
 MonoBehaviour:
@@ -343906,7 +343874,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}

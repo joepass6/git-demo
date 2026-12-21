@@ -19,6 +19,9 @@ public class HoverTooltip : MonoBehaviour
     /// <summary>任意 HoverTooltip 被鼠标进入时触发（教程用）</summary>
     public static event System.Action<HoverTooltip> OnHoverEnter;
 
+    /// <summary>任意 HoverTooltip 被鼠标离开时触发（鱼图鉴：还原鱼格叠放层级用）</summary>
+    public static event System.Action<HoverTooltip> OnHoverExit;
+
     // ======= 新 API =======
     [Header("★ 显示/隐藏功能")]
     [Tooltip("勾上才启用显隐。关掉=悬停时不显示任何物体（只做放大或什么都不做）")]
@@ -393,6 +396,8 @@ public class HoverTooltip : MonoBehaviour
         _isHovering = false;
         _exitTime = Time.time;
         _hidePending = hideDelay > 0f;
+
+        OnHoverExit?.Invoke(this);
 
         // 缩回原始大小（无论 hideDelay 多少都立刻缩回，视觉反馈更清晰）
         PlayScaleAnim(1f);
