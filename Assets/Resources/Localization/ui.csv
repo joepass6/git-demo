@@ -36,8 +36,8 @@ fz,放置,放置,Place,Platzieren,Placer,Colocar,Разместить,配置,배
 鱼图鉴,鱼图鉴,魚圖鑑,Fish Journal,Fisch-Enzyklopädie,Journal des poissons,Atlas de peces,Журнал рыб,魚図鑑,물고기 도감
 已放满！,已放满！,已放滿！,Full!,Voll!,Plein!,¡Lleno!,Полно!,満杯！,가득 찼습니다!
 现有宝物：,现有宝物：,現有寶物：,Owned:,Bestand:,En stock :,En stock:,Наличие:,現在の宝物：,현재 보물:
-需要的宝物：,需要的宝物：,需要的寶物：,Required:,Benötigt:,Requis :,Requerido:,Требуется:,必要な宝物：,필요한 보물:
-消耗：,消耗：,消耗：,Cost:,Kosten:,Coût:,Costo:,Стоимость:,コスト：,비용:
+需要的宝物：,需要的宝物：,需要的寶物：,Need:,Nötig,Req.:,Req.:,Нужно,必要：,필요:
+消耗：,消耗：,消耗：,Cost:,Kosten:,Coût:,Costo:,Цена:,コスト：,비용:
 设置,设置,設置,Settings,Einstellungen,Paramètres,Ajustes,Настройки,設定,설정
 是否置顶,是否置顶,是否置頂,Always on Top,Immer im Vordergrund,Toujours au premier plan,Siempre arriba,Всегда поверх,常に最前面,항상 위에 표시
 一键缩放,一键缩放,一鍵縮放,Quick Zoom,Schnellzoom,Zoom rapide,Zoom rápido,Быстрое масштабирование,クイックズーム,빠른 줌
@@ -100,3 +100,5 @@ coral_desc_澳大利亚沙群海葵,"珊瑚简介：
 回到游戏,回到游戏,回到遊戲,Resume,Fortsetzen,Reprendre,Reanudar,Продолжить,ゲームに戻る,게임으로 돌아가기
 静音,静音,靜音,Mute,Stumm,Muet,Silenciar,Без звука,ミュート,음소거
 关闭游戏,关闭游戏,關閉遊戲,Quit,Beenden,Quitter,Salir,Выйти,終了,종료
+拥有数量：,拥有数量：,擁有數量：,Owned:,Besitz:,Possédé :,Tienes:,В наличии:,所有数：,보유 수:
+得到数量：,得到数量：,獲得數量：,Loot:,Beute:,Trésor :,Botín:,Добыча:,入手：,획득:
