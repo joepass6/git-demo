@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// 鼠标悬停显隐指定物体 —— 同时支持 UI / 3D / 2D
@@ -80,6 +81,8 @@ public class HoverTooltip : MonoBehaviour
     private float _exitTime;
     private bool _hidePending;   // 本次离开后还有一次待执行的延迟隐藏
     private bool _enteredOnce;
+    private bool _已记录相机兜底;  // 画布相机走兜底时只打一条日志
+    private bool _已记录相机缺失;  // 完全解析不到相机时只打一条警告
 
     // ======= 悬停放大效果内部缓存 =======
     /// <summary>
@@ -288,7 +291,45 @@ public class HoverTooltip : MonoBehaviour
             root.renderMode != RenderMode.ScreenSpaceOverlay && root.worldCamera != null)
             return root.worldCamera;
 
-        return Camera.main;
+        if (Camera.main != null) return Camera.main;
+
+        // 兜底：编辑器里「显示面板」这类 WorldSpace 画布自身 worldCamera 是空的，
+        // 主相机又可能暂时未激活/未打 MainCamera 标签，以前这里直接返回 null。
+        // 相机为 null 时 ScreenPointToLocalPointInRectangle 的换算整体失效：
+        // 鼠标明明压在按钮上，Enter/Exit 永远不触发（= 悬停显隐和悬停放大一起失效）。
+        // 这里依次退回窗口控制器正在渲染的那台相机、场景里任意一台能看到本画布图层的相机。
+        Camera 窗口相机 = DesktopWindowController.实例 != null ? DesktopWindowController.实例.zoomCamera : null;
+        if (窗口相机 != null) { 记录相机兜底(窗口相机); return 窗口相机; }
+
+        int 图层 = 1 << _parentCanvas.gameObject.layer;
+        Camera[] 全部相机 = Camera.allCameras;
+        if (全部相机 != null && 全部相机.Length > 0)
+        {
+            for (int i = 0; i < 全部相机.Length; i++)
+                if (全部相机[i] != null && 全部相机[i].isActiveAndEnabled && (全部相机[i].cullingMask & 图层) != 0)
+                { 记录相机兜底(全部相机[i]); return 全部相机[i]; }
+
+            for (int i = 0; i < 全部相机.Length; i++)
+                if (全部相机[i] != null) { 记录相机兜底(全部相机[i]); return 全部相机[i]; }
+        }
+
+        if (!_已记录相机缺失)
+        {
+            _已记录相机缺失 = true;
+            Debug.LogWarning($"[HoverTooltip] '{gameObject.name}' 解析不到画布相机（Camera.main 为空，启用相机数={Camera.allCameras.Length}）" +
+                             "——矩形判定不可靠，悬停将以指针事件为准");
+        }
+
+        return null;
+    }
+
+    /// <summary>画布相机走了兜底才打一条日志（每帧都会重试着解析，避免刷屏）。</summary>
+    void 记录相机兜底(Camera cam)
+    {
+        if (_已记录相机兜底) return;
+        _已记录相机兜底 = true;
+        Debug.Log($"[HoverTooltip] '{gameObject.name}' 画布相机兜底: {cam.name}" +
+                  $"（canvas={_parentCanvas.name}/{_parentCanvas.renderMode}，worldCamera 为空）");
     }
 
     // ====== Collider 消息（3D/2D 主路径）======
@@ -539,6 +580,7 @@ public class HoverTooltip : MonoBehaviour
     /// </summary>
     public void 交还控制权()
     {
+        Debug.Log($"[HoverTooltip] '{gameObject.name}' 交还控制权给进出场动画（悬停判定暂停）");
         RestoreAll();          // 写回 authored 值，不做任何 ÷m
         _isHovering = false;
         _hidePending = false;
@@ -549,8 +591,10 @@ public class HoverTooltip : MonoBehaviour
 
     /// <summary>
     /// 动画结束后收回控制权：恢复到动画前的启用状态与悬停状态。
-    /// 原本在悬停的保持“已悬停”标记但不再重新 Enter —— 否则会把刚关闭的目标又 SetActive(true) 弹开；
-    /// 也不会停在 1.1 倍缩放上（父级缩放已在 交还控制权 时还原成 1）。
+    /// 原本在悬停的保持“已悬停”标记但不再重新 Enter —— 否则会把刚关闭的目标又 SetActive(true) 弹开。
+    /// 但「交还控制权」已经把缩放还原成 1 倍，而 _isHovering 仍为 true 时 Update 不会再次 Enter，
+    /// 结果就是悬停放大再也不出现（勾了 Enable Show 让子级弹出页播落动画时必现）。
+    /// 所以这里要在不重新 Enter（不动显隐目标）的前提下，把悬停放大补回去。
     /// </summary>
     public void 恢复控制权(bool 原启用, bool 原悬停)
     {
@@ -559,6 +603,27 @@ public class HoverTooltip : MonoBehaviour
         _hidePending = false;
         _exitTime = 0f;
         enabled = 原启用;
+
+        if (原启用 && 原悬停)
+        {
+            // 动效期间子级被移动/改过缩放：按动画结束后的真实位置重新钉一次，再补播放大
+            SnapshotPinnedChildren();
+            PlayScaleAnim(hoverScale);
+            Debug.Log($"[HoverTooltip] '{gameObject.name}' 动画交还后补回悬停放大 ×{hoverScale}");
+        }
+    }
+
+    /// <summary>
+    /// 外部显隐切换（缩小窗打开/关闭、切挂坠、回游戏场景）时调用：
+    /// 清掉「上一次还在悬停」的残留标记。OnDisable 不会清这个标记，
+    /// 组件重新启用后鼠标若仍停在原处就收不到新的 Enter，悬停效果会一直不触发。
+    /// 只复位状态标记，不碰缩放与位置（缩放已由 OnDisable 的 RestoreAll 还原）。
+    /// </summary>
+    public void 清除悬停状态()
+    {
+        _isHovering = false;
+        _hidePending = false;
+        _exitTime = 0f;
     }
 
     /// <summary>当前缩放倍数（诊断用；1 = 未放大）</summary>
@@ -669,7 +734,61 @@ public class HoverTooltip : MonoBehaviour
         return new Vector3(p.x, p.y, screenPos.z);
     }
 
-    private bool IsMouseInsideRect()
+    // ============ 悬停判定：与点击同源的 UI 射线 ============
+    // 点击能命中（EventSystem.RaycastAll 拿得到 交换/按钮/标志），说明这条射线在本工程里是可靠的；
+    // 而 RectTransformUtility + 画布相机这套换算在 WorldSpace/RT 画布上算不出正确结果
+    // （日志里就是 cam=null → 永远判不到悬停）。所以直接复用点击的射线结果做悬停判定。
+    static readonly List<RaycastResult> _指针命中表 = new List<RaycastResult>();
+    static int _指针命中帧 = -1;
+    static Vector2 _指针命中位置;
+    static PointerEventData _指针事件;
+
+    /// <summary>当前帧的 UI 射线命中列表（整帧只算一次，所有 HoverTooltip 共用）。</summary>
+    static List<RaycastResult> 取指针命中(out string eventCam)
+    {
+        eventCam = "null";
+        var es = EventSystem.current;
+        if (es == null) return null;
+
+        Vector2 pos = Input.mousePosition;
+        if (_指针命中帧 != Time.frameCount || _指针命中位置 != pos)
+        {
+            if (_指针事件 == null) _指针事件 = new PointerEventData(es);
+            _指针事件.position = pos;
+            _指针命中表.Clear();
+            es.RaycastAll(_指针事件, _指针命中表);
+            _指针命中帧 = Time.frameCount;
+            _指针命中位置 = pos;
+        }
+
+        if (_指针命中表.Count > 0 && _指针命中表[0].module != null)
+        {
+            var c = _指针命中表[0].module.eventCamera;
+            eventCam = c != null ? c.name : "null(Overlay)";
+        }
+        return _指针命中表;
+    }
+
+    /// <summary>鼠标是否压在“本节点或它的任意子级”上（= 点击会点到的同一颗按钮）。</summary>
+    bool 指针在自身子树内(out string top, out int hits, out string eventCam)
+    {
+        top = "无"; hits = 0; eventCam = "null";
+        var list = 取指针命中(out eventCam);
+        if (list == null) return false;
+
+        hits = list.Count;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var go = list[i].gameObject;
+            if (go == null) continue;
+            if (i == 0) top = go.name;
+            var t = go.transform;
+            if (t == _selfRT || t.IsChildOf(_selfRT)) return true;
+        }
+        return false;
+    }
+
+    bool 矩形判定()
     {
         // Awake 时根 Canvas 的 worldCamera 可能还没被 DesktopWindowController 赋上（脚本执行顺序不定），
         // 这里补一次解析，避免相机为 null 时整块外层按钮永远判不到悬停。
@@ -680,6 +799,18 @@ public class HoverTooltip : MonoBehaviour
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
             _selfRT, mouse, _canvasCam, out var local);
         return _selfRT.rect.Contains(local);
+    }
+
+    private bool IsMouseInsideRect()
+    {
+        bool 射线内 = 指针在自身子树内(out var top, out var hits, out var eventCam);
+        // 矩形判定保留：有些按钮的 Image 不是射线目标（点击由别的节点接收），靠它兜底
+        bool 矩形内 = !射线内 && 矩形判定();
+
+        bool inside = 射线内 || 矩形内;
+        if (inside != _isHovering)
+            Debug.Log($"[HoverTooltip] 悬停判定 '{gameObject.name}' inside={inside} 指针命中={top} hits={hits} eventCamera={eventCam}");
+        return inside;
     }
 
     private void CheckByRaycast()

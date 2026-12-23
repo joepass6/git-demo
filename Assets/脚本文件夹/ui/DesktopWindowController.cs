@@ -840,6 +840,7 @@ public class DesktopWindowController : MonoBehaviour
             if (img != null) img.raycastTarget = true;
             btn.interactable = true;
             让按钮文字跟随缩放(btn);
+            绑定缩小窗按钮标签(btn);
             return btn;
         }
         return null;
@@ -859,6 +860,77 @@ public class DesktopWindowController : MonoBehaviour
 
         HoverTooltip 效果 = btn.GetComponent<HoverTooltip>();
         if (效果 != null && 文字 != null) 效果.让子级跟随缩放(文字.transform);
+    }
+
+    /// <summary>
+    /// 缩小窗 4 个按钮的文字标签（气泡 + TMP）：默认隐藏，鼠标移进按钮显示、移出隐藏。
+    /// 只给标签节点挂一个运行时组件（CanvasGroup.alpha 控制显隐），
+    /// 不改场景、不改文字节点的位置/尺寸/字号/字体/对齐。
+    /// </summary>
+    static void 绑定缩小窗按钮标签(Button btn)
+    {
+        if (btn == null) return;
+        Transform 标签 = 取按钮标签(btn);
+        HoverTooltip 效果 = btn.GetComponent<HoverTooltip>();
+        if (标签 == null || 效果 == null)
+        {
+            Debug.LogWarning($"[缩小窗] 「{btn.name}」的悬浮标签未绑定：标签={标签 != null} HoverTooltip={效果 != null}");
+            return;
+        }
+        var 悬停 = 标签.GetComponent<缩小窗标签悬停>();
+        if (悬停 == null) 悬停 = 标签.gameObject.AddComponent<缩小窗标签悬停>();
+        悬停.初始化(效果);
+        Debug.Log($"[缩小窗] 「{btn.name}」悬浮标签已绑定：标签节点={标签.name}（默认隐藏，悬停显示）");
+    }
+
+    /// <summary>
+    /// 找按钮下的「显示」标签根。场景结构：按钮 → Image(圆形图标) + Image(气泡) → TMP 文字；
+    /// 标签 = 直接子级里含 TMP 文字的那一层，不写死节点名（「显示」/「Image」都能找到）。
+    /// </summary>
+    static Transform 取按钮标签(Button btn)
+    {
+        if (btn == null) return null;
+
+        TMPro.TMP_Text 文字 = btn.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (文字 != null)
+        {
+            Transform t = 文字.transform;
+            while (t.parent != null && t.parent != btn.transform) t = t.parent;
+            if (t.parent == btn.transform) return t;
+        }
+
+        // 兜底：直接子级里就叫「显示」的节点
+        for (int i = 0; i < btn.transform.childCount; i++)
+        {
+            Transform c = btn.transform.GetChild(i);
+            if (c.name == "显示") return c;
+        }
+        return null;
+    }
+
+    /// <summary>缩小窗里的 4 个操作按钮（按名字判定，和绑定/刷新用的是同一份名单）。</summary>
+    static bool 是缩小窗按钮(Button btn)
+    {
+        if (btn == null) return false;
+        string n = btn.name;
+        return n == "缩至任务栏" || n == "回到游戏场景" || n == "声音关闭" || n == "关闭游戏";
+    }
+
+    /// <summary>
+    /// 缩小窗打开/关闭、切挂坠、回游戏场景时统一复位：
+    /// 标签全部隐藏，并清掉 HoverTooltip 里「上一次还在悬停」的残留状态，
+    /// 否则重新打开时鼠标停在原处收不到新的 Enter，标签会一直不出现。
+    /// </summary>
+    void 复位缩小窗标签()
+    {
+        缩小窗标签悬停.全部复位();
+        if (缩小窗组 == null) return;
+        foreach (Button btn in 缩小窗组.GetComponentsInChildren<Button>(true))
+        {
+            if (!是缩小窗按钮(btn)) continue;
+            HoverTooltip 效果 = btn.GetComponent<HoverTooltip>();
+            if (效果 != null) 效果.清除悬停状态();
+        }
     }
 
     /// <summary>
@@ -909,8 +981,7 @@ public class DesktopWindowController : MonoBehaviour
         if (缩小窗组 == null) return;
         foreach (Button btn in 缩小窗组.GetComponentsInChildren<Button>(true))
         {
-            string n = btn.name;
-            if (n != "缩至任务栏" && n != "回到游戏场景" && n != "声音关闭" && n != "关闭游戏") continue;
+            if (!是缩小窗按钮(btn)) continue;
             让按钮文字跟随缩放(btn);
         }
     }
@@ -1160,6 +1231,8 @@ public class DesktopWindowController : MonoBehaviour
     void SetShrinkWindowVisible(bool visible)
     {
         if (缩小窗组 == null) return;
+        // 4 个按钮的文字标签一律复位成隐藏（含清掉悬停残留），打开/关闭都从这里走
+        复位缩小窗标签();
         bool changed = 缩小窗组.gameObject.activeSelf != visible;
         if (changed) 缩小窗组.gameObject.SetActive(visible);
 
@@ -1362,6 +1435,8 @@ public class DesktopWindowController : MonoBehaviour
         if (鱼1 != null) 鱼1.gameObject.SetActive(true);
         if (鱼2 != null) 鱼2.gameObject.SetActive(true);
         if (缩小窗鱼 != null) 缩小窗鱼.刷新();
+        // 编辑器分支不走 SetShrinkWindowVisible，标签复位单独一次
+        复位缩小窗标签();
 
         Debug.Log($"[缩小] 编辑器分支：档位={windowScale:F2} " +
                   $"缩小窗组={(缩小窗组 != null ? 缩小窗组.name : "null")}(active={缩小窗组 != null && 缩小窗组.gameObject.activeSelf}) " +
@@ -3661,6 +3736,8 @@ public class DesktopWindowController : MonoBehaviour
         if (缩小窗组 != null) 缩小窗组.gameObject.SetActive(快照缩小窗显);
         var 交互 = 挂坠交互.实例;
         if (交互 != null && 交互.挂坠Rect != null) 交互.挂坠Rect.gameObject.SetActive(快照挂坠显);
+        // 这条路径直接改 SetActive，不经过 SetShrinkWindowVisible：标签也按快照复位成隐藏
+        if (快照缩小窗显) 复位缩小窗标签();
         Debug.Log($"[挂坠] 已按进入前快照还原显隐：缩小窗={快照缩小窗显} 挂坠={快照挂坠显}");
     }
 

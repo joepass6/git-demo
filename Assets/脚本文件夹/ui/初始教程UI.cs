@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 #if !DISABLESTEAMWORKS
@@ -17,11 +18,15 @@ using Steamworks;
 /// <summary>
 /// 初始教程（操作驱动，不翻页、不生成 UI）。
 ///
-/// 步骤（按场景里存在的 步骤1~步骤4 依次推进，缺节点只打一条日志并跳过）：
-///   1. 点「珊瑚界面」按钮        → 界面ui/显示面板/显示面板/珊瑚界面 的 Button.onClick
-///   2. 珊瑚落位成功              → DragAndPlaceSystem.OnCoralPlaced（正常放置 :1121 / 随便放 :1204）
-///   3. 点步骤 3 里的「我知道了」 → 步骤3 下按名找 Button
-///   4. 点「添加愿望单」          → 步骤4 下按名找 Button；先隐藏整套并写完成标记，再跳 Steam 商店
+/// 步骤（按场景里实际存在的 步骤N / 第X步 依次推进，步数不写死，缺节点只打一条日志并跳过）：
+///   每一步的完成方式由「该步骤节点里有什么」自动决定（见 完成方式）：
+///   - 节点里有「添加愿望单 / steam网址」按钮 → 点它：先隐藏整套并写完成标记，再跳 Steam 商店
+///   - 节点里有「我知道了 / 继续 / 下一步 / 确定 / 好的」或任意 Button → 点它即完成并进入下一步
+///   - 节点里没有任何按钮时，按“无按钮步骤”出现的顺序：
+///       第 1 个 → 点场景里的「珊瑚界面」按钮（界面ui/显示面板/显示面板/珊瑚界面 的 Button.onClick）
+///       第 2 个 → 珊瑚落位成功（DragAndPlaceSystem.OnCoralPlaced）
+///       其余   → 点屏幕任意处推进（只读 Input，不新增 UI、不改 raycast，不会吃掉下层点击）
+///   最后一步完成时才写完成标记。
 ///
 /// 触发条件改为「场上有多少珊瑚」：
 ///   - 首次读档完成 + 窗口尺寸稳定后只判定一次；存档里没有珊瑚、场上也没有珊瑚 → 从第 1 步开始显示；
@@ -38,6 +43,9 @@ using Steamworks;
 [DisallowMultipleComponent]
 public class 初始教程UI : MonoBehaviour
 {
+    /// <summary>单步的完成方式：由“该步骤节点里有什么”决定，不再按步骤序号写死。</summary>
+    enum 完成方式 { 珊瑚按钮, 放珊瑚, 点按钮, 点任意处, 愿望单 }
+
     const string 完成键 = "InitialTutorialDoneV1";
     const string 云端标记文件 = "tutorial_done_v1.txt";
     const string 根名 = "初始教程";
@@ -103,10 +111,15 @@ public class 初始教程UI : MonoBehaviour
     Transform 根;
     readonly List<GameObject> 步骤对象 = new List<GameObject>();
     readonly List<int> 步骤号 = new List<int>();
+    readonly List<完成方式> 步骤完成 = new List<完成方式>();
+    readonly List<Button> 步骤按钮 = new List<Button>();
+    readonly List<UnityAction> 步骤动作 = new List<UnityAction>();
+    float 本步进入时刻;
+    int 上次推进帧 = -1;
+    Graphic 当前框图形;
+    bool 当前框原射线;
 
     Button 珊瑚界面按钮;
-    Button 我知道了按钮;
-    Button 愿望单按钮;
 
     int 当前下标 = -1;
     bool 已结束;
@@ -124,8 +137,6 @@ public class 初始教程UI : MonoBehaviour
     bool 跳过读档等待;
 
     UnityAction 珊瑚界面动作;
-    UnityAction 我知道了动作;
-    UnityAction 愿望单动作;
 
     void Awake()
     {
@@ -197,6 +208,10 @@ public class 初始教程UI : MonoBehaviour
         根 = null;
         步骤对象.Clear();
         步骤号.Clear();
+        步骤完成.Clear();
+        步骤按钮.Clear();
+        步骤动作.Clear();
+        还原框射线();
 
         Debug.Log("[初始教程] 状态已重置，将重新判定并显示初始教程");
     }
@@ -236,7 +251,7 @@ public class 初始教程UI : MonoBehaviour
 
                 if (步骤对象.Count == 0)
                 {
-                    Debug.Log("[初始教程] 没有可用的步骤节点（支持「步骤1~步骤4」或「第一步~第四步」），跳过");
+                    Debug.Log("[初始教程] 没有可用的步骤节点（支持「步骤N」或「第X步」），跳过");
                     已结束 = true;
                     已判定 = true;
                     阶段 = 初始化阶段.完成;
@@ -300,6 +315,10 @@ public class 初始教程UI : MonoBehaviour
             显示当前步();
             阶段 = 初始化阶段.完成;
             Debug.Log($"[初始教程] 开始：第 {步骤号[0]} 步（共 {步骤对象.Count} 个可用步骤）");
+        }
+        else if (阶段 == 初始化阶段.完成)
+        {
+            检测任意处点击();
         }
     }
 
@@ -419,6 +438,9 @@ public class 初始教程UI : MonoBehaviour
     {
         步骤对象.Clear();
         步骤号.Clear();
+        步骤完成.Clear();
+        步骤按钮.Clear();
+        步骤动作.Clear();
 
         // 按名字收集序号：步骤1~步骤9 / 第一步~第九步，两种写法可以混用
         var 候选 = new Dictionary<int, GameObject>();
@@ -436,60 +458,81 @@ public class 初始教程UI : MonoBehaviour
             候选[idx] = t.gameObject;
         }
 
+        if (候选.Count == 0) return;
+
+        // 缺步检查按实际最大步号走，不再写死 4 步
+        int 最大步 = 0;
+        foreach (int n in 候选.Keys)
+            if (n > 最大步) 最大步 = n;
+
         var 缺 = new List<string>();
-        for (int n = 1; n <= 4; n++)
+        for (int n = 1; n <= 最大步; n++)
             if (!候选.ContainsKey(n)) 缺.Add($"第{n}步");
         if (缺.Count > 0)
             Debug.Log($"[初始教程] 缺少节点：{string.Join("、", 缺)}（支持「步骤N」或「第X步」两种命名）");
 
+        珊瑚界面按钮 = 找场景按钮("珊瑚界面");
+
         var 序号 = new List<int>(候选.Keys);
         序号.Sort(); // 按序号推进，不按名字字典序
 
+        // 没有任何按钮的步骤，按出现顺序决定完成方式：
+        // 第 1 个 = 点场景「珊瑚界面」按钮，第 2 个 = 放珊瑚成功，其余 = 点任意处
+        int 无按钮序 = 0;
         var 已识别 = new List<string>();
+
         foreach (int n in 序号)
         {
             GameObject 节点 = 候选[n];
 
-            if (n > 4)
+            // ① 愿望单按钮：名字仍是「添加愿望单」，场景里也可能叫「steam网址」
+            Button 愿望单按钮 = 找子孙按钮(节点.transform, "添加愿望单")
+                              ?? 找子孙按钮(节点.transform, "steam网址")
+                              ?? 找子孙按钮(节点.transform, "Steam网址");
+
+            // ② 普通推进按钮：先按常见名字找，找不到就用该步骤节点里的第一个 Button
+            Button 推进按钮 = 找子孙按钮(节点.transform, "我知道了")
+                           ?? 找子孙按钮(节点.transform, "继续")
+                           ?? 找子孙按钮(节点.transform, "下一步")
+                           ?? 找子孙按钮(节点.transform, "确定")
+                           ?? 找子孙按钮(节点.transform, "好的")
+                           ?? 找子孙第一个按钮(节点.transform);
+
+            完成方式 方式;
+            if (愿望单按钮 != null)
             {
-                Debug.Log($"[初始教程] 第 {n} 步（{节点.name}）没有对应的完成规则，已跳过");
-                continue;
+                方式 = 完成方式.愿望单;
+                步骤按钮.Add(愿望单按钮);
+            }
+            else if (推进按钮 != null)
+            {
+                方式 = 完成方式.点按钮;
+                步骤按钮.Add(推进按钮);
+            }
+            else
+            {
+                无按钮序++;
+                if (无按钮序 == 1)
+                {
+                    方式 = 珊瑚界面按钮 != null ? 完成方式.珊瑚按钮 : 完成方式.点任意处;
+                    if (珊瑚界面按钮 == null)
+                        Debug.LogWarning($"[初始教程] 第 {n} 步（{节点.name}）需要「珊瑚界面」按钮，但场景里没找到，改为点任意处推进");
+                }
+                else if (无按钮序 == 2)
+                {
+                    方式 = 完成方式.放珊瑚;
+                }
+                else
+                {
+                    方式 = 完成方式.点任意处;
+                }
+                步骤按钮.Add(null);
             }
 
-            if (n == 1)
-            {
-                珊瑚界面按钮 = 找场景按钮("珊瑚界面");
-                if (珊瑚界面按钮 == null)
-                {
-                    Debug.Log($"[初始教程] 第1步（{节点.name}）需要「珊瑚界面」按钮，但场景里没找到，跳过该步");
-                    continue;
-                }
-            }
-            else if (n == 3)
-            {
-                我知道了按钮 = 找子孙按钮(节点.transform, "我知道了");
-                if (我知道了按钮 == null)
-                {
-                    Debug.Log($"[初始教程] 第3步（{节点.name}）缺少「我知道了」按钮，跳过该步");
-                    continue;
-                }
-            }
-            else if (n == 4)
-            {
-                // 场景里这个按钮现在叫「steam网址」，旧名字「添加愿望单」也兼容
-                愿望单按钮 = 找子孙按钮(节点.transform, "添加愿望单")
-                          ?? 找子孙按钮(节点.transform, "steam网址")
-                          ?? 找子孙按钮(节点.transform, "Steam网址");
-                if (愿望单按钮 == null)
-                {
-                    Debug.Log($"[初始教程] 第4步（{节点.name}）缺少「添加愿望单」/「steam网址」按钮，跳过该步");
-                    continue;
-                }
-            }
-
+            步骤完成.Add(方式);
             步骤对象.Add(节点);
             步骤号.Add(n);
-            已识别.Add($"第{n}步（{节点.name}）");
+            已识别.Add($"第{n}步（{节点.name}）→{方式}");
         }
 
         if (步骤对象.Count > 0)
@@ -515,7 +558,7 @@ public class 初始教程UI : MonoBehaviour
 
     /// <summary>
     /// 教程层默认全部关闭 raycastTarget，避免任何教程图片（尤其第 1 步的高亮圈）
-    /// 挡住下层「珊瑚界面」按钮；只给第 3、4 步真正需要点的按钮恢复点击区域。
+    /// 挡住下层「珊瑚界面」按钮；再给“需要点击的步骤按钮”逐个恢复点击区域（数量按步骤走，不写死）。
     /// </summary>
     void 关闭教程层射线()
     {
@@ -525,10 +568,17 @@ public class 初始教程UI : MonoBehaviour
         for (int i = 0; i < 图形.Length; i++)
             if (图形[i] != null) 图形[i].raycastTarget = false;
 
-        打开按钮射线(我知道了按钮);
-        打开按钮射线(愿望单按钮);
+        int 恢复 = 0;
+        for (int i = 0; i < 步骤按钮.Count; i++)
+        {
+            if (步骤按钮[i] == null) continue;
+            打开按钮射线(步骤按钮[i]);
+            恢复++;
+            Graphic tg = 步骤按钮[i].targetGraphic;
+            Debug.Log($"[初始教程] 射线恢复 第{步骤号[i]}步 按钮「{步骤按钮[i].name}」 图形={(tg == null ? "<无>" : tg.name)} 射线={步骤按钮[i].targetGraphic != null && tg.raycastTarget}");
+        }
 
-        Debug.Log($"[初始教程] 已关闭教程层 {图形.Length} 个 Graphic 的射线，仅保留第3/4步按钮可点");
+        Debug.Log($"[初始教程] 已关闭教程层 {图形.Length} 个 Graphic 的射线，仅保留 {恢复} 个步骤按钮可点");
     }
 
     static void 打开按钮射线(Button 按钮)
@@ -624,6 +674,18 @@ public class 初始教程UI : MonoBehaviour
         return null;
     }
 
+    /// <summary>该节点下的第一个可用 Button（不按名字，作为“推进按钮”的兜底识别）。</summary>
+    static Button 找子孙第一个按钮(Transform root)
+    {
+        foreach (Transform t in 全部子孙(root))
+        {
+            if (t == null || t == root) continue;
+            Button b = t.GetComponent<Button>();
+            if (b != null && b.isActiveAndEnabled) return b;
+        }
+        return null;
+    }
+
     static Button 找场景按钮(string 名字)
     {
         foreach (GameObject go in SceneManager.GetActiveScene().GetRootGameObjects())
@@ -657,31 +719,55 @@ public class 初始教程UI : MonoBehaviour
 
     void 订阅()
     {
-        if (珊瑚界面按钮 != null)
+        bool 需要珊瑚按钮 = false;
+        int 珊瑚步号 = 0;
+        for (int i = 0; i < 步骤完成.Count; i++)
         {
+            if (步骤完成[i] != 完成方式.珊瑚按钮) continue;
+            需要珊瑚按钮 = true;
+            珊瑚步号 = 步骤号[i];
+            break;
+        }
+
+        if (需要珊瑚按钮 && 珊瑚界面按钮 != null)
+        {
+            int 捕获步 = 珊瑚步号;
             珊瑚界面动作 = () =>
             {
-                if (当前步号() != 1) return;
-                Debug.Log("[初始教程] 第1步：点击已到达「珊瑚界面」按钮（onClick 触发）");
-                确保珊瑚界面面板打开();
-                完成当前步();
+                Debug.Log($"[初始教程] 「珊瑚界面」按钮 onClick 触发（第{捕获步}步规则）");
+                收到点击(捕获步, "珊瑚界面按钮");
             };
             珊瑚界面按钮.onClick.RemoveListener(珊瑚界面动作);
             珊瑚界面按钮.onClick.AddListener(珊瑚界面动作);
+            Debug.Log($"[初始教程] 订阅 第{捕获步}步 → 场景按钮「{珊瑚界面按钮.name}」 路径={路径(珊瑚界面按钮.transform)}");
+        }
+        else if (需要珊瑚按钮)
+        {
+            Debug.LogWarning("[初始教程] 需要「珊瑚界面」按钮但场景里没找到，该步只能靠点教程框推进");
         }
 
-        if (我知道了按钮 != null)
+        // 每个步骤自己的按钮：按“这一步的序号”判定，不看数组下标，也不写死步号
+        for (int i = 0; i < 步骤按钮.Count; i++)
         {
-            我知道了动作 = () => { if (当前步号() == 3) 完成当前步(); };
-            我知道了按钮.onClick.RemoveListener(我知道了动作);
-            我知道了按钮.onClick.AddListener(我知道了动作);
-        }
+            Button 按钮 = 步骤按钮[i];
+            if (按钮 == null)
+            {
+                Debug.Log($"[初始教程] 第{步骤号[i]}步 无按钮 方式={步骤完成[i]}（靠场景事件/点击推进）");
+                continue;
+            }
 
-        if (愿望单按钮 != null)
-        {
-            愿望单动作 = 点愿望单;
-            愿望单按钮.onClick.RemoveListener(愿望单动作);
-            愿望单按钮.onClick.AddListener(愿望单动作);
+            int 步号 = 步骤号[i];
+            完成方式 方式 = 步骤完成[i];
+            UnityAction 动作 = () => 收到点击(步号, $"按钮「{按钮.name}」");
+
+            按钮.onClick.RemoveListener(动作);
+            按钮.onClick.AddListener(动作);
+            步骤动作.Add(动作);
+
+            Graphic 目标 = 按钮.targetGraphic;
+            Debug.Log($"[初始教程] 订阅 第{步号}步 方式={方式} 按钮「{按钮.name}」 路径={路径(按钮.transform)} " +
+                      $"目标图形={(目标 == null ? "<无>" : 目标.name)} 射线={(目标 != null && 目标.raycastTarget)} " +
+                      $"激活={按钮.isActiveAndEnabled}");
         }
 
         DragAndPlaceSystem.OnCoralPlaced += 珊瑚放置成功;
@@ -695,11 +781,103 @@ public class 初始教程UI : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 统一的点击入口：所有按钮点击、教程框点击都走这里，保证日志里能看到「谁点的、第几步、结果」。
+    /// </summary>
+    void 收到点击(int 步号, string 来源)
+    {
+        if (已结束)
+        {
+            Debug.Log($"[初始教程] 点击忽略（教程已结束）：{来源}");
+            return;
+        }
+
+        int 当前 = 当前步号();
+        if (当前 != 步号)
+        {
+            Debug.Log($"[初始教程] 点击忽略：{来源} 属于第{步号}步，当前在第{当前}步");
+            return;
+        }
+
+        Debug.Log($"[初始教程] ✔ 点击命中：第{步号}步 来源={来源} 方式={当前完成方式()}");
+        if (当前完成方式() == 完成方式.珊瑚按钮) 确保珊瑚界面面板打开();
+        if (当前完成方式() == 完成方式.愿望单) { 点愿望单(); return; }
+        完成当前步();
+    }
+
+    /// <summary>当前步的框（花环/气泡底图）被点到：兜底推进，不依赖按钮是否被点到。</summary>
+    void 框被点击()
+    {
+        if (已结束) { Debug.Log("[初始教程] 框点击忽略：教程已结束"); return; }
+        if (Time.frameCount == 上次推进帧) return; // 同一次点击已由按钮处理，避免一步跳两格
+        Debug.Log($"[初始教程] ▶ 框点击：第{当前步号()}步 方式={当前完成方式()} → 推进");
+        收到点击(当前步号(), "点教程框");
+    }
+
+    /// <summary>
+    /// 给“需要点击”的当前步开一个框点击兜底：只把该步框图形的 raycastTarget 打开并挂点击转发，
+    /// 不改锚点/尺寸/边距/字号/字体/对齐。「点任意处」和「放珊瑚」步不占用点击，避免挡场景。
+    /// </summary>
+    void 准备当前步点击区()
+    {
+        还原框射线();
+
+        if (已结束 || 当前下标 < 0 || 当前下标 >= 步骤对象.Count) return;
+        GameObject 节点 = 步骤对象[当前下标];
+        if (节点 == null) return;
+
+        完成方式? 方式 = 当前完成方式();
+        if (方式 == null || 方式 == 完成方式.点任意处 || 方式 == 完成方式.放珊瑚) return;
+
+        Image 框 = 节点.GetComponentInChildren<Image>(true);
+        if (框 == null)
+        {
+            Debug.LogWarning($"[初始教程] 第{当前步号()}步（{节点.name}）找不到框图形，只靠按钮推进");
+            return;
+        }
+
+        当前框图形 = 框;
+        当前框原射线 = 框.raycastTarget;
+        框.raycastTarget = true;
+
+        // 用内置 EventTrigger 转发点击（不新增自定义 MonoBehaviour，避免 Unity 对嵌套脚本的限制）
+        EventTrigger 触发 = 框.GetComponent<EventTrigger>();
+        if (触发 == null)
+        {
+            触发 = 框.gameObject.AddComponent<EventTrigger>();
+            EventTrigger.Entry 项 = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+            项.callback.AddListener(_ => 框被点击());
+            触发.triggers.Add(项);
+        }
+
+        Debug.Log($"[初始教程] 第{当前步号()}步 已开启框点击兜底：{路径(框.transform)} 原射线={当前框原射线} → True");
+    }
+
+    void 还原框射线()
+    {
+        if (当前框图形 == null) return;
+        当前框图形.raycastTarget = 当前框原射线;
+        当前框图形 = null;
+    }
+
+    static string 路径(Transform 末)
+    {
+        if (末 == null) return "<null>";
+        string p = 末.name;
+        Transform cur = 末.parent;
+        int n = 0;
+        while (cur != null && n < 12) { p = cur.name + "/" + p; cur = cur.parent; n++; }
+        return p;
+    }
+
     void 退订()
     {
         if (珊瑚界面按钮 != null && 珊瑚界面动作 != null) 珊瑚界面按钮.onClick.RemoveListener(珊瑚界面动作);
-        if (我知道了按钮 != null && 我知道了动作 != null) 我知道了按钮.onClick.RemoveListener(我知道了动作);
-        if (愿望单按钮 != null && 愿望单动作 != null) 愿望单按钮.onClick.RemoveListener(愿望单动作);
+        for (int i = 0; i < 步骤按钮.Count && i < 步骤动作.Count; i++)
+        {
+            if (步骤按钮[i] == null || 步骤动作[i] == null) continue;
+            步骤按钮[i].onClick.RemoveListener(步骤动作[i]);
+        }
         if (已订阅放置)
         {
             DragAndPlaceSystem.OnCoralPlaced -= 珊瑚放置成功;
@@ -718,26 +896,58 @@ public class 初始教程UI : MonoBehaviour
         return 步骤号[当前下标];
     }
 
+    /// <summary>当前步的完成方式；未开始/已结束时为 null。</summary>
+    完成方式? 当前完成方式()
+    {
+        if (已结束 || 当前下标 < 0 || 当前下标 >= 步骤完成.Count) return null;
+        return 步骤完成[当前下标];
+    }
+
+    /// <summary>
+    /// 没有按钮、也没有专用事件的步骤（例如新加的纯图文步骤）：点屏幕任意处推进。
+    /// 只读一次 Input，不新增 UI 对象、不改 raycast，所以不会吃掉下层点击；
+    /// 进入本步后 0.3 秒内不响应，避免“上一步刚完成的那一下”把这一步一起点掉。
+    /// </summary>
+    void 检测任意处点击()
+    {
+        if (已结束) return;
+        if (当前完成方式() != 完成方式.点任意处) return;
+        if (Time.unscaledTime - 本步进入时刻 < 0.3f) return;
+        if (!Input.GetMouseButtonDown(0)) return;
+        Debug.Log("[初始教程] 点任意处 → 进入下一步");
+        完成当前步();
+    }
+
     void 珊瑚放置成功(GameObject _)
     {
-        if (当前步号() == 2) 完成当前步();
+        if (已结束) { Debug.Log("[初始教程] 放珊瑚事件：教程已结束，忽略"); return; }
+        if (当前完成方式() != 完成方式.放珊瑚)
+        {
+            Debug.Log($"[初始教程] 放珊瑚事件：当前第{当前步号()}步 方式={当前完成方式()}，不需要放珊瑚 → 忽略");
+            return;
+        }
+        Debug.Log($"[初始教程] ✔ 放珊瑚成功：第{当前步号()}步完成条件达成");
+        完成当前步();
     }
 
     void 完成当前步()
     {
         if (已结束 || 当前下标 < 0 || 当前下标 >= 步骤对象.Count) return;
 
+        上次推进帧 = Time.frameCount;
+        int 完成步 = 步骤号[当前下标];
         步骤对象[当前下标].SetActive(false);
         当前下标++;
 
         if (当前下标 >= 步骤对象.Count)
         {
+            Debug.Log($"[初始教程] 推进：第 {完成步} 步完成，已是最后一步 → 结束");
             结束(true, "所有步骤完成");
             return;
         }
 
         显示当前步();
-        Debug.Log($"[初始教程] 进入第 {步骤号[当前下标]} 步");
+        Debug.Log($"[初始教程] 推进：第 {完成步} 步完成 → 进入第 {步骤号[当前下标]} 步");
     }
 
     void 显示当前步()
@@ -760,7 +970,15 @@ public class 初始教程UI : MonoBehaviour
             }
         }
 
+        // 记录进入时刻：点任意处推进的步骤用这个做 0.3 秒防抖
+        本步进入时刻 = Time.unscaledTime;
         根.gameObject.SetActive(true);
+
+        // 给当前步开“框点击兜底”（只动 raycastTarget / 加一个转发组件，不改任何排版）
+        准备当前步点击区();
+
+        if (当前下标 >= 0 && 当前下标 < 步骤对象.Count)
+            Debug.Log($"[初始教程] 显示 第{步骤号[当前下标]}步（{步骤对象[当前下标].name}）方式={当前完成方式()}");
     }
 
     /// <summary>
@@ -793,10 +1011,17 @@ public class 初始教程UI : MonoBehaviour
 
     void 点愿望单()
     {
-        if (已结束 || 当前步号() != 4) return;
+        if (已结束 || 当前完成方式() != 完成方式.愿望单)
+        {
+            Debug.Log($"[初始教程] 愿望单点击忽略：已结束={已结束} 当前方式={当前完成方式()}");
+            return;
+        }
 
-        // 先收起整套并写标记，再跳转
-        结束(true, "点击添加愿望单");
+        上次推进帧 = Time.frameCount;
+        Debug.Log($"[初始教程] ✔ 愿望单点击：第{当前步号()}步（最后一步={当前下标 == 步骤对象.Count - 1}）→ 收起教程并跳转商店");
+
+        // 先收起整套再跳转；只有它是最后一步时才写完成标记
+        结束(当前下标 == 步骤对象.Count - 1, "点击添加愿望单");
 
         // 有 Steam 客户端（SteamAPI 初始化成功）直接拉起商店页；否则用 https 网页兜底
         bool 有Steam = SteamManager.Initialized;
@@ -811,6 +1036,7 @@ public class 初始教程UI : MonoBehaviour
     {
         if (已结束) return;
         已结束 = true;
+        还原框射线();
         if (根 != null) 根.gameObject.SetActive(false);
         退订();
 
