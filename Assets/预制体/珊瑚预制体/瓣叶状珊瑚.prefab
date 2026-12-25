@@ -46,7 +46,7 @@ ParticleSystem:
   m_GameObject: {fileID: 2730264123745384573}
   serializedVersion: 8
   lengthInSec: 0.5
-  simulationSpeed: 1.0
+  simulationSpeed: 1
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -4946,9 +4946,16 @@ MonoBehaviour:
     prefab: {fileID: 4842934446307366073, guid: 803d8f51a40c6673d3cc251416b2e684, type: 3}
     weight: 30
   - kindId: 3
+    prefab: {fileID: 4842934446307366073, guid: 1ac9d29d61c00df4d9157cd78cfa5e84, type: 3}
+    weight: 20
+  - kindId: 4
     prefab: {fileID: 4842934446307366073, guid: eb4de34971a98e1a117d8a363d91b9ae, type: 3}
     weight: 20
   spawnCount: 1
+  suppressInitialAchievements: 0
+  skillSpawnDelta: 0
+  skillWeightKindIds: 
+  skillWeightDeltas: []
   bonusDestroyTime: 0
   bonusDropCount: 0
   respawnInterval: 0.5
@@ -5039,6 +5046,6 @@ CapsuleCollider2D:
   m_IsTrigger: 1
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0.0, y: 0.0}
+  m_Offset: {x: 0, y: 0}
   m_Size: {x: 0.289, y: 0.425}
   m_Direction: 1

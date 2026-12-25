@@ -98,15 +98,15 @@
      // BGM 滑条绑定
      if (BGM音量滑条 != null)
      {
-         BGM音量滑条.value = AudioManager.Instance.获取BGM音量();
          BGM音量滑条.onValueChanged.AddListener(AudioManager.Instance.设置BGM音量);
      }
      // SE 滑条绑定
      if (SE音量滑条 != null)
      {
-         SE音量滑条.value = AudioManager.Instance.获取SE音量();
          SE音量滑条.onValueChanged.AddListener(AudioManager.Instance.设置SE音量);
      }
+     // 手柄对位放到绑定之后：开机时若玩家已在缩小窗静音过，这里就是 0
+     同步音量滑条();
 
      // 找窗口控制器（如果没手动拖）
      if (windowController == null)
@@ -159,6 +159,10 @@
  void OnEnable()
  {
      BindFallbackTexts();
+     // 打开设置页时把手柄对到 AudioManager 的真实音量上：
+     // 缩小窗「声音关闭」静音/恢复只改 AudioManager，滑条自己不会动，手柄就会停在旧位置。
+     AudioManager.音量变化 += 音量变化回调;
+     同步音量滑条();
      // 面板每次打开都重新同步：控制器可能在更晚的 Awake/Start 里从 PlayerPrefs 读到别的值
      BindWindowToggles();
      SyncTopMostToggle();
@@ -243,8 +247,33 @@
  // 各页面自己的「关闭」按钮行为不变：只在父级菜单关闭时做级联收起。
  void OnDisable()
  {
+     AudioManager.音量变化 -= 音量变化回调;
      if (!gameObject.scene.isLoaded) return; // 退出播放/卸载场景时不处理
      收起设置子页面();
+ }
+
+ // ==================== 音量滑条 ← AudioManager ====================
+
+ void 音量变化回调(float bgm音量, float se音量)
+ {
+     同步音量滑条(bgm音量, se音量);
+ }
+
+ /// <summary>把两个手柄挪到 AudioManager 当前保存的音量位置。</summary>
+ void 同步音量滑条()
+ {
+     if (AudioManager.Instance == null) return;
+     同步音量滑条(AudioManager.Instance.获取BGM音量(), AudioManager.Instance.获取SE音量());
+ }
+
+ /// <summary>
+ /// 只挪手柄、不回调：SetValueWithoutNotify 不触发 onValueChanged，
+ /// 否则拖滑条 → 设置音量 → 事件 → 再写滑条，会和拖动/静音互相打断。
+ /// </summary>
+ void 同步音量滑条(float bgm音量, float se音量)
+ {
+     if (BGM音量滑条 != null) BGM音量滑条.SetValueWithoutNotify(bgm音量);
+     if (SE音量滑条 != null) SE音量滑条.SetValueWithoutNotify(se音量);
  }
 
  void 收起设置子页面()

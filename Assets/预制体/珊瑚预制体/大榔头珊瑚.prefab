@@ -46,7 +46,7 @@ ParticleSystem:
   m_GameObject: {fileID: 2730264123745384573}
   serializedVersion: 8
   lengthInSec: 0.5
-  simulationSpeed: 1.0
+  simulationSpeed: 1
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -4948,7 +4948,14 @@ MonoBehaviour:
   - kindId: 3
     prefab: {fileID: 4842934446307366073, guid: 01e9e0bef9e1eb33da5b14e161c7aa26, type: 3}
     weight: 20
+  - kindId: 4
+    prefab: {fileID: 4842934446307366073, guid: 01e9e0bef9e1eb33da5b14e161c7aa26, type: 3}
+    weight: 20
   spawnCount: 1
+  suppressInitialAchievements: 0
+  skillSpawnDelta: 0
+  skillWeightKindIds: 
+  skillWeightDeltas: []
   bonusDestroyTime: 0
   bonusDropCount: 0
   respawnInterval: 0.5

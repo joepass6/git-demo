@@ -4946,10 +4946,10 @@ MonoBehaviour:
     prefab: {fileID: 4842934446307366073, guid: a9064e7cd8dc8f012df700b0161ec024, type: 3}
     weight: 30
   - kindId: 3
-    prefab: {fileID: 4842934446307366073, guid: f415426c2bae26f4ebed3a34a8c923ee, type: 3}
+    prefab: {fileID: 4842934446307366073, guid: 55e3a2fae89ba184cb2712f0f43ccced, type: 3}
     weight: 20
   - kindId: 4
-    prefab: {fileID: 0}
+    prefab: {fileID: 4842934446307366073, guid: 2b8b787fc85339c41aa5c5e19e218932, type: 3}
     weight: 10
   spawnCount: 1
   suppressInitialAchievements: 0

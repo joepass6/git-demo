@@ -44,7 +44,7 @@ Animator:
   m_GameObject: {fileID: 1946993001958135233}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 1962a8d33b588379baa8ce9551b2883e, type: 2}
+  m_Controller: {fileID: 9100000, guid: 83c70a1ac8ca0ef47898988df070d85c, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -96,7 +96,7 @@ SpriteRenderer:
   m_SortingLayerID: -1527104463
   m_SortingLayer: 3
   m_SortingOrder: 6
-  m_Sprite: {fileID: -1428853357, guid: 9365c7c3852d83f47bdb0a0304d36118, type: 3}
+  m_Sprite: {fileID: -683255000, guid: 4cd8356a1a2d53045803da348c3012ca, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -135,7 +135,7 @@ GameObject:
   - component: {fileID: 2525360904135216834}
   - component: {fileID: -5013738562575976881}
   m_Layer: 6
-  m_Name: "\u5965\u4E01\u9C7C 1"
+  m_Name: "\u5973\u738B\u795E\u4ED9\u9C7C"
   m_TagString: fish
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -154,7 +154,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3931743741502947426}
+  - {fileID: 4391949269444710482}
   - {fileID: 2608673417173603935}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -217,8 +217,8 @@ CapsuleCollider2D:
   m_IsTrigger: 1
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0.0014845842, y: 0.00034665578}
-  m_Size: {x: 0.14188586, y: 0.14476803}
+  m_Offset: {x: 0.0022839757, y: 0.00022285014}
+  m_Size: {x: 0.21828595, y: 0.093065165}
   m_Direction: 1
 --- !u!114 &-5013738562575976881
 MonoBehaviour:
@@ -233,41 +233,94 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   moveSpeed: 0.07
+  scaleVariation: 0.3
   obstacleTag: Obstacle
   extraObstacleTag: wall
   fishTag: fish
   dropCount: 1
-  dropInterval: 240
-  itemPrefab: {fileID: 647409291031311344, guid: 6803d68ecc1856c4badb9cca42d1daa9, type: 3}
+  dropInterval: 60
+  itemPrefab: {fileID: 647409291031311344, guid: d0f22ac8dda0f7b43b9f1c2aad899ff4, type: 3}
   fallSpeed: 2
-  destroyTime: 1200
+  useTargetDrop: 0
+  dropTarget: {fileID: 0}
+  dropTargetTag: 
+  targetDropHeight: 0.8
+  destroyTime: 600
   enableParticle: 1
   emitCount: 1
-  fishName: "\u5965\u4E01\u9C7C"
-  fishSprite: {fileID: -1428853357, guid: 9365c7c3852d83f47bdb0a0304d36118, type: 3}
-  playTime: 1200
-  treasureBuildTime: 240
+  particleScale: 0.6
+  particleDensityBoost: 1.5
+  particleLifetime: 0.35
+  fishSortingLayer: fish
+  fishName: "\u5973\u738B\u795E\u4ED9\u9C7C"
+  fishSprite: {fileID: -683255000, guid: 4cd8356a1a2d53045803da348c3012ca, type: 3}
+  playTime: 600
+  treasureBuildTime: 60
   turnRandomAngle: 30
---- !u!1001 &2450261607933395671
+  swimArea: {fileID: 0}
+  swimAreaTag: 
+  areaMargin: 1
+  areaLookAhead: 0
+  areaSteerSpeed: 240
+--- !u!1001 &689688108309966552
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
     m_TransformParent: {fileID: 7795196677473724414}
-    m_Modifications: []
+    m_Modifications:
+    - target: {fileID: 1491403042359074528, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
+      propertyPath: m_Name
+      value: "\u9C7C\u7279\u6548_\u5171\u4EAB"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3846378892942753418, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3846378892942753418, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3846378892942753418, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3846378892942753418, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3846378892942753418, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3846378892942753418, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3846378892942753418, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3846378892942753418, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3846378892942753418, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3846378892942753418, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
---- !u!4 &3931743741502947426 stripped
+--- !u!4 &4391949269444710482 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3846378892942753418, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
-  m_PrefabInstance: {fileID: 2450261607933395671}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1607546465258670816 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1491403042359074528, guid: 294f895719544accbb3a0da3fb8619f8, type: 3}
-  m_PrefabInstance: {fileID: 2450261607933395671}
+  m_PrefabInstance: {fileID: 689688108309966552}
   m_PrefabAsset: {fileID: 0}

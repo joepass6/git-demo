@@ -11,6 +11,13 @@ public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
+    /// <summary>
+    /// 音量变化通知（BGM 音量, SE 音量）：滑条拖动、缩小窗「声音关闭」静音/恢复都会触发。
+    /// 设置页的音量滑条靠它把左手柄挪到真实音量位置，否则静音改的是 AudioManager、
+    /// 滑条还停在旧值上（点击静音后手柄回不到原位就是这么来的）。
+    /// </summary>
+    public static event Action<float, float> 音量变化;
+
     [Header("BGM - 按时段自动切换")]
     [Tooltip("白天 BGM（7:00 - 17:59 播放）")]
     public AudioClip 白天BGM;
@@ -288,6 +295,7 @@ public class AudioManager : MonoBehaviour
         if (BGM播放器 != null) BGM播放器.volume = Bgm音量;
         PlayerPrefs.SetFloat("BgmVolume", Bgm音量);
         PlayerPrefs.Save();
+        if (音量变化 != null) 音量变化(Bgm音量, Se音量);
     }
 
     /// <summary>
@@ -443,6 +451,7 @@ public class AudioManager : MonoBehaviour
         if (设置按钮音效播放器 != null) 设置按钮音效播放器.volume = Se音量;
         PlayerPrefs.SetFloat("SEVolume", Se音量);
         PlayerPrefs.Save();
+        if (音量变化 != null) 音量变化(Bgm音量, Se音量);
     }
 
     /// <summary>
