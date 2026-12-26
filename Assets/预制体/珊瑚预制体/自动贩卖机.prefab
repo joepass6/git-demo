@@ -46,7 +46,7 @@ ParticleSystem:
   m_GameObject: {fileID: 2730264123745384573}
   serializedVersion: 8
   lengthInSec: 0.5
-  simulationSpeed: 1.0
+  simulationSpeed: 1
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -4911,7 +4911,7 @@ SpriteRenderer:
   m_SortingLayerID: -1527104463
   m_SortingLayer: 3
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: 06835eb7828c24d4aaf2917c74e90fc2, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a1b5cacaa20d4b1408dd2274d22566c0, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -4951,6 +4951,10 @@ MonoBehaviour:
     prefab: {fileID: 4842934446307366073, guid: 1f10ceb84f27450fa00515f229745b8e, type: 3}
     weight: 10
   spawnCount: 1
+  suppressInitialAchievements: 0
+  skillSpawnDelta: 0
+  skillWeightKindIds: 
+  skillWeightDeltas: []
   bonusDestroyTime: 0
   bonusDropCount: 0
   respawnInterval: 0.5

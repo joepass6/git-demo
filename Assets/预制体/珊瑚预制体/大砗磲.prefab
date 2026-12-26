@@ -4912,7 +4912,7 @@ SpriteRenderer:
   m_SortingLayerID: -1527104463
   m_SortingLayer: 3
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: 895071181dccc75408c8f27db591b132, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5cdff5d26e80e9643afdf9a296babdb3, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -4951,7 +4951,11 @@ MonoBehaviour:
   - kindId: 4
     prefab: {fileID: 4842934446307366073, guid: 5840debbaa95f3f4cb6c7ccca235de68, type: 3}
     weight: 10
-  spawnCount: 1
+  spawnCount: 0
+  suppressInitialAchievements: 0
+  skillSpawnDelta: 0
+  skillWeightKindIds: 
+  skillWeightDeltas: []
   bonusDestroyTime: 0
   bonusDropCount: 0
   respawnInterval: 0.5
