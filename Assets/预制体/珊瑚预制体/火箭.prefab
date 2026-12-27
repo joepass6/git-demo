@@ -4942,6 +4942,12 @@ MonoBehaviour:
   - kindId: 1
     prefab: {fileID: 4842934446307366073, guid: b6591ef7d80cfd349b885bb72c67a2b6, type: 3}
     weight: 100
+  - kindId: 2
+    prefab: {fileID: 4842934446307366073, guid: 24654faef53d4bf5ab8688414ca1dd4a, type: 3}
+    weight: 30
+  - kindId: 3
+    prefab: {fileID: 4842934446307366073, guid: 4eafbb4d7009417ea35734d40d3de2ad, type: 3}
+    weight: 20
   spawnCount: 1
   suppressInitialAchievements: 0
   skillSpawnDelta: 0

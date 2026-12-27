@@ -769,10 +769,38 @@ public class HoverTooltip : MonoBehaviour
         return _指针命中表;
     }
 
-    /// <summary>鼠标是否压在“本节点或它的任意子级”上（= 点击会点到的同一颗按钮）。</summary>
-    bool 指针在自身子树内(out string top, out int hits, out string eventCam)
+    /// <summary>命中点是否落在本实例要显示的提示（气泡）子树里。</summary>
+    bool 在自身提示里(Transform t)
     {
-        top = "无"; hits = 0; eventCam = "null";
+        if (t == null) return false;
+        if (targets != null)
+        {
+            for (int i = 0; i < targets.Count; i++)
+            {
+                var g = targets[i];
+                if (g == null) continue;
+                var tt = g.transform;
+                if (t == tt || t.IsChildOf(tt)) return true;
+            }
+        }
+        // Start 之前旧字段还没迁移进 targets，这里一并算上，避免第一帧漏判
+        if (tooltipUI != null && (t == tooltipUI.transform || t.IsChildOf(tooltipUI.transform))) return true;
+        if (containerUI != null && (t == containerUI.transform || t.IsChildOf(containerUI.transform))) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// 鼠标是否压在“本节点本体”上（= 点击会点到的同一颗按钮）。
+    /// 提示（气泡）是显隐的产物，不是悬停热区：
+    ///   · 指针压在自己的气泡上：跳过这一条命中，继续往下看本体
+    ///     （气泡盖住按钮时不会把自己顶掉，不会出现一帧开一帧关的抖动）；
+    ///   · 指针压在别人的气泡上：直接判“不在本体上”，并让矩形兜底失效 ——
+    ///     气泡是画在最上层的覆盖层，否则被它盖住的珊瑚会跟着被判成悬停，
+    ///     出现「移开一个又弹一个」。
+    /// </summary>
+    bool 指针在自身本体上(out string top, out int hits, out string eventCam, out bool 压在别人气泡上)
+    {
+        top = "无"; hits = 0; eventCam = "null"; 压在别人气泡上 = false;
         var list = 取指针命中(out eventCam);
         if (list == null) return false;
 
@@ -783,7 +811,26 @@ public class HoverTooltip : MonoBehaviour
             if (go == null) continue;
             if (i == 0) top = go.name;
             var t = go.transform;
-            if (t == _selfRT || t.IsChildOf(_selfRT)) return true;
+
+            // 命中点归属哪个 HoverTooltip（页面底板、装饰这类没挂脚本的图形返回 null）
+            var owner = t.GetComponentInParent<HoverTooltip>();
+            if (owner == null) continue;   // 非悬停图形：继续往下找
+
+            if (owner == this)
+            {
+                if (在自身提示里(t)) continue;   // 自己的气泡：不是热区
+                return true;                     // 自己的本体
+            }
+
+            // 别的 HoverTooltip 的图形：只有“不在我内部的气泡”才算挡住我。
+            // 我内部的子按钮气泡（例如珊瑚面板里的珊瑚气泡）不算覆盖层，
+            // 不能让父级按钮（珊瑚界面）跟着一起退出。
+            if (!t.IsChildOf(_selfRT) && owner.在自身提示里(t))
+            {
+                压在别人气泡上 = true;           // 别的气泡盖在前面
+                return false;
+            }
+            // 别人的按钮本体 / 我内部的子气泡：这一击不归我，继续往下找
         }
         return false;
     }
@@ -803,13 +850,15 @@ public class HoverTooltip : MonoBehaviour
 
     private bool IsMouseInsideRect()
     {
-        bool 射线内 = 指针在自身子树内(out var top, out var hits, out var eventCam);
-        // 矩形判定保留：有些按钮的 Image 不是射线目标（点击由别的节点接收），靠它兜底
-        bool 矩形内 = !射线内 && 矩形判定();
+        bool 射线内 = 指针在自身本体上(out var top, out var hits, out var eventCam, out bool 压在别人气泡上);
+        // 矩形判定保留：有些按钮的 Image 不是射线目标（点击由别的节点接收），靠它兜底。
+        // 但指针压在别人的气泡上时不能用它 —— 被气泡盖住的珊瑚否则会被判成悬停。
+        bool 矩形内 = !射线内 && !压在别人气泡上 && 矩形判定();
 
         bool inside = 射线内 || 矩形内;
         if (inside != _isHovering)
-            Debug.Log($"[HoverTooltip] 悬停判定 '{gameObject.name}' inside={inside} 指针命中={top} hits={hits} eventCamera={eventCam}");
+            Debug.Log($"[HoverTooltip] 悬停判定 '{gameObject.name}' inside={inside} 指针命中={top} hits={hits} eventCamera={eventCam}" +
+                      (压在别人气泡上 ? "（压在其它气泡上，跳过矩形兜底）" : ""));
         return inside;
     }
 
