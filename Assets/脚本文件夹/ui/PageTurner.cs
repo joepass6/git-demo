@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -27,6 +28,10 @@ public class PageTurner : MonoBehaviour
     [Header("页面设置")]
     public GameObject[] pages;
 
+    /// <summary>翻页后页码显示多久（秒），到点恢复成原来的提示文案。</summary>
+    [Header("页面提示")]
+    public float 页码停留时长 = 2f;
+
     /// <summary>转一格用多久（秒）。连点按同一速度连续转过去，不会一格一格弹。</summary>
     const float 单格时长 = 0.18f;
 
@@ -37,6 +42,13 @@ public class PageTurner : MonoBehaviour
     float 当前角度;            // 相对基准的累计角（旋转动画用）
     float 目标角度;            // 累计目标角：连点时持续叠加，保证同方向连转
     Transform 页面容器;        // 「气泡」
+    RectTransform 页面提示;    // 按钮/提示/页面提示（跟着按钮转，靠反向补偿保持正立）
+    TMP_Text 提示文字;         // 「点击翻页」那行字，切成页码后置空
+    Transform[] 数字节点;      // 页面提示/1…8，按页码轮显
+    float 提示基准角度;        // 页面提示自己的设计角度
+    string 原始提示文案;       // 首次读到的「点击\n翻页」，恢复时原样写回
+    bool 显示页码中;           // 数字还亮着，到点要恢复文案
+    float 页码恢复时刻;        // 显示页码的截止时间（unscaledTime）
     bool 旋转未完成;           // 本次点击的转动还没转到位（日志用）
     int 上次空点日志帧 = -9999;
 
@@ -71,6 +83,7 @@ public class PageTurner : MonoBehaviour
     void Update()
     {
         诊断空点();
+        检查恢复提示();       // 页码停留到点 → 恢复原提示（不转的时候也要跑）
 
         if (Mathf.Approximately(当前角度, 目标角度)) return;
 
@@ -81,6 +94,10 @@ public class PageTurner : MonoBehaviour
 
         // 只叠 z 轴，保留场景里的设计角度
         transform.localRotation = Quaternion.Euler(0f, 0f, 基准角度 + 当前角度);
+
+        // 「提示/页面提示」反向补偿：按钮转多少，字就反着转多少，始终正立
+        if (页面提示 != null)
+            页面提示.localEulerAngles = new Vector3(0f, 0f, 提示基准角度 - 当前角度);
 
         if (Mathf.Approximately(当前角度, 目标角度))
         {
@@ -125,6 +142,7 @@ public class PageTurner : MonoBehaviour
         if (currentPageIndex >= pages.Length) currentPageIndex = 0;   // 循环（和原来的翻页规则一致）
 
         ShowCurrentPage();
+        刷新页码提示();
 
         Debug.Log($"[珊瑚翻页] 点击命中 {命中} → 翻到第 {currentPageIndex + 1} 页（共 {pages.Length} 页）" +
                   $" 页码 {旧页}→{currentPageIndex}");
@@ -188,6 +206,103 @@ public class PageTurner : MonoBehaviour
 
         // 4. 页面
         收集页面();
+
+        // 5. 页面提示（按钮/提示/页面提示）：反向补偿保持正立 + 数字轮显
+        接页面提示();
+    }
+
+    /// <summary>
+    /// 页根（1页…8页）是铺满整块的透明底：开着射线会排在按钮前面，
+    /// 按钮的 HoverTooltip 命中链被它挡掉 → 悬停不弹提示。
+    /// 只关页根自己身上的 Graphic，页里的珊瑚、文字、简介气泡一律不动。
+    /// </summary>
+    void 关闭页根射线()
+    {
+        if (pages == null) return;
+
+        int 关掉 = 0;
+        for (int i = 0; i < pages.Length; i++)
+        {
+            if (pages[i] == null) continue;
+            foreach (Graphic g in pages[i].GetComponents<Graphic>())
+                if (g != null && g.raycastTarget) { g.raycastTarget = false; 关掉++; }
+        }
+        Debug.Log($"[珊瑚翻页] 页根 raycastTarget 已关闭 {关掉} 个（避免挡住按钮的悬停/点击）");
+    }
+
+    void 接页面提示()
+    {
+        if (页面提示 != null) return;
+
+        页面提示 = transform.Find("提示/页面提示") as RectTransform;
+        if (页面提示 == null) 页面提示 = transform.Find("页面提示") as RectTransform;
+        if (页面提示 == null)
+        {
+            Debug.LogWarning("[珊瑚翻页] 没找到「提示/页面提示」，正立补偿与页码显示跳过");
+            return;
+        }
+
+        提示文字 = 页面提示.GetComponent<TMP_Text>();
+        原始提示文案 = 提示文字 != null ? 提示文字.text : null;   // 原样留一份，之后写回
+        提示基准角度 = 页面提示.localEulerAngles.z;
+
+        var 数字 = new List<Transform>();
+        for (int i = 1; i <= 8; i++)
+        {
+            Transform t = 页面提示.Find(i.ToString());
+            if (t != null) 数字.Add(t);
+        }
+        数字节点 = 数字.ToArray();
+
+        Debug.Log($"[珊瑚翻页] 页面提示已接上：文字={(提示文字 != null ? "有" : "无")}" +
+                  $" 数字节点={数字节点.Length} 个({string.Join("/", 数字.ConvertAll(t => t.name))})");
+    }
+
+    /// <summary>把提示切成当前页码：隐藏「点击翻页」，只亮当前页对应的数字子物体，并开始计时。</summary>
+    void 刷新页码提示()
+    {
+        if (页面提示 == null) return;
+
+        int 页码 = currentPageIndex + 1;
+
+        if (!显示页码中)
+        {
+            显示页码中 = true;
+            if (提示文字 != null) 提示文字.text = string.Empty;   // 只改显示内容，字体/字号不动
+        }
+
+        if (数字节点 != null && 数字节点.Length > 0)
+        {
+            for (int i = 0; i < 数字节点.Length; i++)
+                if (数字节点[i] != null) 数字节点[i].gameObject.SetActive(i == currentPageIndex);
+        }
+        else if (提示文字 != null)
+        {
+            提示文字.text = 页码.ToString();   // 没有数字子物体时退回直接写页码
+        }
+
+        页码恢复时刻 = Time.unscaledTime + Mathf.Max(0.1f, 页码停留时长);   // 又翻页就重新计时
+
+        Debug.Log($"[珊瑚翻页] 页码提示 → 「{页码}」（第 {页码} 页），{页码停留时长} 秒后恢复原提示");
+    }
+
+    /// <summary>停留时间到了：同一帧收掉所有数字、把原文案写回，不闪。</summary>
+    void 检查恢复提示()
+    {
+        if (!显示页码中 || Time.unscaledTime < 页码恢复时刻) return;
+
+        显示页码中 = false;
+
+        if (数字节点 != null)
+            for (int i = 0; i < 数字节点.Length; i++)
+                if (数字节点[i] != null && 数字节点[i].gameObject.activeSelf)
+                    数字节点[i].gameObject.SetActive(false);
+
+        if (提示文字 != null && 原始提示文案 != null)
+        {
+            提示文字.text = 原始提示文案;
+            Debug.Log($"[珊瑚翻页] 页码提示已恢复原文案「{原始提示文案.Replace("\n", "\\n")}」");
+        }
     }
 
     void 收集页面()
@@ -211,12 +326,14 @@ public class PageTurner : MonoBehaviour
             bool 全有效 = true;
             for (int i = 0; i < pages.Length; i++)
                 if (pages[i] == null) { 全有效 = false; break; }
-            if (全有效) return;
+            if (全有效) { 关闭页根射线(); return; }
         }
 
         找到.Sort((a, b) => a.Key.CompareTo(b.Key));
         pages = new GameObject[找到.Count];
         for (int i = 0; i < 找到.Count; i++) pages[i] = 找到[i].Value;
+
+        关闭页根射线();
     }
 
     Transform 找页面容器()
